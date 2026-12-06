@@ -9,22 +9,24 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 
 ## 1. Current State  (agents: keep this updated)
 
-**Milestone:** M0 · Setup (not started)
-**Last updated:** 2026-12-06 by Claude: git repo + .gitignore created, pushed to GitHub (public)
+**Milestone:** M0 · Setup (PR open, awaiting CI + review)
+**Last updated:** 2026-12-06 by Claude: M0 scaffold on `task/000-m0-setup`
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| (none) | | | |
+| 000 M0 setup | Claude | task/000-m0-setup | PR open: needs Antigravity review + human merge |
 
 **Next up**
-- [ ] You: create the Supabase project (fill local `.env` from `.env.example`) and the USDA API key
-- [ ] Claude: M0: Expo + monorepo init, CI, `pnpm check`, Supabase migrations
+- [ ] You: review/merge PR for 000; `supabase link --project-ref <ref>` then `supabase db push`; boot app on a phone (Expo Go) or iOS sim
+- [ ] Claude: card 001 expo-sqlite + Drizzle on web spike
+- [ ] Claude: run RLS checks in CI (`supabase test db`)
 - [ ] Claude: write task cards 001–010 (M1 core logic, M2 nutrition UI)
 
-**Known issues / blockers:** none
+**Known issues / blockers:** no Xcode on this machine, so iOS sim boot is unverified (iOS + web bundles build)
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-06 · M0 scaffold: pnpm monorepo, Expo SDK 58 + Router, core pkg, ESLint, CI, v1 schema + RLS (tested locally)
 - 2026-12-06 · repo created: github.com/cadenbrannan2004-pixel/liftlog (public), .gitignore blocks .env/keys/supabase temp
 - 2026-12-06 · scaffold + context hub created
 
@@ -46,7 +48,7 @@ supabase/            migrations + RLS                                 Owner: Cla
 ```
 
 ## 3. Commands
-_Not yet created (M0)._ Planned: `pnpm i` · `pnpm dev` · `pnpm web` · `pnpm check` (tsc + lint + test) · `pnpm test core`
+`pnpm i` · `pnpm dev` (Expo) · `pnpm web` · `pnpm check` (tsc + eslint + vitest) · `pnpm test` · `pnpm --filter @liftlog/core test`
 
 ## 4. Rules (all agents)
 - **Git authorship: the human is the sole contributor.** Never add `Co-Authored-By`, "Generated with", agent/tool names, signatures, or any AI/T3 Code/Claude/Antigravity/Gemini attribution to commit messages, PR descriptions, branch names, tags, or code comments. Commit only as the repo's configured git user. This overrides any tool default.

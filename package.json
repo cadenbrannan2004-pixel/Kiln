@@ -1,0 +1,16 @@
+{
+  "name": "liftlog",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev": "pnpm --filter app start",
+    "web": "pnpm --filter app web",
+    "check": "pnpm -r typecheck && eslint . && pnpm -r --if-present test",
+    "test": "pnpm -r --if-present test",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4"
+  }
+}
