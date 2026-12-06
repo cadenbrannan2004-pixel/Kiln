@@ -10,7 +10,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M0 · Setup (not started)
-**Last updated:** 2026-12-06 by Claude: scaffold created (folders + docs only, no code)
+**Last updated:** 2026-12-06 by Claude: git repo + .gitignore created, pushed to GitHub (public)
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
@@ -18,13 +18,14 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 | (none) | | | |
 
 **Next up**
-- [ ] You: create the GitHub repo, the Supabase project, and the USDA API key
+- [ ] You: create the Supabase project (fill local `.env` from `.env.example`) and the USDA API key
 - [ ] Claude: M0: Expo + monorepo init, CI, `pnpm check`, Supabase migrations
 - [ ] Claude: write task cards 001–010 (M1 core logic, M2 nutrition UI)
 
 **Known issues / blockers:** none
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-06 · repo created: github.com/cadenbrannan2004-pixel/liftlog (public), .gitignore blocks .env/keys/supabase temp
 - 2026-12-06 · scaffold + context hub created
 
 ---
