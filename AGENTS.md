@@ -9,23 +9,26 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 
 ## 1. Current State  (agents: keep this updated)
 
-**Milestone:** M0 · Setup (PR open, awaiting CI + review)
-**Last updated:** 2026-12-06 by Claude: M0 scaffold on `task/000-m0-setup`
+**Milestone:** M0 · Setup (merged; schema push + phone boot pending)
+**Last updated:** 2026-12-06 by Claude: PR #1 merged; fixed PR #2 review findings
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 000 M0 setup | Claude | task/000-m0-setup | PR open: needs Antigravity review + human merge |
+| 002 agent helpers | Claude | task/002-agent-helpers | Review findings fixed; ready for human merge |
 
 **Next up**
-- [ ] You: review/merge PR for 000; `supabase link --project-ref <ref>` then `supabase db push`; boot app on a phone (Expo Go) or iOS sim
+- [ ] You: merge PR #2; `supabase link --project-ref <ref>` then `supabase db push` (unless the GitHub integration applied it); boot app on a phone (Expo Go) or iOS sim
 - [ ] Claude: card 001 expo-sqlite + Drizzle on web spike
-- [ ] Claude: run RLS checks in CI (`supabase test db`)
+- [ ] Claude: run `supabase/tests/*.sql` RLS checks in CI
 - [ ] Claude: write task cards 001–010 (M1 core logic, M2 nutrition UI)
 
 **Known issues / blockers:** no Xcode on this machine, so iOS sim boot is unverified (iOS + web bundles build)
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-06 · PR #1 (000 M0 setup) merged
+- 2026-12-06 · PR #1 review fix: composite FKs + restrictive RLS block cross-user references; `supabase/tests/` added
+- 2026-12-06 · agent helpers: Claude `pr-reviewer` + `card-writer` subagents, Antigravity `/review-pr` workflow
 - 2026-12-06 · M0 scaffold: pnpm monorepo, Expo SDK 58 + Router, core pkg, ESLint, CI, v1 schema + RLS (tested locally)
 - 2026-12-06 · repo created: github.com/cadenbrannan2004-pixel/liftlog (public), .gitignore blocks .env/keys/supabase temp
 - 2026-12-06 · scaffold + context hub created
@@ -39,6 +42,8 @@ Expo (React Native) + Expo Router · TypeScript · expo-sqlite + Drizzle · Supa
 AGENTS.md            this file (context hub + workflow)
 CLAUDE.md            imports this file for Claude Code
 .agent/rules/        points Antigravity at this file
+.agent/workflows/    Antigravity slash commands (/review-pr)
+.claude/agents/      Claude subagents (pr-reviewer, card-writer)
 docs/PDR.md          full product spec
 docs/decisions.md    one-line ADR log (append-only)
 docs/tasks/          task cards (_TEMPLATE.md)
