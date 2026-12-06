@@ -4,3 +4,8 @@
 - 2026-12-06 · Supabase for sync/auth · no server code to maintain
 - 2026-12-06 · Last-write-wins per row sync · single user, two devices; revisit if conflicts bite
 - 2026-12-06 · AGENTS.md is the single context hub; CLAUDE.md and .agent/rules point to it · one file to keep current
+- 2026-12-06 · Schema deviations from PDR §3.3: every table gets id/user_id/updated_at/deleted_at (incl. profile, targets, *_item, sets); `session`/`set` → `workout_session`/`workout_set`; `order` → `position` · uniform sync + RLS, avoid SQL keywords
+- 2026-12-06 · `food`/`exercise` rows with null user_id are shared seed data: readable by all, writable by none · seed once, no per-user copy
+- 2026-12-06 · No DELETE grant on any table; deletes are `deleted_at` updates · enforces soft delete at the DB
+- 2026-12-06 · pnpm with `node-linker=hoisted` · Expo/Metro monorepo resolution is most reliable with a flat node_modules
+- 2026-12-06 · Kept Expo's generated `apps/app/AGENTS.md` (Expo API guidance) · nested; root AGENTS.md still wins on workflow

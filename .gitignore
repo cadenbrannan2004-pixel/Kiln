@@ -41,3 +41,7 @@ android/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Expo extras
+.kotlin/
+*.orig.*
