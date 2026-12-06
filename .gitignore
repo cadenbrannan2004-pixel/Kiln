@@ -1,0 +1,43 @@
+# --- Secrets (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+*.certSigningRequest
+google-services.json
+GoogleService-Info.plist
+credentials.json
+.claude/settings.local.json
+
+# --- Supabase CLI local state (may hold project refs / tokens) ---
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+
+# --- Dependencies & build output ---
+node_modules/
+.pnpm-store/
+dist/
+web-build/
+coverage/
+*.tsbuildinfo
+
+# --- Expo / React Native ---
+.expo/
+expo-env.d.ts
+ios/
+android/
+.metro-health-check*
+
+# --- OS / editor / logs ---
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
