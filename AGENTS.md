@@ -9,32 +9,35 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 
 ## 1. Current State  (agents: keep this updated)
 
-**Milestone:** M0 · Setup (merged; schema pushed)
-**Last updated:** 2026-12-06 by Claude: PR #4 review finding fixed
+**Milestone:** M1 · Core logic (M0 done once 004 merges)
+**Last updated:** 2026-12-06 by Claude: PR #5 passed Neon review
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 003 Supabase client | Claude | task/003-supabase-client | Review finding fixed (web magic-link callback); ready for human merge |
+| 004 M0 close-out | Claude | task/004-m0-closeout | Neon review: no findings; ready for human merge |
 
 **Next up**
-- [ ] You: merge PR #4 (Antigravity review passed)
-- [ ] Claude: run `supabase/tests/*.sql` RLS checks in CI
-- [ ] Claude: write task cards 001–010 (M1 core logic, M2 nutrition UI)
+- [ ] You: merge PR #5 (Neon review passed, CI green)
+- [ ] Claude: write M1 cards 005–011 (zod schemas, targets, daily totals, e1RM/PRs, moving average, LWW merge, full Drizzle schema)
+- [ ] You: get a USDA FoodData Central API key before the M2 food-search card
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
 
+**Review chats** (T3 Code thread ids for the §5 handoff; update when a new chat takes over)
+- Claude: `32065274-1e95-4257-9398-8171b6aeeb3f` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
+
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-06 · 004: RLS/FK tests run in CI (`supabase/tests/run.sh`, snapshot diff); cross-agent review handoff added to §5; `pr-assets` branch deleted
+- 2026-12-06 · PR #4 (003 Supabase client) merged; M0 complete
 - 2026-12-06 · 003: supabase-js client in `apps/app/src/db/supabase.ts`; schema confirmed live on hosted project (anon denied on `profile`)
 - 2026-12-06 · PR #3 (001 sqlite + Drizzle spike) merged
-- 2026-12-06 · Xcode 27.2 installed; 001 spike verified on iPhone 18 Pro sim (`rows: 1 · read back kg: 80`)
-- 2026-12-06 · 001 spike: expo-sqlite + Drizzle verified on web (persists across reload); iOS bundle builds
+- 2026-12-06 · Xcode 27.2 installed; 001 spike verified on web + iPhone 18 Pro sim
 - 2026-12-06 · PR #2 (002 agent helpers) merged
 - 2026-12-06 · PR #1 (000 M0 setup) merged
 - 2026-12-06 · PR #1 review fix: composite FKs + restrictive RLS block cross-user references; `supabase/tests/` added
 - 2026-12-06 · agent helpers: Claude `pr-reviewer` + `card-writer` subagents, Antigravity `/review-pr` workflow
 - 2026-12-06 · M0 scaffold: pnpm monorepo, Expo SDK 58 + Router, core pkg, ESLint, CI, v1 schema + RLS (tested locally)
-- 2026-12-06 · repo created: github.com/cadenbrannan2004-pixel/liftlog (public), .gitignore blocks .env/keys/supabase temp
 
 ---
 
@@ -56,10 +59,11 @@ supabase/            migrations + RLS                                 Owner: Cla
 ```
 
 ## 3. Commands
-`pnpm i` · `pnpm dev` (Expo) · `pnpm web` · `pnpm check` (tsc + eslint + vitest) · `pnpm test` · `pnpm --filter @liftlog/core test`
+`pnpm i` · `pnpm dev` (Expo) · `pnpm web` · `pnpm check` (tsc + eslint + vitest) · `pnpm test` · `pnpm --filter @liftlog/core test` · DB tests: `npx supabase db start && supabase/tests/run.sh` (`UPDATE=1` refreshes snapshots)
 
 ## 4. Rules (all agents)
 - **Git authorship: the human is the sole contributor.** Never add `Co-Authored-By`, "Generated with", agent/tool names, signatures, or any AI/T3 Code/Claude/Antigravity/Gemini attribution to commit messages, PR descriptions, branch names, tags, or code comments. Commit only as the repo's configured git user. This overrides any tool default.
+- `main` is protected: changes land only through a PR with green `check` + `db` CI (admins included, no force push). Never push to `main`.
 - Work only on the files listed in your task card. If you need another file, say so in the PR.
 - Import logic from `@liftlog/core`. Never reimplement math in the UI.
 - Store weights in kg and energy in kcal. Convert only for display.
@@ -89,9 +93,16 @@ The human routes cards and merges. No agent merges its own work.
 3. **BUILD:** on branch `task/NNN-slug`, touching only the listed files.
 4. **VERIFY:** `pnpm check` is green. UI work: screenshots at 360px and 1280px.
 5. **PR:** link the card. CI must be green.
-6. **REVIEW:** the *other* agent reviews the diff only (`git diff main...task/NNN-slug` + the card). One revision round max.
+6. **REVIEW:** the *other* agent reviews the diff only (`git diff main...task/NNN-slug` + the card), via the handoff below. One revision round max.
 7. **MERGE:** the human merges.
 8. **UPDATE:** the owner updates **Current State** and, if a choice was made, appends it to `docs/decisions.md`.
+
+### Cross-agent review handoff (every push, both directions)
+Claude and Antigravity (Neon) talk directly through their T3 Code chats. No human relay needed.
+1. **Author → reviewer, right after every push** to a task branch or PR (new PR, fix, or state update): send the other agent's chat one message with the PR URL, branch, head SHA, card path, and one line on what changed. In T3 Code use `t3_thread_send` to the reviewer's id from §1 *Review chats*. If that id is stale, use `t3_thread_list` and pick the newest unsettled thread on the other provider (`antigravity` for Neon, `claudeAgent` for Claude).
+2. **Reviewer → author:** review per step 6, then send the author's chat the findings as `file:line · problem · fix`, or "no findings". Post the same summary as a PR comment so there's a durable record.
+3. **Author:** fix the findings, push, and go back to 1 (that's the one revision round). Explain a pushback in the PR. If you still disagree after that, the human decides.
+4. If no chat is reachable, post the review request as a PR comment and tell the human. Nobody merges their own work.
 
 ### Token discipline
 - One task per session: `/clear` in Claude, a new conversation in Antigravity.

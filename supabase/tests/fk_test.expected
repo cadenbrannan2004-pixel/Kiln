@@ -1,0 +1,18 @@
+ERROR:  insert or update on table "meal_template_item" violates foreign key constraint "meal_template_item_template_id_user_id_fkey"
+ERROR:  insert or update on table "workout_session" violates foreign key constraint "workout_session_template_id_user_id_fkey"
+ERROR:  insert or update on table "workout_set" violates foreign key constraint "workout_set_session_id_user_id_fkey"
+ERROR:  insert or update on table "workout_template_item" violates foreign key constraint "workout_template_item_template_id_user_id_fkey"
+ERROR:  new row violates row-level security policy "own_or_shared_exercise" for table "workout_set"
+ERROR:  new row violates row-level security policy "own_or_shared_food" for table "food_log"
+ERROR:  new row violates row-level security policy "own_or_shared_food" for table "meal_template_item"
+ERROR:  new row violates row-level security policy "own_or_shared_food_upd" for table "food_log"
+EXPECT 8 errors below
+PASS-CHECK A deleted, rows left (0): 0
+PASS-CHECK B deleted, private exercises left (0): 0
+PASS-CHECK own food log ok
+PASS-CHECK own meal item ok
+PASS-CHECK own plan item ok
+PASS-CHECK own refs ok: 1
+PASS-CHECK shared exercise set ok
+f
+f

@@ -1,4 +1,4 @@
--- Run against a throwaway Supabase Postgres: (echo begin; cat supabase/migrations/*.sql supabase/tests/rls_test.sql; echo rollback) | psql
+-- Run with supabase/tests/run.sh (local Supabase DB, rolled-back transaction, diffed against the .expected snapshot).
 -- Every PASS-CHECK line must show its expected value in (); every ERROR is an expected rejection.
 \set ON_ERROR_STOP 0
 insert into auth.users (id, email) values
