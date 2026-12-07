@@ -11,5 +11,5 @@ Acceptance:
 - [x] `rls_test.sql` catalog guard: every `public` table has RLS, nothing for `anon`/PUBLIC, no DELETE/TRUNCATE for `authenticated`; proven by a throwaway table that trips all three lines; `supabase/tests/run.sh` green
 - [x] Security rules in AGENTS.md §4, PDR §6/§7 (risk row per future trap), both reviewer checklists, decisions log
 - [ ] Human: sign-ups off + SSL enforcement in the Supabase dashboard
-- [ ] After merge: the `Deploy migrations` run on `production` is green, then the repo-level `SUPABASE_*` secrets are deleted
+- [x] After merge: the `Deploy migrations` run on `production` is green, then the repo-level `SUPABASE_*` secrets are deleted (verified by a second run with only environment secrets)
 - [x] `pnpm check` green

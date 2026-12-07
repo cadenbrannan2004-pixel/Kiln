@@ -10,17 +10,16 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M1 · Core logic (M0 ✅ complete 2026-12-07)
-**Last updated:** 2026-12-07 by Claude: 013 security hardening added to PR #10
+**Last updated:** 2026-12-07 by Claude: 007 daily totals PR open
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 006 targets + 013 security hardening | Claude | task/006-targets | PR #10 updated, awaiting Neon re-review |
+| 007 daily totals | Claude | task/007-daily-totals | PR open, awaiting Neon review |
 
 **Next up**
-- [ ] Claude: build 007–011 (each its own branch + PR; no overlapping files)
+- [ ] Claude: build 008–011 (each its own branch + PR; no overlapping files)
 - [ ] You: Supabase dashboard → Authentication → turn off "Allow new users to sign up" (0 users today; invite yourself at M4). Database settings → enforce SSL
-- [ ] Claude: after PR #10 merges and its `Deploy migrations` run is green on the `production` environment, delete the repo-level `SUPABASE_*` secrets
 - [ ] Claude: card 014 (DB value bounds: NaN/Infinity, upper limits, text lengths, `z.int32()`, `ended_at >= started_at` in zod) as its own PR
 - [ ] You: get a USDA FoodData Central API key before the M2 food-search card
 
@@ -30,6 +29,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude: `fc5ef3ca-4f85-487a-9b4c-30eeecd66057` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-07 · PR #10 (006 targets + 013 security hardening) merged; deploy green via `production` environment; repo-level `SUPABASE_*` secrets deleted (re-verified with env-only run)
 - 2026-12-07 · PR #9 (005 core schemas + 95% branch coverage gate) merged
 - 2026-12-07 · PR #8 (012 auto-deploy migrations) merged; first `Deploy migrations` run green (remote up to date); Supabase integration's own deploy-to-production turned off
 - 2026-12-07 · PR #7 (M1 cards 005–011) merged
@@ -39,7 +39,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-06 · 004: RLS/FK tests run in CI (`supabase/tests/run.sh`, snapshot diff); cross-agent review handoff added to §5; `pr-assets` branch deleted
 - 2026-12-06 · PR #4 (003 Supabase client) merged; M0 complete
 - 2026-12-06 · 003: supabase-js client in `apps/app/src/db/supabase.ts`; schema confirmed live on hosted project (anon denied on `profile`)
-- 2026-12-06 · PR #3 (001 sqlite + Drizzle spike) merged
 
 ---
 
