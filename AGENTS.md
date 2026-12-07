@@ -44,7 +44,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 2. Stack & Layout
 Expo (React Native) + Expo Router · TypeScript · expo-sqlite + Drizzle · Supabase (Postgres, Auth, RLS) · Zod · Vitest · Maestro/Playwright smoke · GitHub Actions.
 
-**Hosted Supabase** (project ref `hhoyueqefgwgsjbwlglo`) is reachable by every agent through the read-only Supabase MCP server in `.mcp.json` (`list_migrations`, `list_tables`, `execute_sql` for reads). Check it before writing a migration to see what is actually live. Schema changes only land as files in `supabase/migrations/` via PR, never through MCP. Antigravity: add the same URL to its user MCP config (`~/.gemini/antigravity/mcp_config.json`, `serverUrl`).
+**Hosted Supabase** (project ref `hhoyueqefgwgsjbwlglo`) is reachable by every agent through the read-only Supabase MCP server in `.mcp.json` (`list_migrations`, `list_tables`, `execute_sql` for reads). Check it before writing a migration to see what is actually live. Schema changes only land as files in `supabase/migrations/` via PR, never through MCP. On merge to `main`, `.github/workflows/deploy-db.yml` applies them to the hosted project (`supabase db push`); check its run, or `list_migrations`, to confirm. Antigravity: add the same URL to its user MCP config (`~/.gemini/antigravity/mcp_config.json`, `serverUrl`).
 
 ```
 AGENTS.md            this file (context hub + workflow)
