@@ -9,16 +9,16 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 
 ## 1. Current State  (agents: keep this updated)
 
-**Milestone:** M1 · Core logic (M0 done once 004 merges)
-**Last updated:** 2026-12-06 by Claude: PR #5 passed Neon review
+**Milestone:** M1 · Core logic (M0 ✅ complete 2026-12-07)
+**Last updated:** 2026-12-07 by Claude: M0 closed, M1 kickoff, Supabase MCP shared
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 004 M0 close-out | Claude | task/004-m0-closeout | Neon review: no findings; ready for human merge |
+| M1 kickoff (state + Supabase MCP) | Claude | task/m1-kickoff | PR open |
 
 **Next up**
-- [ ] You: merge PR #5 (Neon review passed, CI green)
+- [ ] You: once, in a terminal `claude` session in this repo, approve the `supabase` server when prompted, then `/mcp` → supabase → Authenticate (OAuth, one time; every Claude chat then shares it)
 - [ ] Claude: write M1 cards 005–011 (zod schemas, targets, daily totals, e1RM/PRs, moving average, LWW merge, full Drizzle schema)
 - [ ] You: get a USDA FoodData Central API key before the M2 food-search card
 
@@ -28,6 +28,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude: `32065274-1e95-4257-9398-8171b6aeeb3f` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-07 · PR #5 (004 M0 close-out) merged; **M0 complete** (exit: `pnpm check` green in CI)
 - 2026-12-06 · 004: RLS/FK tests run in CI (`supabase/tests/run.sh`, snapshot diff); cross-agent review handoff added to §5; `pr-assets` branch deleted
 - 2026-12-06 · PR #4 (003 Supabase client) merged; M0 complete
 - 2026-12-06 · 003: supabase-js client in `apps/app/src/db/supabase.ts`; schema confirmed live on hosted project (anon denied on `profile`)
@@ -36,7 +37,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-06 · PR #2 (002 agent helpers) merged
 - 2026-12-06 · PR #1 (000 M0 setup) merged
 - 2026-12-06 · PR #1 review fix: composite FKs + restrictive RLS block cross-user references; `supabase/tests/` added
-- 2026-12-06 · agent helpers: Claude `pr-reviewer` + `card-writer` subagents, Antigravity `/review-pr` workflow
 - 2026-12-06 · M0 scaffold: pnpm monorepo, Expo SDK 58 + Router, core pkg, ESLint, CI, v1 schema + RLS (tested locally)
 
 ---
@@ -44,8 +44,11 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 2. Stack & Layout
 Expo (React Native) + Expo Router · TypeScript · expo-sqlite + Drizzle · Supabase (Postgres, Auth, RLS) · Zod · Vitest · Maestro/Playwright smoke · GitHub Actions.
 
+**Hosted Supabase** (project ref `hhoyueqefgwgsjbwlglo`) is reachable by every agent through the read-only Supabase MCP server in `.mcp.json` (`list_migrations`, `list_tables`, `execute_sql` for reads). Check it before writing a migration to see what is actually live. Schema changes only land as files in `supabase/migrations/` via PR, never through MCP. Antigravity: add the same URL to its user MCP config (`~/.gemini/antigravity/mcp_config.json`, `serverUrl`).
+
 ```
 AGENTS.md            this file (context hub + workflow)
+.mcp.json            shared MCP servers (read-only hosted Supabase)
 CLAUDE.md            imports this file for Claude Code
 .agent/rules/        points Antigravity at this file
 .agent/workflows/    Antigravity slash commands (/review-pr)

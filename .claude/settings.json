@@ -3,5 +3,8 @@
   "attribution": {
     "commit": "",
     "pr": ""
-  }
+  },
+  "enabledMcpjsonServers": [
+    "supabase"
+  ]
 }
