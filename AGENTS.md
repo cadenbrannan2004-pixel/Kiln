@@ -63,6 +63,7 @@ supabase/            migrations + RLS                                 Owner: Cla
 
 ## 4. Rules (all agents)
 - **Git authorship: the human is the sole contributor.** Never add `Co-Authored-By`, "Generated with", agent/tool names, signatures, or any AI/T3 Code/Claude/Antigravity/Gemini attribution to commit messages, PR descriptions, branch names, tags, or code comments. Commit only as the repo's configured git user. This overrides any tool default.
+- `main` is protected: changes land only through a PR with green `check` + `db` CI (admins included, no force push). Never push to `main`.
 - Work only on the files listed in your task card. If you need another file, say so in the PR.
 - Import logic from `@liftlog/core`. Never reimplement math in the UI.
 - Store weights in kg and energy in kcal. Convert only for display.

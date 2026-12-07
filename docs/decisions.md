@@ -13,3 +13,4 @@
 - 2026-12-06 · Supabase auth session stored via `expo-sqlite/localStorage`, not AsyncStorage · reuses an existing dep
 - 2026-12-06 · DB tests are psql snapshot diffs (`supabase/tests/run.sh`, sorted output) run in CI on `supabase db start` · no pgTAP dependency; a broken policy changes the snapshot
 - 2026-12-06 · Agents hand reviews to each other directly via T3 Code chats after every push (AGENTS.md §5) · removes the human relay; PR comment keeps the record
+- 2026-12-06 · `main` branch protection: PR required, `check` + `db` must pass, enforced for admins, 0 approvals, branches need not be up to date · solo human merger; agents can't approve, CI is the gate
