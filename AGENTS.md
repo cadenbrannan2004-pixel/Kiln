@@ -15,7 +15,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| M1 kickoff (state + Supabase MCP) | Claude | task/m1-kickoff | PR open |
+| M1 kickoff (state + Supabase MCP) | Claude | task/m1-kickoff | Neon finding fixed; ready for human merge |
 
 **Next up**
 - [ ] You: once, in a terminal `claude` session in this repo, approve the `supabase` server when prompted, then `/mcp` → supabase → Authenticate (OAuth, one time; every Claude chat then shares it)
@@ -25,7 +25,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
 
 **Review chats** (T3 Code thread ids for the §5 handoff; update when a new chat takes over)
-- Claude: `32065274-1e95-4257-9398-8171b6aeeb3f` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
+- Claude: `fc5ef3ca-4f85-487a-9b4c-30eeecd66057` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
 - 2026-12-07 · PR #5 (004 M0 close-out) merged; **M0 complete** (exit: `pnpm check` green in CI)
