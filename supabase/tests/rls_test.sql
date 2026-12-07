@@ -21,3 +21,16 @@ reset role;
 select 'PASS-CHECK A weight after B update (80): ' || kg from bodyweight;
 set local role anon;
 savepoint s; select count(*) from bodyweight; rollback to s;
+-- Catalog guard: fails the snapshot if any future table skips RLS or the grant rules (AGENTS.md §4).
+reset role;
+create temp view public_tables as
+  select c.oid, c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('r', 'p');
+select 'PASS-CHECK public tables without RLS (none): ' || coalesce(string_agg(relname, ','), 'none')
+  from public_tables where not relrowsecurity;
+select 'PASS-CHECK public tables reachable by anon/PUBLIC (none): ' || coalesce(string_agg(relname, ','), 'none')
+  from public_tables
+  where has_table_privilege('anon', oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+     or has_table_privilege('public', oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER');
+select 'PASS-CHECK public tables authenticated can hard-delete (none): ' || coalesce(string_agg(relname, ','), 'none')
+  from public_tables where has_table_privilege('authenticated', oid, 'DELETE,TRUNCATE');

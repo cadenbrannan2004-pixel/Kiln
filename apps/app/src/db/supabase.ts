@@ -8,7 +8,13 @@ if (!url || !key) throw new Error('Missing EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLI
 
 // Session persists via expo-sqlite's localStorage polyfill (already a dep; no AsyncStorage needed).
 export const supabase = createClient(url, key, {
-  auth: { storage: localStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: Platform.OS === 'web' },
+  auth: {
+    storage: localStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: Platform.OS === 'web',
+    flowType: 'pkce', // auth code exchange; implicit flow would put tokens in the redirect URL
+  },
 });
 
 // Native has no tab-visibility events, so refresh tokens only while the app is foregrounded.
