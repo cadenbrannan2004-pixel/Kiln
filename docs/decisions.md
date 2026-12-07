@@ -16,3 +16,4 @@
 - 2026-12-06 · `main` branch protection: PR required, `check` + `db` must pass, enforced for admins, 0 approvals, branches need not be up to date · solo human merger; agents can't approve, CI is the gate
 - 2026-12-07 · Shared read-only Supabase MCP (`.mcp.json`, OAuth) for all agents · agents can see live schema/migrations; writes stay in migrations + PR
 - 2026-12-07 · Migrations auto-apply to hosted Supabase on merge to `main` (GitHub Action, `supabase db push`; token + DB password as repo secrets) · hosted DB never drifts from `main`; the `db` CI job tests each migration before merge
+- 2026-12-07 · Default macro split: protein 2.0 g/kg, fat 25% of kcal, carbs the rest (floored at 0) · simple, common lifting default; the user can still set targets by hand
