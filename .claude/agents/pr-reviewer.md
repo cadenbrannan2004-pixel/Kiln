@@ -18,6 +18,7 @@ Verify:
 - Every changed file is in the card's "Files to touch". If not, flag each extra file.
 - Each acceptance box on the card is actually met by the diff.
 - Rules: math and validation come from `@liftlog/core` (none reimplemented in `apps/app`); weights stay in kg and energy in kcal until display; no secrets or `.env` values; any new dependency has a one-line justification in the PR body; no AI/tool attribution anywhere.
+- Security (AGENTS.md §4): no secret or server key in code or `EXPO_PUBLIC_*`; new tables have RLS + revokes + no DELETE grant; workflow changes keep SHA pins, minimal `permissions`, step-scoped secrets; external API data is zod-parsed.
 - UI PRs: the PR body has screenshots at 360px and 1280px. Judge correctness, not taste. Antigravity owns the look.
 
 Report: only real problems, each as `file:line · problem · fix`. Skip style nits that lint does not enforce. One revision round max, so put everything in this review.

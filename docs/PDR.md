@@ -211,6 +211,7 @@ A card tells the agent exactly what to read and what "done" means, so it doesn't
 - Accessibility: tap targets ≥ 44px, labels on inputs, contrast AA, works with Dynamic Type / browser zoom.
 - Data safety: soft deletes, RLS on every Supabase table (`user_id = auth.uid()`), CSV export works before launch.
 - Performance: today screen renders in < 300 ms with 1 year of data.
+- Security: zero open High findings at every milestone exit; rules in AGENTS.md §4, enforced by the RLS catalog guard and both reviewers.
 
 ## 7. Risks
 | Risk | Mitigation |
@@ -220,6 +221,12 @@ A card tells the agent exactly what to read and what "done" means, so it doesn't
 | Agents edit the same files | File ownership in cards; separate branches; you merge |
 | Context bloat over a long project | One card per session; short AGENTS.md; decisions log |
 | Tool features change (both tools move fast) | Check each tool's docs for current rule-file locations and models at M0 |
+| USDA API key leaks via the app bundle (M2) | Never `EXPO_PUBLIC_*`; food search goes through an authenticated Supabase Edge Function holding the key; zod-parse every OFF/USDA response |
+| Web host serves the app without security headers (M2, Vercel) | `vercel.json` from the first deploy: CSP, COOP `same-origin` + COEP `credentialless` (needed by expo-sqlite), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, HSTS |
+| Session or local data exposed on a device (M4) | Native session in secure storage, Android `allowBackup: false`, local DB wiped on sign-out |
+| CSV export opens formulas in a spreadsheet (M4) | Prefix cells starting with `= + - @` tab or CR with `'` |
+| Strangers create accounts on the hosted project | Sign-ups off in the dashboard; the owner is invited; RLS confines any account to its own rows anyway |
+| Unreviewed migration reaches prod | Deploy runs only on `main` via the `production` environment; `db` CI job tests every migration first |
 
 ---
 

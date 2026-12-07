@@ -6,6 +6,9 @@ PASS-CHECK A sees own bodyweight (1): 1
 PASS-CHECK A sees shared exercise (1): 1
 PASS-CHECK A weight after B update (80): 80
 PASS-CHECK B sees A bodyweight (0): 0
+PASS-CHECK public tables authenticated can hard-delete (none): none
+PASS-CHECK public tables reachable by anon/PUBLIC (none): none
+PASS-CHECK public tables without RLS (none): none
 PASS-CHECK shared exercise unchanged (Squat): Squat
 f
 f

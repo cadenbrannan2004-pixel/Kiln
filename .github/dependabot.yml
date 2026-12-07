@@ -1,0 +1,7 @@
+# Keeps the SHA-pinned GitHub Actions current. npm updates stay manual for now.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
