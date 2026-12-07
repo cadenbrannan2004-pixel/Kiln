@@ -10,15 +10,15 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M0 · Setup (merged; schema pushed)
-**Last updated:** 2026-12-06 by Claude: 003 Supabase client
+**Last updated:** 2026-12-06 by Claude: PR #4 review finding fixed
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 003 Supabase client | Claude | task/003-supabase-client | PR open; needs Antigravity review |
+| 003 Supabase client | Claude | task/003-supabase-client | Review finding fixed (web magic-link callback); ready for human merge |
 
 **Next up**
-- [ ] Antigravity: review the 003 PR
+- [ ] You: merge PR #4 (Antigravity review passed)
 - [ ] Claude: run `supabase/tests/*.sql` RLS checks in CI
 - [ ] Claude: write task cards 001–010 (M1 core logic, M2 nutrition UI)
 
