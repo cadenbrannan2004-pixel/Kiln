@@ -10,15 +10,15 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M1 · Core logic (M0 done once 004 merges)
-**Last updated:** 2026-12-06 by Claude: 004 M0 close-out PR open
+**Last updated:** 2026-12-06 by Claude: PR #5 passed Neon review
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 004 M0 close-out | Claude | task/004-m0-closeout | PR open; sent to Antigravity (Neon) for review |
+| 004 M0 close-out | Claude | task/004-m0-closeout | Neon review: no findings; ready for human merge |
 
 **Next up**
-- [ ] Antigravity (Neon): review the 004 PR; You: merge
+- [ ] You: merge PR #5 (Neon review passed, CI green)
 - [ ] Claude: write M1 cards 005–011 (zod schemas, targets, daily totals, e1RM/PRs, moving average, LWW merge, full Drizzle schema)
 - [ ] You: get a USDA FoodData Central API key before the M2 food-search card
 
