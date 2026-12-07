@@ -10,15 +10,15 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M1 · Core logic (M0 ✅ complete 2026-12-07)
-**Last updated:** 2026-12-07 by Claude: M1 cards 005–011 written
+**Last updated:** 2026-12-07 by Claude: 005 core schemas PR open
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| M1 cards 005–011 | Claude | task/m1-cards | Neon's 5 findings fixed; ready for human merge |
+| 005 core schemas + coverage gate | Claude | task/005-core-schemas | PR open, awaiting Neon review |
 
 **Next up**
-- [ ] Claude: build 005 (schemas + coverage gate) first, then 006–011 in parallel (no overlapping files)
+- [ ] Claude: after 005 merges, build 006–011 in parallel (no overlapping files)
 - [ ] You: get a USDA FoodData Central API key before the M2 food-search card
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
@@ -27,6 +27,8 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude: `fc5ef3ca-4f85-487a-9b4c-30eeecd66057` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-07 · PR #8 (012 auto-deploy migrations) merged; first `Deploy migrations` run green (remote up to date); Supabase integration's own deploy-to-production turned off
+- 2026-12-07 · PR #7 (M1 cards 005–011) merged
 - 2026-12-07 · PR #6 (M1 kickoff + Supabase MCP) merged
 - 2026-12-07 · Supabase MCP authenticated for Claude; verified read-only against hosted project (migration `20261206000000_init` live, 12 tables with RLS, 0 security advisories)
 - 2026-12-07 · PR #5 (004 M0 close-out) merged; **M0 complete** (exit: `pnpm check` green in CI)
@@ -35,9 +37,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-06 · 003: supabase-js client in `apps/app/src/db/supabase.ts`; schema confirmed live on hosted project (anon denied on `profile`)
 - 2026-12-06 · PR #3 (001 sqlite + Drizzle spike) merged
 - 2026-12-06 · Xcode 27.2 installed; 001 spike verified on web + iPhone 18 Pro sim
-- 2026-12-06 · PR #2 (002 agent helpers) merged
-- 2026-12-06 · PR #1 (000 M0 setup) merged
-- 2026-12-06 · PR #1 review fix: composite FKs + restrictive RLS block cross-user references; `supabase/tests/` added
 
 ---
 
