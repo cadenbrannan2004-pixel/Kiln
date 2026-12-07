@@ -10,3 +10,4 @@
 - 2026-12-06 · pnpm with `node-linker=hoisted` · Expo/Metro monorepo resolution is most reliable with a flat node_modules
 - 2026-12-06 · Kept Expo's generated `apps/app/AGENTS.md` (Expo API guidance) · nested; root AGENTS.md still wins on workflow
 - 2026-12-06 · expo-sqlite + Drizzle on web kept (no IndexedDB fallback) · spike 001 works on web; needs COOP/COEP headers on any web host, and the DB must be opened with `openDatabaseAsync` (sync open throws on web until the worker loads)
+- 2026-12-06 · Supabase auth session stored via `expo-sqlite/localStorage`, not AsyncStorage · reuses an existing dep
