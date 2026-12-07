@@ -18,7 +18,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 | M1 kickoff (state + Supabase MCP) | Claude | task/m1-kickoff | Neon finding fixed; ready for human merge |
 
 **Next up**
-- [ ] You: once, in a terminal `claude` session in this repo, approve the `supabase` server when prompted, then `/mcp` → supabase → Authenticate (OAuth, one time; every Claude chat then shares it)
 - [ ] Claude: write M1 cards 005–011 (zod schemas, targets, daily totals, e1RM/PRs, moving average, LWW merge, full Drizzle schema)
 - [ ] You: get a USDA FoodData Central API key before the M2 food-search card
 
@@ -28,6 +27,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude: `fc5ef3ca-4f85-487a-9b4c-30eeecd66057` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-07 · Supabase MCP authenticated for Claude; verified read-only against hosted project (migration `20261206000000_init` live, 12 tables with RLS, 0 security advisories)
 - 2026-12-07 · PR #5 (004 M0 close-out) merged; **M0 complete** (exit: `pnpm check` green in CI)
 - 2026-12-06 · 004: RLS/FK tests run in CI (`supabase/tests/run.sh`, snapshot diff); cross-agent review handoff added to §5; `pr-assets` branch deleted
 - 2026-12-06 · PR #4 (003 Supabase client) merged; M0 complete
