@@ -13,7 +13,7 @@ Do not touch: `packages/core/**`, `supabase/**`, `docs/PDR.md`, `apps/app/src/ap
 Not in scope: full schema port, sync, drizzle-kit migrations, styling, production web hosting headers.
 Acceptance:
 - [x] `pnpm web`: index screen renders `rows: N` with N ≥ 1; reload → N increments (data persisted across reload); no COOP/COEP or wasm errors in the browser console
-- [ ] Native: `npx expo export --platform ios` bundles; on device/Expo Go (human, if available) index shows `rows: N` with N ≥ 1
+- [x] Native: `npx expo export --platform ios` bundles; on device/Expo Go (human, if available) index shows `rows: N` with N ≥ 1
 - [x] Row read back via Drizzle `select` matches the inserted `id` and `kg` (e.g. insert `kg: 80` → read back `80`)
 - [x] `docs/decisions.md` gets one line: works on web → "expo-sqlite + Drizzle on web kept; needs COOP/COEP headers on any web host"; fails → "web falls back to IndexedDB adapter" + the failing error
 - [x] Every new dependency justified in one line in the PR

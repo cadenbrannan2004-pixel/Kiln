@@ -10,22 +10,23 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M0 · Setup (merged; schema push + phone boot pending)
-**Last updated:** 2026-12-06 by Claude: card 001 sqlite spike built, PR open
+**Last updated:** 2026-12-06 by Claude: card 001 verified on iOS sim; Xcode installed
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 001 sqlite + Drizzle spike | Claude | task/001-sqlite-drizzle-spike | PR open; awaiting Antigravity review |
+| 001 sqlite + Drizzle spike | Claude | task/001-sqlite-drizzle-spike | PR #3 open, all boxes checked; awaiting Antigravity review |
 
 **Next up**
-- [ ] You: `supabase link --project-ref <ref>` then `supabase db push` (unless the GitHub integration applied it); boot app on a phone (Expo Go) or iOS sim
-- [ ] Antigravity: review card 001 PR; You: boot it on a phone (Expo Go)
+- [ ] You: `supabase link --project-ref <ref>` then `supabase db push` (unless the GitHub integration applied it)
+- [ ] Antigravity: review card 001 PR (#3)
 - [ ] Claude: run `supabase/tests/*.sql` RLS checks in CI
 - [ ] Claude: write task cards 001–010 (M1 core logic, M2 nutrition UI)
 
-**Known issues / blockers:** no Xcode on this machine, so iOS sim boot is unverified (iOS + web bundles build)
+**Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-06 · Xcode 27.2 installed; 001 spike verified on iPhone 18 Pro sim (`rows: 1 · read back kg: 80`)
 - 2026-12-06 · 001 spike: expo-sqlite + Drizzle verified on web (persists across reload); iOS bundle builds
 - 2026-12-06 · PR #2 (002 agent helpers) merged
 - 2026-12-06 · PR #1 (000 M0 setup) merged
