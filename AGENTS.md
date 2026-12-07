@@ -10,16 +10,16 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M0 · Setup (merged; schema push + phone boot pending)
-**Last updated:** 2026-12-06 by Claude: card 001 verified on iOS sim; Xcode installed
+**Last updated:** 2026-12-06 by Claude: PR #3 review finding fixed
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 001 sqlite + Drizzle spike | Claude | task/001-sqlite-drizzle-spike | PR #3 open, all boxes checked; awaiting Antigravity review |
+| 001 sqlite + Drizzle spike | Claude | task/001-sqlite-drizzle-spike | Review finding fixed (screenshots on PR); ready for human merge |
 
 **Next up**
 - [ ] You: `supabase link --project-ref <ref>` then `supabase db push` (unless the GitHub integration applied it)
-- [ ] Antigravity: review card 001 PR (#3)
+- [ ] You: merge PR #3 (Antigravity review passed)
 - [ ] Claude: run `supabase/tests/*.sql` RLS checks in CI
 - [ ] Claude: write task cards 001–010 (M1 core logic, M2 nutrition UI)
 
