@@ -15,10 +15,10 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| M1 cards 005–011 | Claude | task/m1-cards | PR open, awaiting Neon review |
+| M1 cards 005–011 | Claude | task/m1-cards | Neon's 5 findings fixed; ready for human merge |
 
 **Next up**
-- [ ] Claude: build 005 (schemas + coverage gate) and 011 (Drizzle schema) in parallel, then 006–010 in parallel (no overlapping files)
+- [ ] Claude: build 005 (schemas + coverage gate) first, then 006–011 in parallel (no overlapping files)
 - [ ] You: get a USDA FoodData Central API key before the M2 food-search card
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
