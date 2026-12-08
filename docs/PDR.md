@@ -1,4 +1,4 @@
-# PDR: Macro + Workout Tracker (codename **Liftlog**)
+# PDR: Macro + Workout Tracker (codename **Kiln**)
 
 Product Design & Requirements, plus the Claude Code + Antigravity build process.
 Status: Draft v1 · 2026-12-06 · Owner: you (single user, personal app)
@@ -77,7 +77,7 @@ Rejected: separate native apps (2× the code), Electron (heavy for a tracker), F
 
 ### 3.2 Repo layout
 ```
-liftlog/
+kiln/
   AGENTS.md            # shared rules for BOTH agents (≤ 80 lines)
   CLAUDE.md            # one line: @AGENTS.md
   .agent/rules/        # Antigravity rules → points at AGENTS.md
@@ -153,7 +153,7 @@ You are the router: you decide which agent gets which card and you approve merge
 ```md
 # 012 · Daily macro summary card
 Owner: antigravity   Branch: task/012-macro-card   Depends: 007 (core totals)
-Contract: import { dailyTotals, remaining } from '@liftlog/core' (do not reimplement)
+Contract: import { dailyTotals, remaining } from '@kiln/core' (do not reimplement)
 Files to touch: apps/app/components/MacroSummary.tsx, apps/app/app/(tabs)/today.tsx
 Do not touch: packages/core/**
 Acceptance:
@@ -232,7 +232,7 @@ A card tells the agent exactly what to read and what "done" means, so it doesn't
 
 ## Appendix A · Starter `AGENTS.md`
 ```md
-# Liftlog: agent rules
+# Kiln: agent rules
 Spec: docs/PDR.md. Decisions: docs/decisions.md (don't relitigate). Tasks: docs/tasks/.
 
 ## Commands
@@ -245,7 +245,7 @@ supabase/: migrations + RLS. Owner: Claude.
 
 ## Rules
 - Work only on files listed in your task card. Need another file? Say so in the PR.
-- Import logic from @liftlog/core; never reimplement math in UI.
+- Import logic from @kiln/core; never reimplement math in UI.
 - Weights stored in kg, energy in kcal; convert only at display.
 - Every table: id uuid, user_id, updated_at, deleted_at. Soft delete only.
 - New dependency? Justify it in the PR description in one line.

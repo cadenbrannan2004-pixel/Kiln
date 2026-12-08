@@ -22,7 +22,7 @@ export default function Today() {
 
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Liftlog</Text>
+      <Text>Kiln</Text>
       <Text>{status}</Text>
     </View>
   );

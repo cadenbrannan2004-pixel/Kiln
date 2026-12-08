@@ -21,3 +21,5 @@
 - 2026-12-07 · Hosted auth: sign-ups off, owner invited from the dashboard at M4; supabase-js uses PKCE · single-user app; no tokens in redirect URLs
 - 2026-12-07 · `supabase/config.jsonc` stays local-dev only (never `config push`); hosted auth settings live in the dashboard · editing it would not change prod
 - 2026-12-07 · `dailyTotals` throws on a log whose food is missing locally; a soft-deleted food still counts · a missing food means a sync bug, hiding it would show wrong totals silently
+- 2026-12-07 · An exercise with no history gives no PR; its first session sets the baseline (card 008) · otherwise every first set would celebrate a PR
+- 2026-12-07 · App renamed Liftlog → Kiln (`@kiln/core`, Expo slug/scheme `kiln`); applied migrations and done cards keep the old name (card 016) · no fitness app uses the name and slug/scheme are free to change before M4; the store title gets a subtitle since an unrelated "Kiln" game exists
