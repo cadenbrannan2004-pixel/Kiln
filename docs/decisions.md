@@ -20,3 +20,4 @@
 - 2026-12-07 · CI hardening: actions pinned to SHAs (Dependabot keeps them current), `permissions: contents: read`, deploy secrets step-scoped and only in the `production` environment (`main`-only branch policy) · stops any branch or agent from running the deploy or reading prod credentials
 - 2026-12-07 · Hosted auth: sign-ups off, owner invited from the dashboard at M4; supabase-js uses PKCE · single-user app; no tokens in redirect URLs
 - 2026-12-07 · `supabase/config.jsonc` stays local-dev only (never `config push`); hosted auth settings live in the dashboard · editing it would not change prod
+- 2026-12-07 · `dailyTotals` throws on a log whose food is missing locally; a soft-deleted food still counts · a missing food means a sync bug, hiding it would show wrong totals silently

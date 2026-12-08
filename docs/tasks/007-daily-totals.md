@@ -7,9 +7,9 @@ Contract: pure functions in `packages/core/src/totals.ts`, types `Food`, `FoodLo
 Files to touch: `packages/core/src/totals.ts`, `packages/core/src/totals.test.ts` (new)
 Do not touch: `packages/core/src/index.ts`, any other `packages/core/src/*.ts`, `apps/**`, `supabase/**`
 Acceptance:
-- [ ] 150 g of a food at 200 kcal / 10 p / 20 c / 5 f per 100 g gives 300 / 15 / 30 / 7.5
-- [ ] `bySlot` has all four slots (zeros when empty); `total` equals their sum
-- [ ] Other dates and soft-deleted logs are excluded; a soft-deleted food is still counted
-- [ ] A missing food id throws with the id in the message
-- [ ] `remaining` goes negative when over target
-- [ ] Branch coverage ≥ 95%; `pnpm check` green
+- [x] 150 g of a food at 200 kcal / 10 p / 20 c / 5 f per 100 g gives 300 / 15 / 30 / 7.5
+- [x] `bySlot` has all four slots (zeros when empty); `total` equals their sum
+- [x] Other dates and soft-deleted logs are excluded; a soft-deleted food is still counted
+- [x] A missing food id throws with the id in the message
+- [x] `remaining` goes negative when over target
+- [x] Branch coverage ≥ 95%; `pnpm check` green
