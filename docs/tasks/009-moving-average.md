@@ -5,10 +5,10 @@ Contract: pure function in `packages/core/src/trend.ts`, type `Bodyweight` from 
 Files to touch: `packages/core/src/trend.ts`, `packages/core/src/trend.test.ts` (new)
 Do not touch: `packages/core/src/index.ts`, any other `packages/core/src/*.ts`, `apps/**`, `supabase/**`
 Acceptance:
-- [ ] Entries 80, 81, 82 on days 1–3 give 80, 80.5, 81
-- [ ] Window edge: with entries on day 1 and day 7, day 7's point includes day 1; with day 1 and day 8, day 8's point excludes it
-- [ ] A 10-day gap: the point after the gap averages only itself
-- [ ] Two entries on one date are both averaged in and give one output point
-- [ ] Soft-deleted rows are ignored; unsorted input gives sorted output; empty input gives `[]`
-- [ ] A window crossing a month and a year boundary (2026-12-29 → 2027-01-02) is correct
-- [ ] Branch coverage ≥ 95%; `pnpm check` green
+- [x] Entries 80, 81, 82 on days 1–3 give 80, 80.5, 81
+- [x] Window edge: with entries on day 1 and day 7, day 7's point includes day 1; with day 1 and day 8, day 8's point excludes it
+- [x] A 10-day gap: the point after the gap averages only itself
+- [x] Two entries on one date are both averaged in and give one output point
+- [x] Soft-deleted rows are ignored; unsorted input gives sorted output; empty input gives `[]`
+- [x] A window crossing a month and a year boundary (2026-12-29 → 2027-01-02) is correct
+- [x] Branch coverage ≥ 95%; `pnpm check` green

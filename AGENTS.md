@@ -10,18 +10,18 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M1 · Core logic (M0 ✅ complete 2026-12-07)
-**Last updated:** 2026-12-07 by Claude: 016 rename to Kiln PR open
+**Last updated:** 2026-12-08 by Claude: 009 moving average PR open
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 008 e1RM + PR detection | Claude | task/008-e1rm-prs | PR #16 reviewed (no findings), awaiting merge |
-| 016 rename to Kiln | Claude | task/016-rename-kiln | PR open, awaiting Neon review |
+| 009 bodyweight moving average | Claude | task/009-moving-average | PR open, awaiting Neon review |
 
 **Next up**
-- [ ] Claude: build 009–011 (each its own branch + PR; no overlapping files)
+- [ ] Claude: build 010–011 (each its own branch + PR; no overlapping files)
 - [ ] You: Supabase dashboard → Authentication → turn off "Allow new users to sign up" (0 users today; invite yourself at M4). Database settings → enforce SSL
 - [ ] Claude: card 014 (DB value bounds: NaN/Infinity, upper limits, text lengths, `z.int32()`, `ended_at >= started_at` in zod) as its own PR
+- [ ] You: if the hosted Auth redirect list has `liftlog://`, add `kiln://`; run `npx supabase stop --project-id liftlog` once; rename the local folder to `kiln` between sessions
 - [ ] You: get a USDA FoodData Central API key before the M2 food-search card
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
@@ -30,6 +30,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude: `fc5ef3ca-4f85-487a-9b4c-30eeecd66057` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-08 · PR #17 (016 rename to Kiln) and PR #16 (008 e1RM + PR detection) merged; GitHub repo renamed to `kiln`
 - 2026-12-07 · PR #15 (007 daily totals) merged; Dependabot PRs #11–#14 merged (checkout v7.0.1, setup-node v7.2.0, pnpm/action-setup v6.1.1, supabase/setup-cli v3.2.0), deploy green on the new setup-cli
 - 2026-12-07 · PR #10 (006 targets + 013 security hardening) merged; deploy green via `production` environment; repo-level `SUPABASE_*` secrets deleted (re-verified with env-only run)
 - 2026-12-07 · PR #9 (005 core schemas + 95% branch coverage gate) merged
@@ -39,7 +40,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-07 · Supabase MCP authenticated for Claude; verified read-only against hosted project (migration `20261206000000_init` live, 12 tables with RLS, 0 security advisories)
 - 2026-12-07 · PR #5 (004 M0 close-out) merged; **M0 complete** (exit: `pnpm check` green in CI)
 - 2026-12-06 · 004: RLS/FK tests run in CI (`supabase/tests/run.sh`, snapshot diff); cross-agent review handoff added to §5; `pr-assets` branch deleted
-- 2026-12-06 · PR #4 (003 Supabase client) merged; M0 complete
 
 ---
 
