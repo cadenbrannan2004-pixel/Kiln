@@ -7,9 +7,9 @@ Contract: pure functions in `packages/core/src/lifts.ts`, type `WorkoutSet` from
 Files to touch: `packages/core/src/lifts.ts`, `packages/core/src/lifts.test.ts` (new)
 Do not touch: `packages/core/src/index.ts`, any other `packages/core/src/*.ts`, `apps/**`, `supabase/**`
 Acceptance:
-- [ ] `e1rm(100, 5)` ≈ 116.67; `e1rm(100, 1)` = 100; `e1rm(100, 0)` = 0
-- [ ] History best 100×5. A session with 105×3 gives a `weight` PR and no `e1rm` PR (115.5 < 116.67); 100×6 gives an `e1rm` PR only
-- [ ] A tie, a warm-up set, a soft-deleted set, a `105×0` set, and an exercise with no history each give no PR
-- [ ] `bestE1rmByExercise` returns the max e1RM per exercise and ignores warm-up, soft-deleted and 0-rep sets (an exercise with only those is absent from the map)
-- [ ] Two beating sets for one exercise give one PR per kind, from the best set
-- [ ] Branch coverage ≥ 95%; `pnpm check` green
+- [x] `e1rm(100, 5)` ≈ 116.67; `e1rm(100, 1)` = 100; `e1rm(100, 0)` = 0
+- [x] History best 100×5. A session with 105×3 gives a `weight` PR and no `e1rm` PR (115.5 < 116.67); 100×6 gives an `e1rm` PR only
+- [x] A tie, a warm-up set, a soft-deleted set, a `105×0` set, and an exercise with no history each give no PR
+- [x] `bestE1rmByExercise` returns the max e1RM per exercise and ignores warm-up, soft-deleted and 0-rep sets (an exercise with only those is absent from the map)
+- [x] Two beating sets for one exercise give one PR per kind, from the best set
+- [x] Branch coverage ≥ 95%; `pnpm check` green
