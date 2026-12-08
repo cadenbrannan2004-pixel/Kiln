@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Liftlog",
-    "slug": "liftlog",
+    "name": "Kiln",
+    "slug": "kiln",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -26,6 +26,6 @@
       "expo-router",
       "expo-sqlite"
     ],
-    "scheme": "liftlog"
+    "scheme": "kiln"
   }
 }

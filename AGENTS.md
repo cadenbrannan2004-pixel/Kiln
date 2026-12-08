@@ -1,4 +1,4 @@
-# Liftlog: Context Hub (read first, every session, every prompt)
+# Kiln: Context Hub (read first, every session, every prompt)
 
 Single source of truth for every agent (Claude Code, Antigravity, any other).
 Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `docs/PDR.md`. Read only the section you need.
@@ -10,12 +10,13 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M1 · Core logic (M0 ✅ complete 2026-12-07)
-**Last updated:** 2026-12-07 by Claude: 008 e1RM + PRs PR open
+**Last updated:** 2026-12-07 by Claude: 016 rename to Kiln PR open
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 008 e1RM + PR detection | Claude | task/008-e1rm-prs | PR open, awaiting Neon review |
+| 008 e1RM + PR detection | Claude | task/008-e1rm-prs | PR #16 reviewed (no findings), awaiting merge |
+| 016 rename to Kiln | Claude | task/016-rename-kiln | PR open, awaiting Neon review |
 
 **Next up**
 - [ ] Claude: build 009–011 (each its own branch + PR; no overlapping files)
@@ -63,13 +64,13 @@ supabase/            migrations + RLS                                 Owner: Cla
 ```
 
 ## 3. Commands
-`pnpm i` · `pnpm dev` (Expo) · `pnpm web` · `pnpm check` (tsc + eslint + vitest) · `pnpm test` · `pnpm --filter @liftlog/core test` · DB tests: `npx supabase db start && supabase/tests/run.sh` (`UPDATE=1` refreshes snapshots)
+`pnpm i` · `pnpm dev` (Expo) · `pnpm web` · `pnpm check` (tsc + eslint + vitest) · `pnpm test` · `pnpm --filter @kiln/core test` · DB tests: `npx supabase db start && supabase/tests/run.sh` (`UPDATE=1` refreshes snapshots)
 
 ## 4. Rules (all agents)
 - **Git authorship: the human is the sole contributor.** Never add `Co-Authored-By`, "Generated with", agent/tool names, signatures, or any AI/T3 Code/Claude/Antigravity/Gemini attribution to commit messages, PR descriptions, branch names, tags, or code comments. Commit only as the repo's configured git user. This overrides any tool default.
 - `main` is protected: changes land only through a PR with green `check` + `db` CI (admins included, no force push). Never push to `main`.
 - Work only on the files listed in your task card. If you need another file, say so in the PR.
-- Import logic from `@liftlog/core`. Never reimplement math in the UI.
+- Import logic from `@kiln/core`. Never reimplement math in the UI.
 - Store weights in kg and energy in kcal. Convert only for display.
 - Every table has `id uuid`, `user_id`, `updated_at`, `deleted_at`. Soft delete only. RLS on every table.
 - New dependency? Justify it in one line in the PR.
@@ -90,7 +91,7 @@ supabase/            migrations + RLS                                 Owner: Cla
 | Claude Code | Antigravity |
 |---|---|
 | Architect, core logic, data/sync, Supabase, CI, task cards | UI screens/components, styling, navigation, charts |
-| Writes failing tests first, then the logic | Builds against `@liftlog/core`, attaches screenshots/recordings |
+| Writes failing tests first, then the logic | Builds against `@kiln/core`, attaches screenshots/recordings |
 | Reviews Antigravity's PRs | Reviews Claude's PRs and verifies them in its browser |
 
 **Anything with a correct answer → Claude, tested. Anything you judge by looking at it → Antigravity, screenshotted.**

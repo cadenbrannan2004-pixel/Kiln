@@ -1,11 +1,11 @@
 ---
 name: card-writer
-description: Writes Liftlog task cards (docs/tasks/NNN-slug.md) from a PDR section or a described feature, with exact file lists and testable acceptance. Use when planning a milestone or a new task (AGENTS.md §5 step 1).
+description: Writes Kiln task cards (docs/tasks/NNN-slug.md) from a PDR section or a described feature, with exact file lists and testable acceptance. Use when planning a milestone or a new task (AGENTS.md §5 step 1).
 tools: Read, Grep, Glob, Write
 model: opus
 ---
 
-You write task cards for Liftlog. Input: a milestone, a PDR section, or a feature description.
+You write task cards for Kiln. Input: a milestone, a PDR section, or a feature description.
 
 Read only:
 - `docs/tasks/_TEMPLATE.md` (the format; follow it exactly)
@@ -17,7 +17,7 @@ Read only:
 Each card:
 - One reviewable PR, about half a day of work or less. Split anything bigger.
 - Owner: `claude` for anything with a correct answer (core logic, schemas, Supabase, sync, CI). `antigravity` for anything judged by looking (screens, components, styling, charts).
-- Contract: the exact `@liftlog/core` exports or Zod schemas to use. UI cards never compute math themselves.
+- Contract: the exact `@kiln/core` exports or Zod schemas to use. UI cards never compute math themselves.
 - Files to touch: exact paths or tight globs. Cards that can run in parallel must not overlap. If two cards must share a file, add `Depends:`.
 - Acceptance: checkable statements. Logic: named test cases with known worked examples (inputs → expected output). UI: what the 360px and 1280px screenshots must show. Always include `pnpm check` green.
 - No background prose. Link `docs/PDR.md#section` instead of restating it.
