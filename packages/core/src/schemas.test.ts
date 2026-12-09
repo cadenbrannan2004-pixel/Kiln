@@ -66,7 +66,7 @@ describe('valid rows', () => {
   });
 });
 
-// One case per single-column `check` in supabase/migrations/20261206000000_init.sql, plus type guards.
+// One case per single-column `check` in supabase/migrations/ (init + 014 bounds), plus type guards.
 const invalid: [string, string, unknown][] = [
   ['bodyweight', 'user_id', null],
   ['bodyweight', 'id', 'not-a-uuid'],
@@ -103,11 +103,76 @@ const invalid: [string, string, unknown][] = [
   ['workout_set', 'rpe', 0.5],
   ['workout_set', 'rpe', 11],
   ['workout_set', 'is_warmup', 'no'],
+  // 014 upper bounds and text caps
+  ['profile', 'height_cm', 300.01],
+  ['targets', 'kcal', 20000.01],
+  ['targets', 'protein_g', 2000.01],
+  ['targets', 'carbs_g', 2000.01],
+  ['targets', 'fat_g', 2000.01],
+  ['food', 'serving_g', 5000.01],
+  ['food', 'kcal_100g', 1000.01],
+  ['food', 'protein_100g', 100.01],
+  ['food', 'carbs_100g', 100.01],
+  ['food', 'fat_100g', 100.01],
+  ['food', 'name', 'x'.repeat(201)],
+  ['food', 'brand', 'x'.repeat(201)],
+  ['food', 'source_id', 'x'.repeat(101)],
+  ['meal_template', 'name', 'x'.repeat(201)],
+  ['meal_template_item', 'grams', 10000.01],
+  ['food_log', 'grams', 10000.01],
+  ['bodyweight', 'kg', 700.01],
+  ['bodyweight', 'kg', NaN],
+  ['bodyweight', 'kg', Infinity],
+  ['exercise', 'name', 'x'.repeat(201)],
+  ['exercise', 'primary_muscle', 'x'.repeat(51)],
+  ['exercise', 'equipment', 'x'.repeat(51)],
+  ['workout_template', 'name', 'x'.repeat(201)],
+  ['workout_template_item', 'position', 2 ** 31],
+  ['workout_template_item', 'target_sets', 101],
+  ['workout_template_item', 'target_reps', 1001],
+  ['workout_session', 'notes', 'x'.repeat(5001)],
+  ['workout_set', 'kg', 2000.01],
+  ['workout_set', 'reps', 1001],
+  ['workout_set', 'position', -(2 ** 31) - 1],
 ];
 
 describe('invalid rows', () => {
   it.each(invalid)('%s rejects %s = %j', (table, field, value) => {
     const [, schema, data] = row(table);
     expect(schema.safeParse({ ...data, [field]: value }).success).toBe(false);
+  });
+});
+
+// Same values as the PASS-CHECK row in supabase/tests/bounds_test.sql.
+const atLimits: Record<string, Record<string, unknown>> = {
+  profile: { height_cm: 300 },
+  targets: { kcal: 20000, protein_g: 2000, carbs_g: 2000, fat_g: 2000 },
+  food: { source_id: 'x'.repeat(100), name: 'x'.repeat(200), brand: 'x'.repeat(200), serving_g: 5000, kcal_100g: 1000, protein_100g: 100, carbs_100g: 100, fat_100g: 100 },
+  meal_template: { name: 'x'.repeat(200) },
+  meal_template_item: { grams: 10000 },
+  food_log: { grams: 10000 },
+  bodyweight: { kg: 700 },
+  exercise: { name: 'x'.repeat(200), primary_muscle: 'x'.repeat(50), equipment: 'x'.repeat(50) },
+  workout_template: { name: 'x'.repeat(200) },
+  workout_template_item: { position: 2 ** 31 - 1, target_sets: 100, target_reps: 1000 },
+  workout_session: { notes: 'x'.repeat(5000) },
+  workout_set: { position: -(2 ** 31), reps: 1000, kg: 2000 },
+};
+
+describe('value bounds', () => {
+  it.each(Object.entries(atLimits))('%s accepts every value at its limit', (table, limits) => {
+    const [, schema, data] = row(table);
+    expect(schema.safeParse({ ...data, ...limits }).success).toBe(true);
+  });
+
+  it('workout_session rejects ended_at before started_at', () => {
+    const [, schema, data] = row('workout_session');
+    expect(schema.safeParse({ ...data, ended_at: '2026-12-07T09:59:59Z' }).success).toBe(false);
+  });
+
+  it('workout_session compares times as instants: same instant in another offset is fine, an open session is fine', () => {
+    const [, schema, data] = row('workout_session');
+    expect(schema.safeParse({ ...data, ended_at: '2026-12-07T05:00:00-05:00' }).success).toBe(true);
+    expect(schema.safeParse({ ...data, ended_at: null }).success).toBe(true);
   });
 });
