@@ -6,6 +6,8 @@ const config = getDefaultConfig(__dirname);
 // expo-sqlite on web: load the wa-sqlite .wasm and enable SharedArrayBuffer (needs cross-origin isolation).
 // Any production web host must send the same two headers.
 config.resolver.assetExts.push('wasm');
+// drizzle-kit migrations import .sql files (inlined by babel-plugin-inline-import).
+config.resolver.sourceExts.push('sql');
 
 // ponytail: Expo's dev server answers the HTML document before `server.enhanceMiddleware` runs, so the documented
 // hook never isolates the page. Stamp the headers on every dev-server response instead; drop this if Expo fixes it.
