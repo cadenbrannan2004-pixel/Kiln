@@ -7,12 +7,15 @@ export function mergeRow<T extends SyncRow>(local: T, remote: T): T {
   return instant(local) > instant(remote) ? local : remote;
 }
 
-/** Same `updated_at` instant and every other field equal (rows are flat, so a shallow compare is enough). */
+// Postgres returns `timestamptz` as `+00:00` while the app writes `Z`, so timestamps compare as instants.
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:\d{2})$/;
+const sameValue = (a: unknown, b: unknown) =>
+  a === b || (typeof a === 'string' && typeof b === 'string' && ISO_TIMESTAMP.test(a) && ISO_TIMESTAMP.test(b) && Date.parse(a) === Date.parse(b));
+
+/** Every field equal, timestamps as instants (rows are flat, so a shallow compare is enough). */
 function identical<T extends SyncRow>(a: T, b: T): boolean {
-  if (instant(a) !== instant(b)) return false;
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  keys.delete('updated_at');
-  return [...keys].every((k) => a[k as keyof T] === b[k as keyof T]);
+  return [...keys].every((k) => sameValue(a[k as keyof T], b[k as keyof T]));
 }
 
 /** Decides where each row goes after a pull: winners land on the side that lost; identical rows go nowhere. */

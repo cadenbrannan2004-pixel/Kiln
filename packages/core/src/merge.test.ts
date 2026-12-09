@@ -40,6 +40,18 @@ describe('mergeRows', () => {
     expect(mergeRows([row('a', T1)], [row('a', T1_PG)])).toEqual({ writeLocal: [], push: [] });
   });
 
+  it('a synced tombstone and other timestamps in Z vs +00:00 produce nothing', () => {
+    type Session = Row & { ended_at: string | null };
+    const local: Session = { ...row('a', T1, 80, T1), ended_at: T2 };
+    const remote: Session = { ...row('a', T1_PG, 80, T1_PG), ended_at: '2026-12-07T11:00:00.000+00:00' };
+    expect(mergeRows([local], [remote])).toEqual({ writeLocal: [], push: [] });
+  });
+
+  it('a field that differs only in a non-timestamp string is not identical', () => {
+    const remote = { ...row('a', T1), note: '1' }; // Date.parse('1') === Date.parse('01')
+    expect(mergeRows([{ ...row('a', T1), note: '01' }], [remote])).toEqual({ writeLocal: [remote], push: [] });
+  });
+
   it('a newer tombstone beats an older edit, and a newer edit beats an older tombstone', () => {
     const tombstone = row('a', T2, 80, T2);
     expect(mergeRows([row('a', T1, 85)], [tombstone])).toEqual({ writeLocal: [tombstone], push: [] });

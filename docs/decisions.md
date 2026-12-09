@@ -23,3 +23,4 @@
 - 2026-12-07 · `dailyTotals` throws on a log whose food is missing locally; a soft-deleted food still counts · a missing food means a sync bug, hiding it would show wrong totals silently
 - 2026-12-07 · An exercise with no history gives no PR; its first session sets the baseline (card 008) · otherwise every first set would celebrate a PR
 - 2026-12-07 · App renamed Liftlog → Kiln (`@kiln/core`, Expo slug/scheme `kiln`); applied migrations and done cards keep the old name (card 016) · no fitness app uses the name and slug/scheme are free to change before M4; the store title gets a subtitle since an unrelated "Kiln" game exists
+- 2026-12-08 · LWW sync: a tie on `updated_at` goes to the remote row; timestamps compare as instants, not strings (card 010) · the server is canonical, and Postgres returns `+00:00` where the app writes `Z`
