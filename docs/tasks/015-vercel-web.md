@@ -6,7 +6,7 @@ Do not touch: `apps/app/app.json`, `.github/workflows/**` (Vercel's GitHub app b
 Decisions:
 - COEP `require-corp` (why: `docs/decisions.md` 2026-12-09). Cost: cross-origin subresources need CORS or CORP; Open Food Facts images send `Access-Control-Allow-Origin: *`, so they load with `crossOrigin="anonymous"`. The dev server sends the same value, so dev breaks where prod would.
 - pnpm comes from the root `packageManager` field via `npx` (Vercel bundles pnpm ≤ 10 and has no documented pnpm 12 support); the version stays single-sourced.
-- `ignoreCommand` skips a deploy when nothing the web build reads changed since the branch's last deployed commit (`VERCEL_GIT_PREVIOUS_SHA`, else `HEAD^`); a missing SHA makes `git diff` fail, which means build.
+- `ignoreCommand` skips a deploy only when nothing the web build reads changed since the branch's last deployed commit (`VERCEL_GIT_PREVIOUS_SHA`). No previous SHA (a branch's or the project's first deploy) or a SHA missing from the shallow clone exits non-zero, which means build.
 - Hashed bundles and assets (`/_expo/static/*`, `/assets/*`) are `immutable` for a year; `index.html` keeps Vercel's revalidate default, so a deploy is picked up on the next load. The SPA rewrite excludes `/_expo/` and `/assets/`, so a stale bundle URL 404s instead of returning HTML.
 - CSP `connect-src` is this origin + the Supabase project only. The food-search card adds whatever host it calls (or nothing, if search goes through an Edge Function on the same Supabase host).
 Acceptance:
