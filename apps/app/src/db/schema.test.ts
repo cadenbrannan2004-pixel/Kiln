@@ -9,15 +9,20 @@ import * as schema from './schema';
 
 const migrationsDir = join(__dirname, '../../../../supabase/migrations');
 
-// ponytail: reads `create table` blocks only; teach it `alter table ... add column` when a migration first uses one.
+// Columns per table from every migration: `create table` blocks plus `alter table ... add column`.
 function serverColumns(): Record<string, string[]> {
   const sql = readdirSync(migrationsDir).sort().map((f) => readFileSync(join(migrationsDir, f), 'utf8')).join('\n');
+  // Fail loudly on changes this parser doesn't model, rather than passing silently.
+  expect(sql).not.toMatch(/\b(drop|rename) column\b/i);
   const tables: Record<string, string[]> = {};
-  for (const [, name, body] of sql.matchAll(/^create table (\w+) \(\n([\s\S]*?)\n\);/gm)) {
+  for (const [, name, body] of sql.matchAll(/^create table (?:if not exists )?(?:public\.)?(\w+) \(\n([\s\S]*?)\n\);/gim)) {
     tables[name!] = body!
       .split('\n')
       .map((line) => line.trim().match(/^(\w+) /)?.[1])
       .filter((col): col is string => !!col && !['unique', 'foreign', 'primary', 'check', 'constraint'].includes(col));
+  }
+  for (const [, name, col] of sql.matchAll(/alter table (?:public\.)?(\w+) add column (?:if not exists )?(\w+)/gi)) {
+    tables[name!]!.push(col!);
   }
   return tables;
 }
@@ -32,7 +37,7 @@ const localColumns = Object.fromEntries(
 
 it('local tables and columns match the Supabase migrations', () => {
   const server = serverColumns();
-  expect(Object.keys(server)).toHaveLength(12);
+  expect(Object.keys(server).length).toBeGreaterThan(0); // the regex matched something
   const sorted = (t: Record<string, string[]>) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, [...v].sort()]).sort());
   expect(sorted(localColumns)).toEqual(sorted(server));
 });

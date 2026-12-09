@@ -10,15 +10,15 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M1 · Core logic (M0 ✅ complete 2026-12-07)
-**Last updated:** 2026-12-08 by Claude: 010 LWW merge PR open
+**Last updated:** 2026-12-08 by Claude: 011 Drizzle schema PR open
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 010 LWW merge | Claude | task/010-lww-merge | PR open, awaiting Neon review |
+| 011 Drizzle schema | Claude | task/011-drizzle-schema | PR open, awaiting Neon review |
 
 **Next up**
-- [ ] Claude: build 011 (Drizzle schema); M1 exit is ≥ 95% core branch coverage (now 100%)
+- [ ] M1 closes when 011 merges (exit: ≥ 95% core branch coverage, now 100%)
 - [ ] You: Supabase dashboard → Authentication → turn off "Allow new users to sign up" (0 users today; invite yourself at M4). Database settings → enforce SSL
 - [ ] Claude: then card 014 (DB value bounds: NaN/Infinity, upper limits, text lengths, `z.int32()`, `ended_at >= started_at` in zod) as its own PR
 - [ ] You: if the hosted Auth redirect list has `liftlog://`, add `kiln://`; run `npx supabase stop --project-id liftlog` once; rename the local folder to `kiln` between sessions
@@ -30,6 +30,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude: `fc5ef3ca-4f85-487a-9b4c-30eeecd66057` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-08 · PR #19 (010 LWW merge; timestamps compare as instants) merged
 - 2026-12-08 · PR #18 (009 bodyweight moving average) merged
 - 2026-12-08 · PR #17 (016 rename to Kiln) and PR #16 (008 e1RM + PR detection) merged; GitHub repo renamed to `kiln`
 - 2026-12-07 · PR #15 (007 daily totals) merged; Dependabot PRs #11–#14 merged (checkout v7.0.1, setup-node v7.2.0, pnpm/action-setup v6.1.1, supabase/setup-cli v3.2.0), deploy green on the new setup-cli
@@ -39,7 +40,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-07 · PR #7 (M1 cards 005–011) merged
 - 2026-12-07 · PR #6 (M1 kickoff + Supabase MCP) merged
 - 2026-12-07 · Supabase MCP authenticated for Claude; verified read-only against hosted project (migration `20261206000000_init` live, 12 tables with RLS, 0 security advisories)
-- 2026-12-07 · PR #5 (004 M0 close-out) merged; **M0 complete** (exit: `pnpm check` green in CI)
 
 ---
 
