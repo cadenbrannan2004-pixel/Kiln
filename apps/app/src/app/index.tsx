@@ -13,7 +13,8 @@ export default function Today() {
     (async () => {
       const db = await dbReady;
       const id = `${Date.now()}-${Math.random()}`; // real uuids come with the schema port
-      await db.insert(bodyweight).values({ id, user_id: 'local', kg: 80, updated_at: new Date().toISOString() });
+      const now = new Date().toISOString();
+      await db.insert(bodyweight).values({ id, user_id: 'local', date: now.slice(0, 10), kg: 80, updated_at: now });
       const [row] = await db.select().from(bodyweight).where(eq(bodyweight.id, id));
       const rows = await db.select().from(bodyweight);
       setStatus(`rows: ${rows.length} · read back kg: ${row?.kg}`);
