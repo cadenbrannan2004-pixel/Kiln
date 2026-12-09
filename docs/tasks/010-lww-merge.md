@@ -6,8 +6,9 @@ Contract: pure functions in `packages/core/src/merge.ts`, generic over `type Syn
 Files to touch: `packages/core/src/merge.ts`, `packages/core/src/merge.test.ts` (new)
 Do not touch: `packages/core/src/index.ts`, any other `packages/core/src/*.ts`, `apps/**`, `supabase/**`
 Acceptance:
-- [ ] Newer local is pushed; newer remote is written locally; a tie where another field differs writes remote locally
-- [ ] `2026-12-07T10:00:00Z` and `2026-12-07T10:00:00+00:00` count as a tie, not as different times; the same row in both formats with equal fields produces nothing
-- [ ] A newer tombstone (`deleted_at` set) beats an older edit, and a newer edit beats an older tombstone
-- [ ] Rows only on one side end up on the other side; identical rows produce nothing
-- [ ] Branch coverage ≥ 95%; `pnpm check` green
+- [x] Newer local is pushed; newer remote is written locally; a tie where another field differs writes remote locally
+- [x] `2026-12-07T10:00:00Z` and `2026-12-07T10:00:00+00:00` count as a tie, not as different times; the same row in both formats with equal fields produces nothing
+- [x] A newer tombstone (`deleted_at` set) beats an older edit, and a newer edit beats an older tombstone
+- [x] Every timestamp field (`deleted_at`, `started_at`, `ended_at`, ...) compares as an instant in the identical check, so a synced tombstone in `Z` vs `+00:00` produces nothing; non-timestamp strings still compare exactly
+- [x] Rows only on one side end up on the other side; identical rows produce nothing
+- [x] Branch coverage ≥ 95%; `pnpm check` green
