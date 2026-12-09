@@ -222,7 +222,7 @@ A card tells the agent exactly what to read and what "done" means, so it doesn't
 | Context bloat over a long project | One card per session; short AGENTS.md; decisions log |
 | Tool features change (both tools move fast) | Check each tool's docs for current rule-file locations and models at M0 |
 | USDA API key leaks via the app bundle (M2) | Never `EXPO_PUBLIC_*`; food search goes through an authenticated Supabase Edge Function holding the key; zod-parse every OFF/USDA response |
-| Web host serves the app without security headers (M2, Vercel) | `vercel.json` from the first deploy: CSP, COOP `same-origin` + COEP `credentialless` (needed by expo-sqlite), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, HSTS |
+| Web host serves the app without security headers (M2, Vercel) | `vercel.json` from the first deploy: CSP, COOP `same-origin` + COEP `require-corp` (expo-sqlite needs isolation; Safari lacks `credentialless`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, HSTS; `web-headers.test.ts` guards them |
 | Session or local data exposed on a device (M4) | Native session in secure storage, Android `allowBackup: false`, local DB wiped on sign-out |
 | CSV export opens formulas in a spreadsheet (M4) | Prefix cells starting with `= + - @` tab or CR with `'` |
 | Strangers create accounts on the hosted project | Sign-ups off in the dashboard; the owner is invited; RLS confines any account to its own rows anyway |
