@@ -18,7 +18,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 | 010 LWW merge | Claude | task/010-lww-merge | PR open, awaiting Neon review |
 
 **Next up**
-- [ ] Claude: build 011 (Drizzle schema), then card 014; M1 exit is ≥ 95% core branch coverage (now 100%)
+- [ ] Claude: build 011 (Drizzle schema); M1 exit is ≥ 95% core branch coverage (now 100%)
 - [ ] You: Supabase dashboard → Authentication → turn off "Allow new users to sign up" (0 users today; invite yourself at M4). Database settings → enforce SSL
 - [ ] Claude: then card 014 (DB value bounds: NaN/Infinity, upper limits, text lengths, `z.int32()`, `ended_at >= started_at` in zod) as its own PR
 - [ ] You: if the hosted Auth redirect list has `liftlog://`, add `kiln://`; run `npx supabase stop --project-id liftlog` once; rename the local folder to `kiln` between sessions
