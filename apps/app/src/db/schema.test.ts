@@ -11,7 +11,7 @@ const migrationsDir = join(__dirname, '../../../../supabase/migrations');
 
 // Columns per table from every migration: `create table` blocks plus `alter table ... add column`.
 function serverColumns(): Record<string, string[]> {
-  const sql = readdirSync(migrationsDir).sort().map((f) => readFileSync(join(migrationsDir, f), 'utf8')).join('\n');
+  const sql = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort().map((f) => readFileSync(join(migrationsDir, f), 'utf8')).join('\n');
   // Fail loudly on changes this parser doesn't model, rather than passing silently.
   expect(sql).not.toMatch(/\b(drop|rename) column\b/i);
   const tables: Record<string, string[]> = {};
