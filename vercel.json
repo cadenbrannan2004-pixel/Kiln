@@ -4,10 +4,10 @@
   "installCommand": "npx --yes $(node -p \"require('./package.json').packageManager\") install --frozen-lockfile",
   "buildCommand": "cd apps/app && npx expo export --platform web",
   "outputDirectory": "apps/app/dist",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- apps packages package.json pnpm-lock.yaml pnpm-workspace.yaml vercel.json",
+  "ignoreCommand": "git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- apps packages package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc vercel.json",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!_expo/|assets/).*)",
       "destination": "/index.html"
     }
   ],
@@ -17,7 +17,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://hhoyueqefgwgsjbwlglo.supabase.co wss://hhoyueqefgwgsjbwlglo.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://hhoyueqefgwgsjbwlglo.supabase.co wss://hhoyueqefgwgsjbwlglo.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
         {
           "key": "Cross-Origin-Opener-Policy",

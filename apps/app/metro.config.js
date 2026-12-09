@@ -4,7 +4,7 @@ const { getDefaultConfig } = require('expo/metro-config');
 const config = getDefaultConfig(__dirname);
 
 // expo-sqlite on web: load the wa-sqlite .wasm and enable SharedArrayBuffer (needs cross-origin isolation).
-// Any production web host must send the same two headers.
+// Same COOP/COEP values as vercel.json, so dev catches a cross-origin resource that production would block.
 config.resolver.assetExts.push('wasm');
 // drizzle-kit migrations import .sql files (inlined by babel-plugin-inline-import).
 config.resolver.sourceExts.push('sql');
@@ -14,7 +14,7 @@ config.resolver.sourceExts.push('sql');
 const writeHead = http.ServerResponse.prototype.writeHead;
 http.ServerResponse.prototype.writeHead = function (...args) {
   if (!this.headersSent) {
-    this.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
+    this.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
     this.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   }
   return writeHead.apply(this, args);
