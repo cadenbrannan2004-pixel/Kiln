@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -29,6 +29,7 @@ export default function SignInScreen() {
   const [pending, setPending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const verifyingRef = useRef(false);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -85,13 +86,14 @@ export default function SignInScreen() {
     await sendOtp(submittedEmail);
   };
 
-  const handleVerify = async () => {
-    if (pending) return;
-    const cleaned = code.replace(/\D/g, '');
+  const handleVerify = async (value: string) => {
+    if (pending || verifyingRef.current) return;
+    const cleaned = value.replace(/\D/g, '');
     if (cleaned.length !== 6) {
       setError('Enter the 6-digit code.');
       return;
     }
+    verifyingRef.current = true;
     setPending(true);
     setError(null);
     try {
@@ -108,6 +110,7 @@ export default function SignInScreen() {
     } catch {
       setError("That code didn't work.");
     } finally {
+      verifyingRef.current = false;
       setPending(false);
     }
   };
@@ -195,12 +198,14 @@ export default function SignInScreen() {
                   autoComplete="one-time-code"
                   editable={!pending}
                   keyboardType="number-pad"
-                  maxLength={6}
                   onChangeText={(value) => {
-                    setCode(value.replace(/\D/g, '').slice(0, 6));
-                    if (error) setError(null);
+                    // No maxLength prop: pasting "123 456" (7 chars) must reach onChangeText before stripping spaces.
+                    const next = value.replace(/\D/g, '').slice(0, 6);
+                    setCode(next);
+                    if (error && next !== code) setError(null);
+                    if (next.length === 6 && next !== code) void handleVerify(next);
                   }}
-                  onSubmitEditing={() => void handleVerify()}
+                  onSubmitEditing={() => void handleVerify(code)}
                   placeholder="000000"
                   placeholderTextColor="#A1A1AA"
                   returnKeyType="done"
@@ -219,7 +224,7 @@ export default function SignInScreen() {
               <Pressable
                 accessibilityRole="button"
                 disabled={pending}
-                onPress={() => void handleVerify()}
+                onPress={() => void handleVerify(code)}
                 style={({ pressed }) => [
                   styles.primaryButton,
                   (pressed || pending) && styles.primaryButtonDisabled,
