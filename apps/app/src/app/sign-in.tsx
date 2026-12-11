@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -18,13 +17,11 @@ const COOLDOWN_SECONDS = 60;
 
 type Step = 'email' | 'code';
 
-function isRateLimitError(error: { status?: number; message?: string }): boolean {
-  if (error.status === 429) return true;
-  return /rate|limit|seconds|cooldown|once every|too many/i.test(error.message ?? '');
+function isRateLimitError(error: { status?: number }): boolean {
+  return error.status === 429;
 }
 
 export default function SignInScreen() {
-  const router = useRouter();
   const [step, setStep] = useState<Step>('email');
   const [emailInput, setEmailInput] = useState('');
   const [submittedEmail, setSubmittedEmail] = useState('');
@@ -107,7 +104,7 @@ export default function SignInScreen() {
         setError("That code didn't work.");
         return;
       }
-      router.replace('/');
+      // Stack.Protected switches to `/` once onAuthStateChange delivers SIGNED_IN.
     } catch {
       setError("That code didn't work.");
     } finally {

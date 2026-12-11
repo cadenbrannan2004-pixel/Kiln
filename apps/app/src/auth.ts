@@ -3,7 +3,8 @@ import { useSyncExternalStore } from 'react';
 
 import { supabase } from './db/supabase';
 
-const STORAGE_KEY = 'sb-hhoyueqefgwgsjbwlglo-auth-token';
+// Matches supabase-js's storageKey derivation (supabase.ts already validates the env var).
+const STORAGE_KEY = `sb-${new URL(process.env.EXPO_PUBLIC_SUPABASE_URL!).hostname.split('.')[0]}-auth-token`;
 
 export type SessionState = {
   session: Session | null;
