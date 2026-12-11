@@ -31,11 +31,13 @@ export async function searchFoods(db: Db, q: string): Promise<{ local: Food[]; r
 
 // ponytail: a UPC-A scanned as 12 digits may come back from OFF as its 13-digit EAN; that second
 // scan then refetches (saveFood still dedupes by OFF's code). Normalize codes if it shows up offline.
-/** A saved barcode answers offline with no request; otherwise fetch, save and return it. */
+/** A saved barcode answers offline with no request; otherwise fetch, save and return it. Not 8–14 digits → not found. */
 export async function lookupBarcode(db: Db, userId: string, code: string): Promise<{ food: Food | null; offline: boolean }> {
-  const saved = await findFoodBySource(db, 'off', code);
+  const barcode = code.trim();
+  if (!/^\d{8,14}$/.test(barcode)) return { food: null, offline: false };
+  const saved = await findFoodBySource(db, 'off', barcode);
   if (saved) return { food: saved, offline: false };
-  const res = await callFunction(new URLSearchParams({ barcode: code }).toString());
+  const res = await callFunction(new URLSearchParams({ barcode }).toString());
   if (!res) return { food: null, offline: true };
   const found = parseOffBarcode(res.off);
   return { food: found && (await saveFood(db, userId, found)), offline: false };

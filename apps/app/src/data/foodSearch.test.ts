@@ -75,6 +75,15 @@ it('lookupBarcode: found → saved, then the second lookup is local with no requ
   expect(second).toEqual(first);
   expect(invoke).not.toHaveBeenCalled();
   expect(await db.select().from(food)).toHaveLength(1);
+  expect(await lookupBarcode(db, user, ' 3017624010701 ')).toEqual(first); // padded manual entry still hits the local row
+  expect(invoke).not.toHaveBeenCalled();
+});
+
+it('lookupBarcode: a code that is not 8-14 digits is "not found" with no request', async () => {
+  for (const code of ['1234', '12ab5678', '', '123456789012345']) {
+    expect(await lookupBarcode(db, user, code)).toEqual({ food: null, offline: false });
+  }
+  expect(invoke).not.toHaveBeenCalled();
 });
 
 it('lookupBarcode: not found → offline false; rejected or failed call → offline true', async () => {
