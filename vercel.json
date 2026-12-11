@@ -4,7 +4,7 @@
   "installCommand": "npx --yes $(node -p \"require('./package.json').packageManager\") install --frozen-lockfile",
   "buildCommand": "cd apps/app && npx expo export --platform web",
   "outputDirectory": "apps/app/dist",
-  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- apps packages package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc vercel.json",
+  "ignoreCommand": "if [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- apps packages package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc vercel.json; then exit 0; else exit 1; fi",
   "rewrites": [
     {
       "source": "/((?!_expo/|assets/).*)",
