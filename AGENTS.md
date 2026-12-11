@@ -10,19 +10,19 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-09 by Claude: 015 Vercel web deploy PR open
+**Last updated:** 2026-12-11 by Claude: M2 cards 017–027 written; 017 in progress
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 015 Vercel web deploy | Claude | task/015-vercel-web | PR open, awaiting Neon review + Vercel project |
+| M2 cards 017–027 | Claude | task/m2-cards | PR open |
+| 017 Food normalizers | Claude | task/017-food-normalizers | PR open |
 
-**Next up**
-- [ ] You: Supabase dashboard → Authentication → turn off "Allow new users to sign up" (0 users today; invite yourself at M4). Database settings → enforce SSL
-- [ ] You: create the Vercel project from the repo (root `./`, preset Other) and set `EXPO_PUBLIC_SUPABASE_URL` + `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production + Preview; send Claude the production URL
-- [ ] Claude: after 015, write the M2 cards (data layer, food normalizers, food-search function, then UI cards for Antigravity)
-- [ ] You: if the hosted Auth redirect list has `liftlog://`, add `kiln://`; rename the local folder to `kiln` between sessions
-- [ ] You: get a USDA FoodData Central API key before the M2 food-search card
+**Next up** (M2 order: 017 → 018 → 019 → 021 for Claude; 020 → 022 → 023 → 024 → 025 → 026 → 027 for Antigravity. 020 can start now)
+- [ ] You: Supabase → Authentication → Users → Add user (your email, Auto Confirm on); Emails → "Magic Link" template: add `{{ .Token }}` (card 020 needs both)
+- [ ] You: confirm the USDA Edge Function secret is named `USDA_API_KEY` (card 021), and send Claude the Vercel production URL to close card 015's post-merge checks
+- [ ] You: route 020 (sign-in) to Antigravity; it has no dependencies
+- [ ] You: rename the local folder to `kiln` between sessions
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
 
@@ -30,6 +30,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude: `fc5ef3ca-4f85-487a-9b4c-30eeecd66057` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-11 · PR #22 (015 Vercel web deploy) merged; Vercel project `kiln` builds `main` green. Hosted sign-ups off, SSL enforced, USDA key added (human)
 - 2026-12-09 · PR #21 (014 DB value bounds) merged; `20261209000000_value_bounds` live on the hosted project
 - 2026-12-09 · PR #20 (011 Drizzle schema + parity test) merged; **M1 complete** (core branch coverage 100%); old `liftlog` local Supabase stack stopped
 - 2026-12-08 · PR #19 (010 LWW merge; timestamps compare as instants) merged
@@ -39,7 +40,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-07 · PR #10 (006 targets + 013 security hardening) merged; deploy green via `production` environment; repo-level `SUPABASE_*` secrets deleted (re-verified with env-only run)
 - 2026-12-07 · PR #9 (005 core schemas + 95% branch coverage gate) merged
 - 2026-12-07 · PR #8 (012 auto-deploy migrations) merged; first `Deploy migrations` run green (remote up to date); Supabase integration's own deploy-to-production turned off
-- 2026-12-07 · PR #7 (M1 cards 005–011) merged
 
 ---
 

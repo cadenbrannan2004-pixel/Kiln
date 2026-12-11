@@ -117,9 +117,9 @@ Local SQLite is the source of truth for the UI. Background job pushes rows with 
 |---|---|---|
 | M0 · Setup (½ day) ✅ done 2026-12-07 | Monorepo, Expo app boots on iOS sim + web, CI green, AGENTS.md, Supabase project + migrations | `pnpm check` passes in CI |
 | M1 · Core logic | `packages/core`: schemas, BMR/TDEE, macro totals, e1RM, PR detection, moving average, LWW merge | ≥ 95% branch coverage on core |
-| M2 · Nutrition | Targets, food search (OFF + USDA), barcode, custom foods, meal templates, daily log | Log a scanned food offline in < 15 s |
+| M2 · Nutrition | Sign-in (emailed code), targets, food search (OFF + USDA), barcode, custom foods, meal templates, daily log | Log a scanned food offline in < 15 s |
 | M3 · Training | Exercise library, templates, session logging, rest timer, PRs | Log a 5-exercise session offline |
-| M4 · Sync + progress | Supabase auth (magic link), sync, charts, CSV export | Edit on phone appears on desktop |
+| M4 · Sync + progress | Sync, charts, CSV export | Edit on phone appears on desktop |
 | M5 · Polish | Empty states, a11y pass, perf on 1 year of fake data, PWA install | Maestro + Playwright smoke green |
 
 ---
