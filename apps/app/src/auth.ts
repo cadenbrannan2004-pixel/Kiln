@@ -1,0 +1,125 @@
+import { isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
+import { useSyncExternalStore } from 'react';
+
+import { supabase } from './db/supabase';
+
+const STORAGE_KEY = 'sb-hhoyueqefgwgsjbwlglo-auth-token';
+
+export type SessionState = {
+  session: Session | null;
+  loading: boolean;
+};
+
+function readStoredSession(): Session | null {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'user' in parsed &&
+      typeof (parsed as { user?: { id?: unknown } }).user?.id === 'string' &&
+      (parsed as { user: { id: string } }).user.id.length > 0
+    ) {
+      return parsed as Session;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function loadInitialSession(): Promise<Session | null> {
+  const { data, error } = await supabase.auth.getSession();
+  if (data.session) return data.session;
+  if (error && isAuthRetryableFetchError(error)) return readStoredSession();
+  return null;
+}
+
+// Seed from localStorage synchronously so an offline launch with an expired access token
+// opens immediately instead of stalling during supabase-js's ~25s refresh retry backoff.
+const initialStored = readStoredSession();
+let state: SessionState = initialStored
+  ? { session: initialStored, loading: false }
+  : { session: null, loading: true };
+
+const listeners = new Set<() => void>();
+let activeSub: { unsubscribe: () => void } | null = null;
+let loadId = 0;
+
+function setState(next: SessionState) {
+  if (state.session === next.session && state.loading === next.loading) return;
+  state = next;
+  for (const listener of listeners) listener();
+}
+
+function startAuth() {
+  if (activeSub) return;
+  const id = ++loadId;
+  let eventReceived = false;
+
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((event, session) => {
+    // GoTrueClient emits INITIAL_SESSION(null) on an offline retryable refresh error;
+    // let loadInitialSession() own initial load so it doesn't drop the stored session.
+    if (event === 'INITIAL_SESSION') return;
+    eventReceived = true;
+    setState({ session, loading: false });
+  });
+  activeSub = subscription;
+
+  void loadInitialSession()
+    .then((session) => {
+      if (loadId !== id || eventReceived) return;
+      setState({ session, loading: false });
+    })
+    .catch(() => {
+      if (loadId !== id || eventReceived) return;
+      setState({ session: null, loading: false });
+    });
+}
+
+function stopAuth() {
+  loadId += 1;
+  activeSub?.unsubscribe();
+  activeSub = null;
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  startAuth();
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) stopAuth();
+  };
+}
+
+const getSnapshot = () => state;
+
+export function useSession(): SessionState {
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+export function useUserId(): string {
+  const { session } = useSession();
+  if (!session?.user.id) {
+    throw new Error('useUserId() requires an active session');
+  }
+  return session.user.id;
+}
+
+export function signOutLocal(): void {
+  // Invalidate any in-flight initial refresh, clear local storage + UI state immediately,
+  // and ask supabase-js to clean up locally (GoTrueClient._signOut returns early without
+  // emitting SIGNED_OUT when offline with an expired access token).
+  loadId += 1;
+  setState({ session: null, loading: false });
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // ignore storage errors; signOut below still runs
+  }
+  void supabase.auth.signOut({ scope: 'local' });
+}
