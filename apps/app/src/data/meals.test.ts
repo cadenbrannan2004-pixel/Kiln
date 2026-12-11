@@ -69,6 +69,8 @@ it('saveMealTemplate validates everything before writing', async () => {
   await expect(saveMealTemplate(db, user, 'B', [])).rejects.toThrow('at least one item');
   await expect(saveMealTemplate(db, user, 'B', [{ food_id: oats, grams: 80 }, { food_id: milk, grams: 0 }])).rejects.toThrow();
   await expect(saveMealTemplate(db, user, 'x'.repeat(201), [{ food_id: oats, grams: 80 }])).rejects.toThrow();
+  await expect(saveMealTemplate(db, user, '   ', [{ food_id: oats, grams: 80 }])).rejects.toThrow('needs a name');
+  await expect(saveMealTemplate(db, user, '', [{ food_id: oats, grams: 80 }])).rejects.toThrow('needs a name');
   expect(await db.select().from(meal_template)).toEqual([]);
   expect(await db.select().from(meal_template_item)).toEqual([]);
 });
@@ -84,6 +86,8 @@ it('templateFromSlot copies a slot; an empty slot throws', async () => {
   expect(view!.template).toMatchObject({ id, name: 'My usual breakfast' });
   expect(view!.items.map((i) => i.item.grams).sort((a, b) => a - b)).toEqual([20, 80, 250]);
   await expect(templateFromSlot(db, user, 'Dinner', day, 'dinner')).rejects.toThrow('no dinner entries');
+  await expect(templateFromSlot(db, user, ' ', day, 'breakfast')).rejects.toThrow('needs a name');
+  expect(await listMealTemplates(db)).toHaveLength(1);
 });
 
 it('listMealTemplates sorts by name, sums macros, excludes deleted templates, keeps deleted foods', async () => {
@@ -109,6 +113,8 @@ it('renameMealTemplate trims, bumps updated_at, validates', async () => {
   expect(t.name).toBe('Big breakfast');
   expect(t.updated_at > before!.updated_at).toBe(true);
   await expect(renameMealTemplate(db, id, 'x'.repeat(201))).rejects.toThrow();
+  await expect(renameMealTemplate(db, id, '  ')).rejects.toThrow('needs a name');
+  expect((await listMealTemplates(db))[0]!.template.name).toBe('Big breakfast');
   await expect(renameMealTemplate(db, crypto.randomUUID(), 'x')).rejects.toThrow('not found');
   expect(await listMealTemplates(db)).toHaveLength(1);
 });

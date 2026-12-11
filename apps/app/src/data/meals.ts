@@ -21,9 +21,15 @@ import { type Db, newSyncFields, now } from './rows';
 export type TemplateItemInput = { food_id: string; grams: number };
 export type MealTemplateView = { template: MealTemplate; items: { item: MealTemplateItem; food: Food }[]; macros: Macros };
 
+function templateName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) throw new Error('a meal template needs a name');
+  return trimmed;
+}
+
 export async function saveMealTemplate(db: Db, userId: string, name: string, items: TemplateItemInput[]): Promise<string> {
   if (items.length === 0) throw new Error('a meal template needs at least one item');
-  const template = mealTemplateSchema.parse({ ...newSyncFields(userId), name: name.trim() });
+  const template = mealTemplateSchema.parse({ ...newSyncFields(userId), name: templateName(name) });
   const rows = items.map((i) => mealTemplateItemSchema.parse({ ...newSyncFields(userId), template_id: template.id, ...i }));
   // ponytail: two statements; a crash between them leaves an empty template, which list/log treat as "no items".
   await db.insert(meal_template).values(template);
@@ -38,7 +44,7 @@ async function getTemplate(db: Db, id: string) {
 }
 
 export async function renameMealTemplate(db: Db, id: string, name: string): Promise<MealTemplate> {
-  const row = mealTemplateSchema.parse({ ...(await getTemplate(db, id)), name: name.trim(), updated_at: now() });
+  const row = mealTemplateSchema.parse({ ...(await getTemplate(db, id)), name: templateName(name), updated_at: now() });
   await db.update(meal_template).set(row).where(eq(meal_template.id, id));
   return row;
 }
