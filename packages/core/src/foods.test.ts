@@ -91,12 +91,20 @@ describe('parseOffBarcode', () => {
 });
 
 describe('parseOffSearch', () => {
-  it('keeps the usable products', () => {
-    expect(parseOffSearch({ count: 2, products: [nutella, off({}, { fat_100g: undefined })] })).toHaveLength(1);
+  it('keeps the usable hits', () => {
+    expect(parseOffSearch({ count: 2, hits: [nutella, off({}, { fat_100g: undefined })] })).toHaveLength(1);
+  });
+
+  it('reads search-API brand tags: first tag, language prefix dropped', () => {
+    const [f] = parseOffSearch({ hits: [off({ brands: ['xx:Chobani', 'xx:Other'] })] });
+    expect(f?.brand).toBe('Chobani');
+    expect(parseOffSearch({ hits: [off({ brands: [] })] })[0]?.brand).toBeNull();
+    expect(parseOffSearch({ hits: [off({ brands: [7] })] })[0]?.brand).toBeNull();
   });
 
   it('is empty for junk', () => {
-    expect(parseOffSearch({ products: 'x' })).toEqual([]);
+    expect(parseOffSearch({ hits: 'x' })).toEqual([]);
+    expect(parseOffSearch({ products: [nutella] })).toEqual([]);
     expect(parseOffSearch(null)).toEqual([]);
   });
 });

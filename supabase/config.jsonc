@@ -465,6 +465,13 @@
     // },
   },
 
+  // food-search checks the bearer itself (getClaims), so the gateway's JWT check is off, as in production.
+  "functions": {
+    "food-search": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

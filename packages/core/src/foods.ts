@@ -15,7 +15,8 @@ const finish = (f: Record<string, unknown>): NewFood | null => newFoodSchema.saf
 const offProduct = z.object({
   code: z.string().min(1),
   product_name: z.string().trim().min(1),
-  brands: z.string().optional().catch(undefined),
+  // Product API: comma list ("Ferrero, Nutella"). Search API: taxonomy tags (["xx:Chobani"]), language prefix dropped.
+  brands: z.union([z.string(), z.array(z.string()).transform((a) => (a[0] ?? '').replace(/^[a-z]{2}:/, ''))]).optional().catch(undefined),
   serving_quantity: num,
   nutriments: z.object({
     'energy-kcal_100g': num,
@@ -51,10 +52,10 @@ export function parseOffBarcode(raw: unknown): NewFood | null {
   return env ? parseOffProduct(env.product) : null;
 }
 
-/** `cgi/search.pl?json=1` response. */
+/** `search.openfoodfacts.org/search` response (`cgi/search.pl` now requires an OFF account). */
 export function parseOffSearch(raw: unknown): NewFood[] {
-  const products = z.object({ products: z.array(z.unknown()) }).safeParse(raw).data?.products ?? [];
-  return products.map(parseOffProduct).filter((f) => f !== null);
+  const hits = z.object({ hits: z.array(z.unknown()) }).safeParse(raw).data?.hits ?? [];
+  return hits.map(parseOffProduct).filter((f) => f !== null);
 }
 
 const usdaFood = z.object({
