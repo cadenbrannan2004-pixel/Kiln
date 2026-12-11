@@ -10,11 +10,12 @@ Contract: pure functions in `packages/core/src/foods.ts`. They take the raw upst
 Files to touch: `packages/core/src/foods.ts` (new), `packages/core/src/foods.test.ts` (new), `packages/core/src/index.ts` (one `export *` line)
 Do not touch: other `packages/core/src/*.ts`, `apps/**`, `supabase/**`
 Acceptance:
-- [ ] OFF Nutella (`3017624010701`: 539 kcal, 6.3 p, 57.5 c, 30.9 f, brands "Ferrero", no `serving_quantity`) → those values, `brand: 'Ferrero'`, `serving_g: null`
-- [ ] OFF item with only `energy-kj_100g: 418.4` → `kcal_100g: 100`; string `"12.5"` protein → 12.5; `brands: "A, B"` → `'A'`; `serving_quantity: 160` → 160, `0` or `6000` → `null`
-- [ ] OFF item missing `fat_100g`, or with `proteins_100g: 120`, → `null`; a search with one good and one bad product returns one food
-- [ ] `parseOffBarcode` with `status: 0` (product not found) → `null`
-- [ ] USDA "Bananas, raw" (fdcId 173944: 208 = 89, 203 = 1.09, 205 = 22.8, 204 = 0.33) → those values, `source_id: '173944'`
-- [ ] USDA Foundation chicken breast with no `208` but `957` = 106 and `958` = 112 → `kcal_100g: 112`; carbs `-0.428` → 0; carbs `-5` → `null`
-- [ ] Non-object input, `null`, or a wrong-type `foods`/`products` returns `null`/`[]`, never throws
-- [ ] Branch coverage stays ≥ 95%; `pnpm check` green
+- [x] OFF Nutella (`3017624010701`: 539 kcal, 6.3 p, 57.5 c, 30.9 f, brands "Ferrero", no `serving_quantity`) → those values, `brand: 'Ferrero'`, `serving_g: null`
+- [x] OFF item with only `energy-kj_100g: 418.4` → `kcal_100g: 100`; string `"12.5"` protein → 12.5; `brands: "A, B"` → `'A'`; `serving_quantity: 160` → 160, `0` or `6000` → `null`
+- [x] OFF item missing `fat_100g`, or with `proteins_100g: 120`, → `null`; a search with one good and one bad product returns one food
+- [x] `parseOffBarcode` with `status: 0` (product not found) → `null`
+- [x] USDA "Bananas, raw" (fdcId 173944: 208 = 89, 203 = 1.09, 205 = 22.8, 204 = 0.33) → those values, `source_id: '173944'`
+- [x] USDA Foundation chicken breast with no `208` but `957` = 106 and `958` = 112 → `kcal_100g: 112`; carbs `-0.428` → 0; carbs `-5` → `null`
+- [x] Non-object input, `null`, or a wrong-type `foods`/`products` returns `null`/`[]`, never throws
+- [x] Branch coverage stays ≥ 95%; `pnpm check` green
+Live check (fresh responses, 2026-12-11): OFF search "greek yogurt" 25/25 parsed, USDA "chicken breast" (Foundation + SR Legacy) 25/25 parsed, barcode 3017624010701 → Nutella 539/6.3/57.5/30.9. Core coverage 100% branches.

@@ -5,3 +5,4 @@ export * from './totals';
 export * from './lifts';
 export * from './trend';
 export * from './merge';
+export * from './foods';
