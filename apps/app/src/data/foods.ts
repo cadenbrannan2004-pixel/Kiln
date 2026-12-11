@@ -1,5 +1,5 @@
 import { type Food, foodSchema, type FoodSource, type NewFood } from '@kiln/core';
-import { and, asc, desc, eq, isNull, like, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, or, sql } from 'drizzle-orm';
 
 import { food, food_log } from '../db/schema';
 import { type Db, localDate, newSyncFields, now } from './rows';
@@ -54,13 +54,14 @@ const lastLogged = sql`max(${food_log.updated_at})`;
 
 /** Name or brand contains `q` (ASCII case-insensitive); most-logged in the last 30 days first, then most recent, then name. */
 export async function searchLocalFoods(db: Db, q: string, limit = 20): Promise<Food[]> {
-  const pattern = `%${q.trim()}%`;
+  const pattern = `%${q.trim().replace(/[\\%_]/g, '\\$&')}%`; // "2%" means a literal percent, not a wildcard
+  const like = (col: typeof food.name | typeof food.brand) => sql`${col} like ${pattern} escape '\\'`;
   const recentCount = sql`count(case when ${food_log.date} >= ${localDate(30)} then 1 end)`;
   const rows = await db
     .select({ food })
     .from(food)
     .leftJoin(food_log, and(eq(food_log.food_id, food.id), isNull(food_log.deleted_at)))
-    .where(and(isNull(food.deleted_at), or(like(food.name, pattern), like(food.brand, pattern))))
+    .where(and(isNull(food.deleted_at), or(like(food.name), like(food.brand))))
     .groupBy(food.id)
     .orderBy(desc(recentCount), desc(lastLogged), asc(food.name))
     .limit(limit);

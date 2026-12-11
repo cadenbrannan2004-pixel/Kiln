@@ -83,6 +83,15 @@ it('searchLocalFoods matches name or brand, ranks by recent logs, skips deleted 
   expect(await searchLocalFoods(db, 'yog', 1)).toHaveLength(1);
 });
 
+it('searchLocalFoods treats % and _ as literal characters', async () => {
+  await saveFood(db, user, { ...base, name: '2% milk' });
+  await saveFood(db, user, { ...base, name: '20g bar' });
+  await saveFood(db, user, { ...base, name: 'a_b' });
+  await saveFood(db, user, { ...base, name: 'axb' });
+  expect((await searchLocalFoods(db, '2%')).map((f) => f.name)).toEqual(['2% milk']);
+  expect((await searchLocalFoods(db, 'a_b')).map((f) => f.name)).toEqual(['a_b']);
+});
+
 it('recentFoods lists foods by their latest non-deleted log', async () => {
   const a = await saveFood(db, user, { ...base, name: 'A' });
   const b = await saveFood(db, user, { ...base, name: 'B' });
