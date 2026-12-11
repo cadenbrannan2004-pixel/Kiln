@@ -1,6 +1,6 @@
 # 025 · Custom foods (create and edit)
 Owner: antigravity   Branch: task/025-custom-foods   Depends: 018, 024
-Contract: `saveFood` with `source: 'custom'`, `source_id: null`, `updateFood`, `deleteFood` (018). Values are per 100 g; the form may take them per serving and convert with the serving size (the conversion is the only math, `value × 100 / serving_g`; keep it in one helper next to the form and test it). Bounds are the `foodSchema` ones. Spec: [docs/PDR.md#21-mvp-features-must](../PDR.md#21-mvp-features-must), risk row "Food database gaps" in [§7](../PDR.md#7-risks).
+Contract: `saveFood` with `source: 'custom'`, `source_id: null`, `getFood` (loads `/food/[id]`), `updateFood`, `deleteFood` (018). Values are per 100 g; the form may take them per serving and convert with the serving size (the conversion is the only math, `value × 100 / serving_g`; keep it in one helper next to the form and test it). Bounds are the `foodSchema` ones. Spec: [docs/PDR.md#21-mvp-features-must](../PDR.md#21-mvp-features-must), risk row "Food database gaps" in [§7](../PDR.md#7-risks).
 Files to touch: `apps/app/src/app/food/new.tsx`, `apps/app/src/app/food/[id].tsx` (new), `apps/app/src/components/**`, `apps/app/src/app/search.tsx` (enable the link; edit action on a saved food)
 Do not touch: `apps/app/src/data/**`, `apps/app/src/db/**`, `packages/core/**`
 Acceptance:

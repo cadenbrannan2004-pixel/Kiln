@@ -1,5 +1,5 @@
 # 024 · Food search and add
-Owner: antigravity   Branch: task/024-search-screen   Depends: 021, 022
+Owner: antigravity   Branch: task/024-search-screen   Depends: 021, 022, 023 (shares `index.tsx` and `components/**`)
 Contract: `recentFoods` (018) before typing; `searchFoods`, `pickRemote` (021); `logFood` (018). Search runs on submit (OFF allows 10 searches/min), not on every keystroke; local results may update as you type. Per-100 g values come from the food; the preview uses core `entryMacros`. Spec: [docs/PDR.md#21-mvp-features-must](../PDR.md#21-mvp-features-must).
 Files to touch: `apps/app/src/app/search.tsx` (new), `apps/app/src/app/index.tsx` only if the add buttons need a fix, `apps/app/src/components/**`
 Do not touch: `apps/app/src/data/**`, `apps/app/src/db/**`, `packages/core/**`

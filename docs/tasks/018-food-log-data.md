@@ -5,6 +5,7 @@ Contract: async functions over the Drizzle db from `apps/app/src/db/client.ts`, 
 - `apps/app/src/data/foods.ts`:
   - `saveFood(db, userId, f: NewFood)` → `Food`. Same `source` + `source_id` already saved (not deleted) → return that row; this is what makes a scanned barcode work offline next time
   - `updateFood(db, id, patch)` (name, brand, serving_g, per-100 g values) and `deleteFood(db, id)`
+  - `getFood(db, id)` → `Food | undefined` (deleted included, for history)
   - `findFoodBySource(db, source, sourceId)` → `Food | undefined`
   - `searchLocalFoods(db, q, limit = 20)`: case-insensitive match on name or brand; ordered by how often the food was logged in the last 30 days, then most recent log, then name
   - `recentFoods(db, limit = 10)`: distinct foods by latest non-deleted log
