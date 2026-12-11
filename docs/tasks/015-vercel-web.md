@@ -15,7 +15,7 @@ Acceptance:
 - [x] `web-headers.test.ts` pins every header value and the CSP directive list exactly (a repeated directive fails too); mutations proven: dropping `form-action`, prepending `script-src *`, HSTS 1 year, renaming `Permissions-Policy`
 - [ ] Human: Vercel project created from the repo (root `./`, preset Other, build settings from `vercel.json`), both `EXPO_PUBLIC_SUPABASE_*` env vars set for Production + Preview
 - [ ] This PR's Vercel preview builds green
-- [ ] After merge: `curl -sI <prod URL>` shows every header; the deployed page is `crossOriginIsolated` and the spike shows rows
+- [x] After merge: `curl -sI <prod URL>` shows every header; the deployed page is `crossOriginIsolated` and the spike shows rows. Verified 2026-12-11 on https://kilnfit.online: all 8 headers exact, hashed bundles `immutable`, a missing bundle → 404, `crossOriginIsolated` true after sign-in. The spike screen is being replaced by 022, whose screenshots cover the DB on web
 - [ ] `pnpm check` green
 Pre-PR review (`code-review` skill, Standards + Spec sub-agents, ~127k tokens, ~2.5 min):
 - Useful (Spec): the header test guarded only half the headers and a duplicate CSP directive passed it; now pinned exactly. `ignoreCommand` missed `.npmrc` and only looked at the last commit of a push. A stale bundle URL got `index.html` with a year-long `immutable`. Dev still sent `credentialless`, so dev and prod isolated differently. `img-src blob:` was unneeded. All fixed.

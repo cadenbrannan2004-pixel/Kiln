@@ -10,18 +10,16 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-11 by Claude: 018 and 020 merged; 019 (Claude), 028 and 022 (Antigravity) underway
+**Last updated:** 2026-12-11 by Claude: 019 and 028 merged; `kilnfit.online` live; 021 (Claude) in review, 022 (Antigravity) building
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 019 Profile, targets, meal templates data | Claude | task/019-targets-meals-data | PR open (worktree `../liftlog-claude`) |
-| 028 Sign-in auto-verify (card in its PR) | Antigravity | task/028-otp-auto-verify | building |
-| 022 Today screen | Antigravity | task/022-today-screen | building; "save slot as template" waits for 019 to merge |
+| 021 Food search Edge Function + client | Claude | task/021-food-search | PR #31 approved; after merge: deploy run + live search check |
+| 022 Today screen | Antigravity | task/022-today-screen | building (019 merged: rebase and wire `templateFromSlot`) |
 
-**Next up** (M2 order: 019 → 021 for Claude; 028 → 022 → 023 → 024 → 025 → 026 → 027 for Antigravity)
-- [ ] You: confirm the USDA Edge Function secret is named `USDA_API_KEY` before card 021
-- [ ] You (optional): connect `kilnfit.online` in Vercel and tell Claude, to close card 015's post-merge header check
+**Next up** (M2 order: 021 is Claude's last M2 card; 022 → 023 → 024 → 025 → 026 → 027 for Antigravity)
+- [ ] You: after #31 merges, sign in on https://kilnfit.online and run the food-search console check Claude gives you (confirms the `USDA_API_KEY` secret end to end)
 - [ ] You: rename the local folder to `kiln` between sessions (remove Claude's worktree first: `git worktree remove ../liftlog-claude`)
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
@@ -30,6 +28,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude: `3dce2688-10cd-416f-bbc0-1e6b0efa554b` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-11 · PRs #29 (019 profile, targets, meal templates data) and #30 (028 sign-in auto-verify) merged. `kilnfit.online` connected to Vercel production (human); card 015's post-merge checks pass there (headers, `crossOriginIsolated`)
 - 2026-12-11 · PRs #26 (workflow: verify before every push, one checkout per agent), #27 (018 foods + food log data, adds `expo-crypto`), #28 (020 sign-in with an emailed code) merged. Supabase email OTP length set to 6 (human)
 - 2026-12-11 · PRs #23 (M2 cards 017–027), #24 (017 food normalizers), #25 (Vercel ignore step exits 0/1 only) merged. Sign-in email live: Supabase custom SMTP via Resend from `noreply@mail.kilnfit.online` (domain `kilnfit.online`, human), owner user created, Magic Link template shows `{{ .Token }}`
 - 2026-12-11 · PR #22 (015 Vercel web deploy) merged; Vercel project `kiln` builds `main` green. Hosted sign-ups off, SSL enforced, USDA key added (human)
@@ -39,12 +38,13 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-08 · PR #18 (009 bodyweight moving average) merged
 - 2026-12-08 · PR #17 (016 rename to Kiln) and PR #16 (008 e1RM + PR detection) merged; GitHub repo renamed to `kiln`
 - 2026-12-07 · PR #15 (007 daily totals) merged; Dependabot PRs #11–#14 merged (checkout v7.0.1, setup-node v7.2.0, pnpm/action-setup v6.1.1, supabase/setup-cli v3.2.0), deploy green on the new setup-cli
-- 2026-12-07 · PR #10 (006 targets + 013 security hardening) merged; deploy green via `production` environment; repo-level `SUPABASE_*` secrets deleted (re-verified with env-only run)
 
 ---
 
 ## 2. Stack & Layout
 Expo (React Native) + Expo Router · TypeScript · expo-sqlite + Drizzle · Supabase (Postgres, Auth, RLS) · Zod · Vitest · Maestro/Playwright smoke · GitHub Actions.
+
+**Web production:** https://kilnfit.online (Vercel project `kiln`, builds `main`; preview URLs stay behind Vercel login).
 
 **Hosted Supabase** (project ref `hhoyueqefgwgsjbwlglo`) is reachable by every agent through the read-only Supabase MCP server in `.mcp.json` (`list_migrations`, `list_tables`, `execute_sql` for reads). Check it before writing a migration to see what is actually live. Schema changes only land as files in `supabase/migrations/` via PR, never through MCP. On merge to `main`, `.github/workflows/deploy-db.yml` applies them to the hosted project (`supabase db push`); check its run, or `list_migrations`, to confirm. Antigravity: add the same URL to its user MCP config (`~/.gemini/antigravity/mcp_config.json`, `serverUrl`).
 
