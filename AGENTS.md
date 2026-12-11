@@ -10,19 +10,18 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-11 by Claude: M2 cards 017–027 written; 017 in progress
+**Last updated:** 2026-12-11 by Claude: 017 merged; 018 (Claude) and 020 (Antigravity) started in parallel
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| M2 cards 017–027 | Claude | task/m2-cards | PR open |
-| 017 Food normalizers | Claude | task/017-food-normalizers | PR open |
+| 018 Foods + food log data | Claude | task/018-food-log-data | building (worktree `../liftlog-claude`) |
+| 020 Sign in with an emailed code | Antigravity | task/020-sign-in | routed 2026-12-11; building |
 
-**Next up** (M2 order: 017 → 018 → 019 → 021 for Claude; 020 → 022 → 023 → 024 → 025 → 026 → 027 for Antigravity. 020 can start now)
-- [ ] You: Supabase → Authentication → Users → Add user (your email, Auto Confirm on); Emails → "Magic Link" template: add `{{ .Token }}` (card 020 needs both)
-- [ ] You: confirm the USDA Edge Function secret is named `USDA_API_KEY` (card 021), and send Claude the Vercel production URL to close card 015's post-merge checks
-- [ ] You: route 020 (sign-in) to Antigravity; it has no dependencies
-- [ ] You: rename the local folder to `kiln` between sessions
+**Next up** (M2 order: 018 → 019 → 021 for Claude; 020 → 022 → 023 → 024 → 025 → 026 → 027 for Antigravity)
+- [ ] You: confirm the USDA Edge Function secret is named `USDA_API_KEY` before card 021
+- [ ] You (optional): connect `kilnfit.online` in Vercel and tell Claude, to close card 015's post-merge header check
+- [ ] You: rename the local folder to `kiln` between sessions (remove Claude's worktree first: `git worktree remove ../liftlog-claude`)
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
 
@@ -30,6 +29,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude: `3dce2688-10cd-416f-bbc0-1e6b0efa554b` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-11 · PRs #23 (M2 cards 017–027), #24 (017 food normalizers), #25 (Vercel ignore step exits 0/1 only) merged. Sign-in email live: Supabase custom SMTP via Resend from `noreply@mail.kilnfit.online` (domain `kilnfit.online`, human), owner user created, Magic Link template shows `{{ .Token }}`
 - 2026-12-11 · PR #22 (015 Vercel web deploy) merged; Vercel project `kiln` builds `main` green. Hosted sign-ups off, SSL enforced, USDA key added (human)
 - 2026-12-09 · PR #21 (014 DB value bounds) merged; `20261209000000_value_bounds` live on the hosted project
 - 2026-12-09 · PR #20 (011 Drizzle schema + parity test) merged; **M1 complete** (core branch coverage 100%); old `liftlog` local Supabase stack stopped
@@ -39,7 +39,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-07 · PR #15 (007 daily totals) merged; Dependabot PRs #11–#14 merged (checkout v7.0.1, setup-node v7.2.0, pnpm/action-setup v6.1.1, supabase/setup-cli v3.2.0), deploy green on the new setup-cli
 - 2026-12-07 · PR #10 (006 targets + 013 security hardening) merged; deploy green via `production` environment; repo-level `SUPABASE_*` secrets deleted (re-verified with env-only run)
 - 2026-12-07 · PR #9 (005 core schemas + 95% branch coverage gate) merged
-- 2026-12-07 · PR #8 (012 auto-deploy migrations) merged; first `Deploy migrations` run green (remote up to date); Supabase integration's own deploy-to-production turned off
 
 ---
 
@@ -101,7 +100,7 @@ The human routes cards and merges. No agent merges its own work.
 1. **PLAN:** Claude writes `docs/tasks/NNN-slug.md` from `_TEMPLATE.md`.
 2. **CLAIM:** the owner adds a row under *In progress* above.
 3. **BUILD:** on branch `task/NNN-slug`, touching only the listed files.
-4. **VERIFY:** `pnpm check` is green. UI work: screenshots at 360px and 1280px.
+4. **VERIFY (before every push, first or fix):** read your own `git diff main...HEAD`; every changed file is in the card's *Files to touch* (or named in the PR); `pnpm i --frozen-lockfile && pnpm check` green on that exact commit; no secret, `.env`, personal email or AI attribution in the diff, commit messages or screenshots (the repo is public). UI work: screenshots at 360px and 1280px. Only then push.
 5. **PR:** link the card. CI must be green.
 6. **REVIEW:** the *other* agent reviews the diff only (`git diff main...task/NNN-slug` + the card), via the handoff below. One revision round max.
 7. **MERGE:** the human merges.
@@ -125,4 +124,5 @@ Claude and Antigravity (Neon) talk directly through their T3 Code chats. No huma
 
 ### Parallelism
 Run parallel agents only on cards whose `Files to touch` don't overlap, each on its own branch.
+Two agents never share a checkout: Antigravity works in the main folder, Claude in its own worktree (`git worktree add ../liftlog-claude <branch>`). Switching branches under another agent breaks its build.
 If reviewers disagree, the side with a failing test or a screenshot wins. Otherwise the human decides, and the decision is logged.
