@@ -9,17 +9,18 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 
 ## 1. Current State  (agents: keep this updated)
 
-**Milestone:** M1 · Core logic ✅ complete 2026-12-09 (M0 ✅ 2026-12-07). M2 starts with card 015 (Vercel)
-**Last updated:** 2026-12-09 by Claude: 014 DB value bounds PR open
+**Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
+**Last updated:** 2026-12-09 by Claude: 015 Vercel web deploy PR open
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 014 DB value bounds | Claude | task/014-db-value-bounds | PR open, awaiting Neon review |
+| 015 Vercel web deploy | Claude | task/015-vercel-web | PR open, awaiting Neon review + Vercel project |
 
 **Next up**
 - [ ] You: Supabase dashboard → Authentication → turn off "Allow new users to sign up" (0 users today; invite yourself at M4). Database settings → enforce SSL
-- [ ] Claude: after 014 merges, confirm `20261209000000_value_bounds` on the hosted project; then card 015 (Vercel) opens M2
+- [ ] You: create the Vercel project from the repo (root `./`, preset Other) and set `EXPO_PUBLIC_SUPABASE_URL` + `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production + Preview; send Claude the production URL
+- [ ] Claude: after 015, write the M2 cards (data layer, food normalizers, food-search function, then UI cards for Antigravity)
 - [ ] You: if the hosted Auth redirect list has `liftlog://`, add `kiln://`; rename the local folder to `kiln` between sessions
 - [ ] You: get a USDA FoodData Central API key before the M2 food-search card
 
@@ -29,6 +30,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude: `fc5ef3ca-4f85-487a-9b4c-30eeecd66057` · Antigravity (Neon): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-09 · PR #21 (014 DB value bounds) merged; `20261209000000_value_bounds` live on the hosted project
 - 2026-12-09 · PR #20 (011 Drizzle schema + parity test) merged; **M1 complete** (core branch coverage 100%); old `liftlog` local Supabase stack stopped
 - 2026-12-08 · PR #19 (010 LWW merge; timestamps compare as instants) merged
 - 2026-12-08 · PR #18 (009 bodyweight moving average) merged
@@ -38,7 +40,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-07 · PR #9 (005 core schemas + 95% branch coverage gate) merged
 - 2026-12-07 · PR #8 (012 auto-deploy migrations) merged; first `Deploy migrations` run green (remote up to date); Supabase integration's own deploy-to-production turned off
 - 2026-12-07 · PR #7 (M1 cards 005–011) merged
-- 2026-12-07 · PR #6 (M1 kickoff + Supabase MCP) merged
 
 ---
 
