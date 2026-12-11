@@ -1,4 +1,4 @@
-import type { Slot } from '@kiln/core';
+import { foodLogSchema, type Slot } from '@kiln/core';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -39,8 +39,8 @@ function EntryEditSheet({
   const handleSave = async () => {
     if (pending) return;
     const parsed = Number(gramsText.trim());
-    if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 10000) {
-      setError('Enter grams between 1 and 10,000.');
+    if (!foodLogSchema.shape.grams.safeParse(parsed).success) {
+      setError('Enter grams above 0, up to 10,000.');
       return;
     }
     setPending(true);
