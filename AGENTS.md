@@ -10,17 +10,15 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-12 by Claude: #31, #33, #34, #35 merged; deploy-step fix for `food-search` in a PR; 029 rebasing onto main
+**Last updated:** 2026-12-12 by Claude: 021 closed (food search live end to end); #36 and #37 merged
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 021 Food search Edge Function + client | Claude | task/021-deploy-yes | `food-search` never deployed: the CLI's production confirmation fails non-interactively. PR adds `--yes`; after merge: confirm the function is live + run the live search check |
 | 022 Today screen | Antigravity | task/022-today-screen | PR #33 approved; awaiting merge |
 | 029 Visual system + Today redesign | Front end | task/029-visual-system | PR open on `main` (after #33/#35); awaiting Neon's review |
 
 **Next up** (M2 order: 021 is Claude's last M2 card; 029 → 023 → 024 → 025 → 026 → 027 for the front end)
-- [ ] You: after #31 merges, sign in on https://kilnfit.online and run the food-search console check Claude gives you (confirms the `USDA_API_KEY` secret end to end)
 - [ ] You: rename the local folder to `kiln` between sessions (remove Claude's worktree first: `git worktree remove ../liftlog-claude`)
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
@@ -29,6 +27,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude (architect): `3b04e27e-062b-4758-94d1-202bdc250a66` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-12 · PRs #36 (`--yes` on the function deploy) and #37 (029 visual system + Today redesign) merged. Deploy token replaced with one scoped to the Kiln project that adds Edge Functions read+write (the old one lacked `edge_functions_write`; human). `food-search` is live: the signed-in search on kilnfit.online returns 25 USDA + 25 OFF results. **Card 021 done**
 - 2026-12-12 · PRs #31 (021 food search), #33 (022 Today screen), #34 (cards 023–027: new routes inside the signed-in guard), #35 (030 timed meals) merged; `20261211000000_timed_meals` live on the hosted project. The `food-search` deploy step failed on both #31 and #35 (fix in flight)
 - 2026-12-11 · PRs #29 (019 profile, targets, meal templates data) and #30 (028 sign-in auto-verify) merged. `kilnfit.online` connected to Vercel production (human); card 015's post-merge checks pass there (headers, `crossOriginIsolated`)
 - 2026-12-11 · PRs #26 (workflow: verify before every push, one checkout per agent), #27 (018 foods + food log data, adds `expo-crypto`), #28 (020 sign-in with an emailed code) merged. Supabase email OTP length set to 6 (human)
@@ -38,7 +37,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-09 · PR #20 (011 Drizzle schema + parity test) merged; **M1 complete** (core branch coverage 100%); old `liftlog` local Supabase stack stopped
 - 2026-12-08 · PR #19 (010 LWW merge; timestamps compare as instants) merged
 - 2026-12-08 · PR #18 (009 bodyweight moving average) merged
-- 2026-12-08 · PR #17 (016 rename to Kiln) and PR #16 (008 e1RM + PR detection) merged; GitHub repo renamed to `kiln`
 
 ---
 
