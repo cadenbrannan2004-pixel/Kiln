@@ -12,9 +12,11 @@ export function installWebCrypto(host: CryptoHost = globalThis as CryptoHost): v
   const c = (host.crypto ??= {});
   if (typeof c.getRandomValues !== 'function') c.getRandomValues = getRandomValues as Crypto['getRandomValues'];
   if (typeof c.subtle === 'undefined') {
+    // Digest only. supabase-js getClaims() sees any `subtle` and calls importKey/verify instead of
+    // falling back to getUser(), so on native read the user with getUser(), never getClaims().
     c.subtle = {
       digest: (algorithm: AlgorithmIdentifier, data: BufferSource) =>
-        digest((typeof algorithm === 'string' ? algorithm : algorithm.name) as CryptoDigestAlgorithm, data),
+        digest((typeof algorithm === 'string' ? algorithm : algorithm.name).toUpperCase() as CryptoDigestAlgorithm, data),
     } as SubtleCrypto;
   }
 }
