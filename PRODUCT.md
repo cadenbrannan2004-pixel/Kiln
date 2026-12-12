@@ -12,7 +12,7 @@ One Expo codebase ships to iOS, Android and the web with the same Kiln design ev
 One person today (the owner), possibly a few more later. They lift and track macros, and log food on their phone several times a day, usually right after eating. Desktop is occasional.
 
 ## Product Purpose
-Kiln is a personal macro and workout tracker. Nutrition first (M2): set daily targets, find or create foods, log them by meal slot, and see totals against targets. Success is a day logged completely with almost no effort.
+Kiln is a personal macro and workout tracker. Nutrition first (M2): set daily targets, find or create foods, log them into timed, numbered meals, and see totals against targets. Success is a day logged completely with almost no effort.
 
 ## Positioning
 Built for one lifter, not a platform: no social feed, no ads, no upsell. Offline-first, and the data stays theirs (CSV export).
@@ -21,7 +21,7 @@ Built for one lifter, not a platform: no social feed, no ads, no upsell. Offline
 Used in short bursts: open, log a meal, glance at what's left, close. Often one-handed, mid-day, in varied light. Full spec: `docs/PDR.md`.
 
 ## Capabilities and Constraints
-- Today screen: date prev/next/today, four meal slots (breakfast, lunch, dinner, snacks) with subtotals, add food per slot, edit grams/slot or delete an entry, save a slot as a meal template, prompt to set targets when none exist.
+- Today screen: week strip and calendar to pick a day, any number of meals ("Meal n", stamped with the time it starts or a time the user picks, numbered in time order) with subtotals, add food per meal, change a meal's time or delete it, edit grams/meal or delete an entry, save a meal as a template, prompt to set targets when none exist.
 - Food search (USDA, Open Food Facts, barcode), custom foods, saved meals. Training and body tracking come in later milestones.
 - Expo (React Native) + Expo Router; logic and maths live in `@kiln/core`, never in the UI. Weights stored in kg, energy in kcal.
 - The repo is public: no personal data in screenshots or copy.

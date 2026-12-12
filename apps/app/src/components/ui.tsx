@@ -249,7 +249,7 @@ export function Sheet({
 }) {
   const wide = useWindowDimensions().width >= 600;
   return (
-    <Modal animationType="fade" onRequestClose={onClose} transparent visible>
+    <Modal animationType="fade" onRequestClose={closeDisabled ? undefined : onClose} transparent visible>
       <View style={[styles.backdrop, wide && styles.backdropWide]}>
         {/* Tap-outside to close. The web modal focuses it on open; it draws no ring (Escape also closes). */}
         <Pressable
