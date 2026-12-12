@@ -9,11 +9,11 @@ import * as schema from './schema';
 
 const migrationsDir = join(__dirname, '../../../../supabase/migrations');
 
-// Columns per table from every migration: `create table` blocks plus `alter table ... add column`.
+// Columns per table from every migration, in order: `create table` blocks, then `add column` / `drop column` in `alter table`.
 function serverColumns(): Record<string, string[]> {
   const sql = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort().map((f) => readFileSync(join(migrationsDir, f), 'utf8')).join('\n');
   // Fail loudly on changes this parser doesn't model, rather than passing silently.
-  expect(sql).not.toMatch(/\b(drop|rename) column\b/i);
+  expect(sql).not.toMatch(/\brename (column|to)\b/i);
   const tables: Record<string, string[]> = {};
   for (const [, name, body] of sql.matchAll(/^create table (?:if not exists )?(?:public\.)?(\w+) \(\n([\s\S]*?)\n\);/gim)) {
     tables[name!] = body!
@@ -21,8 +21,10 @@ function serverColumns(): Record<string, string[]> {
       .map((line) => line.trim().match(/^(\w+) /)?.[1])
       .filter((col): col is string => !!col && !['unique', 'foreign', 'primary', 'check', 'constraint'].includes(col));
   }
-  for (const [, name, col] of sql.matchAll(/alter table (?:public\.)?(\w+) add column (?:if not exists )?(\w+)/gi)) {
-    tables[name!]!.push(col!);
+  for (const [, name, body] of sql.matchAll(/alter table (?:public\.)?(\w+)\b([^;]*);/gi)) {
+    for (const [, op, col] of body!.matchAll(/\b(add|drop) column (?:if (?:not )?exists )?(\w+)/gi)) {
+      tables[name!] = op!.toLowerCase() === 'add' ? [...tables[name!]!, col!] : tables[name!]!.filter((c) => c !== col);
+    }
   }
   return tables;
 }

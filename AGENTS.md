@@ -15,7 +15,8 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 021 Food search Edge Function + client | Claude | task/021-food-search | PR #31 approved; after merge: deploy run + live search check |
+| 021 Food search Edge Function + client | Claude | task/021-food-search | PR #31 merged; its deploy run failed (`supabase functions deploy` needs `--yes`), so the function isn't live yet: fix + live search check pending |
+| 030 Timed meals replace fixed slots | Claude | task/030-timed-meals | PR #35 open against `main` (`main` merged in after #33/#34); awaiting review; 029 waits for it (worktree `../liftlog-claude`) |
 | 022 Today screen | Antigravity | task/022-today-screen | PR #33 approved; awaiting merge |
 | 029 Visual system + Today redesign (card in its PR) | Front end | task/029-visual-system | choosing the accent colour with the human |
 

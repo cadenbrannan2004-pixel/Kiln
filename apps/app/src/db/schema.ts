@@ -52,10 +52,17 @@ export const meal_template_item = sqliteTable('meal_template_item', {
   grams: real('grams').notNull(),
 });
 
+// A meal starts at a local wall-clock minute on a local date (no time zone: it stays on the day it was logged).
+export const meal = sqliteTable('meal', {
+  ...sync,
+  date: text('date').notNull(),
+  minute_of_day: integer('minute_of_day').notNull(),
+});
+
 export const food_log = sqliteTable('food_log', {
   ...sync,
   date: text('date').notNull(),
-  slot: text('slot').notNull(),
+  meal_id: text('meal_id').notNull(),
   food_id: text('food_id').notNull(),
   grams: real('grams').notNull(),
 });

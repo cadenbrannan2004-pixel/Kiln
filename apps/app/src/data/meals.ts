@@ -7,12 +7,13 @@ import {
   type MealTemplate,
   type MealTemplateItem,
   mealTemplateItemSchema,
+  type Meal,
   mealTemplateSchema,
-  type Slot,
 } from '@kiln/core';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 
 import { food, food_log, meal_template, meal_template_item } from '../db/schema';
+import { insertLogs, type MealTarget, resolveMeal } from './log';
 import { type Db, newSyncFields, now } from './rows';
 
 // No db.transaction(): the expo driver's is sync-only and can't wrap awaited queries. Every row is
@@ -89,25 +90,34 @@ export async function listMealTemplates(db: Db): Promise<MealTemplateView[]> {
   });
 }
 
-/** One food_log row per non-deleted item, written by a single INSERT: all or nothing. */
-export async function logMealTemplate(db: Db, userId: string, templateId: string, date: string, slot: Slot): Promise<FoodLog[]> {
+/** One food_log row per non-deleted item, into the target meal (new or existing). A template with no items throws. */
+export async function logMealTemplate(
+  db: Db,
+  userId: string,
+  templateId: string,
+  target: MealTarget,
+): Promise<{ logs: FoodLog[]; meal: Meal }> {
   await getTemplate(db, templateId);
   const items = await db
     .select()
     .from(meal_template_item)
     .where(and(eq(meal_template_item.template_id, templateId), isNull(meal_template_item.deleted_at)));
-  const rows = items.map((i) => foodLogSchema.parse({ ...newSyncFields(userId), date, slot, food_id: i.food_id, grams: i.grams }));
-  if (rows.length > 0) await db.insert(food_log).values(rows);
-  return rows;
+  if (items.length === 0) throw new Error(`meal_template ${templateId} has no items`);
+  const m = await resolveMeal(db, userId, target);
+  const logs = items.map((i) =>
+    foodLogSchema.parse({ ...newSyncFields(userId), date: m.meal.date, meal_id: m.meal.id, food_id: i.food_id, grams: i.grams }),
+  );
+  await insertLogs(db, m, logs);
+  return { logs, meal: m.meal };
 }
 
-/** Saves a slot's current entries as a template ("my usual breakfast"). Throws on an empty slot. */
-export async function templateFromSlot(db: Db, userId: string, name: string, date: string, slot: Slot): Promise<string> {
+/** Saves a meal's current entries (oldest first) as a template ("my usual breakfast"). Throws on an empty meal. */
+export async function templateFromMeal(db: Db, userId: string, name: string, mealId: string): Promise<string> {
   const logs = await db
     .select()
     .from(food_log)
-    .where(and(eq(food_log.date, date), eq(food_log.slot, slot), isNull(food_log.deleted_at)))
-    .orderBy(asc(food_log.updated_at));
-  if (logs.length === 0) throw new Error(`no ${slot} entries on ${date}`);
+    .where(and(eq(food_log.meal_id, mealId), isNull(food_log.deleted_at)))
+    .orderBy(asc(food_log.updated_at), asc(food_log.id));
+  if (logs.length === 0) throw new Error(`meal ${mealId} has no entries`);
   return saveMealTemplate(db, userId, name, logs.map((l) => ({ food_id: l.food_id, grams: l.grams })));
 }

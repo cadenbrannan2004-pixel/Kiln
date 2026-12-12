@@ -35,7 +35,7 @@ One: you. That removes auth complexity, roles, moderation, and scale concerns. D
 - Food search: Open Food Facts (barcode + text, free, no key) and USDA FoodData Central (whole foods, free key).
 - Barcode scan via camera.
 - Custom foods and saved meals ("my usual breakfast").
-- Log entries by meal slot; daily totals vs. targets with remaining macros.
+- Log entries into timed meals (any number a day, numbered by start time); daily and per-meal totals vs. targets with remaining macros.
 - Recents and favorites first in search.
 
 **Training**
@@ -97,7 +97,8 @@ profile(user_id, sex, birth_year, height_cm, activity_factor, unit_pref)
 targets(user_id, effective_from, kcal, protein_g, carbs_g, fat_g)
 food(id, user_id?, source[off|usda|custom], source_id, name, brand, serving_g, kcal, p, c, f per 100g)
 meal_template(id, user_id, name) + meal_template_item(template_id, food_id, grams)
-food_log(id, user_id, date, slot[breakfast|lunch|dinner|snack], food_id, grams)
+meal(id, user_id, date, minute_of_day[0-1439, local])
+food_log(id, user_id, date, meal_id, food_id, grams)
 bodyweight(id, user_id, date, kg)
 exercise(id, user_id?, name, primary_muscle, equipment)
 workout_template(id, user_id, name) + workout_template_item(template_id, exercise_id, order, target_sets, target_reps)
@@ -153,7 +154,7 @@ You are the router: you decide which agent gets which card and you approve merge
 ```md
 # 012 · Daily macro summary card
 Owner: antigravity   Branch: task/012-macro-card   Depends: 007 (core totals)
-Contract: import { dailyTotals, remaining } from '@kiln/core' (do not reimplement)
+Contract: import { summarizeDay, remaining } from '@kiln/core' (do not reimplement)
 Files to touch: apps/app/components/MacroSummary.tsx, apps/app/app/(tabs)/today.tsx
 Do not touch: packages/core/**
 Acceptance:

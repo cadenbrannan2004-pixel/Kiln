@@ -2,7 +2,7 @@ import type { NewFood } from '@kiln/core';
 import { eq } from 'drizzle-orm';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { food_log, meal_template, meal_template_item } from '../db/schema';
+import { food_log, meal, meal_template, meal_template_item } from '../db/schema';
 import { deleteFood, saveFood } from './foods';
 import { loadDay, logFood } from './log';
 import {
@@ -11,7 +11,7 @@ import {
   logMealTemplate,
   renameMealTemplate,
   saveMealTemplate,
-  templateFromSlot,
+  templateFromMeal,
 } from './meals';
 import { type Db } from './rows';
 import { testDb } from './test-db';
@@ -41,28 +41,46 @@ beforeEach(async () => {
   milk = (await saveFood(db, user, f('Milk', 60))).id;
 });
 
-it('logMealTemplate writes one log per item with the template grams, skipping deleted items', async () => {
+it('logMealTemplate starts a new meal with one log per item, skipping deleted items', async () => {
   const id = await saveMealTemplate(db, user, ' Breakfast ', [
     { food_id: oats, grams: 80 },
     { food_id: milk, grams: 250 },
   ]);
-  const logs = await logMealTemplate(db, user, id, day, 'breakfast');
-  expect(logs.map((l) => [l.food_id, l.grams, l.slot, l.date])).toEqual([
-    [oats, 80, 'breakfast', day],
-    [milk, 250, 'breakfast', day],
+  const { logs, meal: m } = await logMealTemplate(db, user, id, { date: day, minute_of_day: 480 });
+  expect(m).toMatchObject({ date: day, minute_of_day: 480 });
+  expect(logs.map((l) => [l.food_id, l.grams, l.meal_id, l.date])).toEqual([
+    [oats, 80, m.id, day],
+    [milk, 250, m.id, day],
   ]);
-  expect((await loadDay(db, day)).totals.total.kcal).toBe(380 * 0.8 + 60 * 2.5);
+  const d = await loadDay(db, day);
+  expect(d.meals.map((s) => s.entries.length)).toEqual([2]);
+  expect(d.total.kcal).toBe(380 * 0.8 + 60 * 2.5);
 
   await db.update(meal_template_item).set({ deleted_at: logs[0]!.updated_at }).where(eq(meal_template_item.food_id, milk));
-  expect((await logMealTemplate(db, user, id, '2026-12-12', 'lunch')).map((l) => l.food_id)).toEqual([oats]);
+  expect((await logMealTemplate(db, user, id, { date: '2026-12-12', minute_of_day: 750 })).logs.map((l) => l.food_id)).toEqual([oats]);
+});
+
+it('logMealTemplate adds to an existing meal; a template with no items throws and writes nothing', async () => {
+  const { meal: m } = await logFood(db, user, { date: day, minute_of_day: 750 }, { food_id: milk, grams: 100 });
+  const id = await saveMealTemplate(db, user, 'Oats', [{ food_id: oats, grams: 80 }]);
+  const added = await logMealTemplate(db, user, id, { meal_id: m.id });
+  expect(added.meal).toEqual(m);
+  expect((await loadDay(db, day)).meals.map((s) => s.entries.length)).toEqual([2]);
+  expect(await db.select().from(meal)).toHaveLength(1);
+
+  await db.update(meal_template_item).set({ deleted_at: m.updated_at }).where(eq(meal_template_item.template_id, id));
+  await expect(logMealTemplate(db, user, id, { date: day, minute_of_day: 900 })).rejects.toThrow('has no items');
+  await expect(logMealTemplate(db, user, id, { meal_id: crypto.randomUUID() })).rejects.toThrow();
+  expect(await db.select().from(meal)).toHaveLength(1);
 });
 
 it('a failing item rolls back the whole template', async () => {
   const id = await saveMealTemplate(db, user, 'B', [{ food_id: oats, grams: 80 }]);
   // A bad row that bypassed zod (e.g. synced from an older client): grams 0 breaks the log bound.
   await db.insert(meal_template_item).values({ id: crypto.randomUUID(), user_id: user, updated_at: new Date().toISOString(), deleted_at: null, template_id: id, food_id: milk, grams: 0 });
-  await expect(logMealTemplate(db, user, id, day, 'breakfast')).rejects.toThrow();
+  await expect(logMealTemplate(db, user, id, { date: day, minute_of_day: 480 })).rejects.toThrow();
   expect(await db.select().from(food_log)).toEqual([]);
+  expect(await db.select().from(meal)).toEqual([]);
 });
 
 it('saveMealTemplate validates everything before writing', async () => {
@@ -75,18 +93,21 @@ it('saveMealTemplate validates everything before writing', async () => {
   expect(await db.select().from(meal_template_item)).toEqual([]);
 });
 
-it('templateFromSlot copies a slot; an empty slot throws', async () => {
-  for (const [food_id, grams] of [[oats, 80], [milk, 250], [oats, 20]] as const) await logFood(db, user, { date: day, slot: 'breakfast', food_id, grams });
-  const gone = await logFood(db, user, { date: day, slot: 'breakfast', food_id: milk, grams: 999 });
-  await db.update(food_log).set({ deleted_at: gone.updated_at }).where(eq(food_log.id, gone.id));
-  await logFood(db, user, { date: day, slot: 'lunch', food_id: milk, grams: 100 });
+it('templateFromMeal copies a meal\'s live entries; an empty or unknown meal throws', async () => {
+  const { meal: breakfast } = await logFood(db, user, { date: day, minute_of_day: 480 }, { food_id: oats, grams: 80 });
+  for (const [food_id, grams] of [[milk, 250], [oats, 20]] as const) await logFood(db, user, { meal_id: breakfast.id }, { food_id, grams });
+  const gone = await logFood(db, user, { meal_id: breakfast.id }, { food_id: milk, grams: 999 });
+  await db.update(food_log).set({ deleted_at: gone.log.updated_at }).where(eq(food_log.id, gone.log.id));
+  const { meal: lunch } = await logFood(db, user, { date: day, minute_of_day: 750 }, { food_id: milk, grams: 100 });
 
-  const id = await templateFromSlot(db, user, 'My usual breakfast', day, 'breakfast');
+  const id = await templateFromMeal(db, user, 'My usual breakfast', breakfast.id);
   const [view] = await listMealTemplates(db);
   expect(view!.template).toMatchObject({ id, name: 'My usual breakfast' });
   expect(view!.items.map((i) => i.item.grams).sort((a, b) => a - b)).toEqual([20, 80, 250]);
-  await expect(templateFromSlot(db, user, 'Dinner', day, 'dinner')).rejects.toThrow('no dinner entries');
-  await expect(templateFromSlot(db, user, ' ', day, 'breakfast')).rejects.toThrow('needs a name');
+  await db.update(food_log).set({ deleted_at: lunch.updated_at }).where(eq(food_log.meal_id, lunch.id));
+  await expect(templateFromMeal(db, user, 'Lunch', lunch.id)).rejects.toThrow('has no entries');
+  await expect(templateFromMeal(db, user, 'X', crypto.randomUUID())).rejects.toThrow('has no entries');
+  await expect(templateFromMeal(db, user, ' ', breakfast.id)).rejects.toThrow('needs a name');
   expect(await listMealTemplates(db)).toHaveLength(1);
 });
 
@@ -102,7 +123,7 @@ it('listMealTemplates sorts by name, sums macros, excludes deleted templates, ke
   expect(list[1]!.macros).toEqual({ kcal: 304 + 150, protein_g: 8 + 25, carbs_g: 16 + 50, fat_g: 4 + 12.5 });
   expect(list[0]!.items[0]!.food.deleted_at).not.toBeNull();
   expect((await db.select().from(meal_template_item).where(eq(meal_template_item.template_id, gone)))[0]!.deleted_at).not.toBeNull();
-  await expect(logMealTemplate(db, user, gone, day, 'lunch')).rejects.toThrow('not found');
+  await expect(logMealTemplate(db, user, gone, { date: day, minute_of_day: 750 })).rejects.toThrow('not found');
 });
 
 it('renameMealTemplate trims, bumps updated_at, validates', async () => {

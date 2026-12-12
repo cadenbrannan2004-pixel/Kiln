@@ -1,5 +1,3 @@
-import type { Slot } from '@kiln/core';
-
 export const colors = {
   canvas: '#F7F6F3',
   surface: '#FFFFFF',
@@ -19,10 +17,3 @@ export const colors = {
   carbs: '#D97706',
   fat: '#7C3AED',
 } as const;
-
-export const SLOT_META: { key: Slot; label: string }[] = [
-  { key: 'breakfast', label: 'Breakfast' },
-  { key: 'lunch', label: 'Lunch' },
-  { key: 'dinner', label: 'Dinner' },
-  { key: 'snack', label: 'Snack' },
-];

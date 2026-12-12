@@ -1,20 +1,21 @@
-import type { Macros, Slot } from '@kiln/core';
+import { formatClock, type MealSummary } from '@kiln/core';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { DayEntry } from '../data/log';
 import { colors } from './theme';
 
 type Props = {
-  slot: Slot;
-  label: string;
-  subtotal: Macros;
-  entries: DayEntry[];
-  onAdd: (slot: Slot) => void;
+  summary: MealSummary;
+  onAdd: (mealId: string) => void;
   onEditEntry: (entry: DayEntry) => void;
-  onSaveAsMeal?: (slot: Slot) => void;
+  onSaveAsMeal?: (summary: MealSummary) => void;
 };
 
-export function SlotSection({ slot, label, subtotal, entries, onAdd, onEditEntry, onSaveAsMeal }: Props) {
+export const mealLabel = ({ number, meal }: MealSummary) => `Meal ${number} · ${formatClock(meal.minute_of_day)}`;
+
+export function MealSection({ summary, onAdd, onEditEntry, onSaveAsMeal }: Props) {
+  const { subtotal, entries } = summary;
+  const label = mealLabel(summary);
   return (
     <View style={styles.card}>
       <View style={styles.header}>
@@ -31,7 +32,7 @@ export function SlotSection({ slot, label, subtotal, entries, onAdd, onEditEntry
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Save ${label.toLowerCase()} as meal`}
-              onPress={() => onSaveAsMeal(slot)}
+              onPress={() => onSaveAsMeal(summary)}
               style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
             >
               <Text style={styles.secondaryLabel}>Save meal</Text>
@@ -41,7 +42,7 @@ export function SlotSection({ slot, label, subtotal, entries, onAdd, onEditEntry
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Add to ${label.toLowerCase()}`}
-            onPress={() => onAdd(slot)}
+            onPress={() => onAdd(summary.meal.id)}
             style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
           >
             <Text style={styles.addLabel}>+ Add</Text>
