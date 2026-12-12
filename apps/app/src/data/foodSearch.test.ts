@@ -1,0 +1,103 @@
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import { food } from '../db/schema';
+import { saveFood } from './foods';
+import { lookupBarcode, pickRemote, searchFoods } from './foodSearch';
+import { type Db } from './rows';
+import { testDb } from './test-db';
+
+vi.mock('expo-crypto', () => ({ randomUUID: () => crypto.randomUUID() }));
+const invoke = vi.hoisted(() => vi.fn());
+vi.mock('../db/supabase', () => ({ supabase: { functions: { invoke } } }));
+
+const user = crypto.randomUUID();
+const nutriments = { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9 };
+const offHit = (code: string, product_name: string) => ({ code, product_name, brands: ['xx:Ferrero'], nutriments });
+const usdaFood = (fdcId: number, description: string) => ({
+  fdcId,
+  description,
+  foodNutrients: [
+    { nutrientNumber: '208', unitName: 'KCAL', value: 120 },
+    { nutrientNumber: '203', unitName: 'G', value: 22 },
+    { nutrientNumber: '205', unitName: 'G', value: 0 },
+    { nutrientNumber: '204', unitName: 'G', value: 2.6 },
+  ],
+});
+const ok = (data: unknown) => Promise.resolve({ data, error: null });
+
+let db: Db;
+beforeEach(() => {
+  db = testDb();
+  invoke.mockReset();
+});
+
+it('searchFoods: local hits, then remote ones not already saved, from one GET', async () => {
+  const saved = await saveFood(db, user, { source: 'usda', source_id: '171077', name: 'Chicken breast, roasted', brand: null, serving_g: null, kcal_100g: 165, protein_100g: 31, carbs_100g: 0, fat_100g: 3.6 });
+  invoke.mockReturnValue(ok({ usda: { foods: [usdaFood(171077, 'Chicken breast, roasted'), usdaFood(171078, 'Chicken breast, raw')] }, off: { hits: [offHit('123', 'Chicken Breast Fillets'), { junk: true }] } }));
+
+  const r = await searchFoods(db, ' chicken breast ');
+  expect(invoke).toHaveBeenCalledWith('food-search?q=chicken+breast', { method: 'GET', timeout: 20000 });
+  expect(r.offline).toBe(false);
+  expect(r.local.map((f) => f.id)).toEqual([saved.id]);
+  expect(r.remote.map((f) => [f.source, f.source_id, f.brand])).toEqual([
+    ['usda', '171078', null],
+    ['off', '123', 'Ferrero'],
+  ]);
+});
+
+it('searchFoods: a rejected call or a function error gives offline with the local hits', async () => {
+  const saved = await saveFood(db, user, { source: 'custom', source_id: null, name: 'Chicken salad', brand: null, serving_g: null, kcal_100g: 150, protein_100g: 12, carbs_100g: 5, fat_100g: 9 });
+  invoke.mockRejectedValueOnce(new TypeError('Network request failed'));
+  expect(await searchFoods(db, 'chicken')).toEqual({ local: [saved], remote: [], offline: true });
+  invoke.mockResolvedValueOnce({ data: null, error: new Error('401') });
+  expect((await searchFoods(db, 'chicken')).offline).toBe(true);
+  invoke.mockResolvedValueOnce({ data: 'not json', error: null });
+  expect((await searchFoods(db, 'chicken')).offline).toBe(true);
+});
+
+it('searchFoods: a null upstream just contributes nothing; too short or long a query stays local', async () => {
+  invoke.mockReturnValue(ok({ usda: null, off: { hits: [offHit('123', 'Chicken')] } }));
+  expect((await searchFoods(db, 'chicken')).remote).toHaveLength(1);
+  invoke.mockClear();
+  expect(await searchFoods(db, ' c ')).toEqual({ local: [], remote: [], offline: false });
+  expect(await searchFoods(db, 'c'.repeat(101))).toEqual({ local: [], remote: [], offline: false });
+  expect(invoke).not.toHaveBeenCalled();
+});
+
+it('lookupBarcode: found → saved, then the second lookup is local with no request', async () => {
+  invoke.mockReturnValue(ok({ off: { status: 1, product: { ...offHit('3017624010701', 'Nutella'), brands: 'Ferrero' } } }));
+  const first = await lookupBarcode(db, user, '3017624010701');
+  expect(invoke).toHaveBeenCalledWith('food-search?barcode=3017624010701', { method: 'GET', timeout: 20000 });
+  expect(first).toMatchObject({ offline: false, food: { source: 'off', source_id: '3017624010701', name: 'Nutella', brand: 'Ferrero' } });
+
+  invoke.mockClear();
+  const second = await lookupBarcode(db, user, '3017624010701');
+  expect(second).toEqual(first);
+  expect(invoke).not.toHaveBeenCalled();
+  expect(await db.select().from(food)).toHaveLength(1);
+  expect(await lookupBarcode(db, user, ' 3017624010701 ')).toEqual(first); // padded manual entry still hits the local row
+  expect(invoke).not.toHaveBeenCalled();
+});
+
+it('lookupBarcode: a code that is not 8-14 digits is "not found" with no request', async () => {
+  for (const code of ['1234', '12ab5678', '', '123456789012345']) {
+    expect(await lookupBarcode(db, user, code)).toEqual({ food: null, offline: false });
+  }
+  expect(invoke).not.toHaveBeenCalled();
+});
+
+it('lookupBarcode: not found → offline false; rejected or failed call → offline true', async () => {
+  invoke.mockReturnValueOnce(ok({ off: { status: 0, status_verbose: 'product not found' } }));
+  expect(await lookupBarcode(db, user, '3017624010799')).toEqual({ food: null, offline: false });
+  invoke.mockRejectedValueOnce(new TypeError('Network request failed'));
+  expect(await lookupBarcode(db, user, '3017624010799')).toEqual({ food: null, offline: true });
+  invoke.mockResolvedValueOnce({ data: null, error: new Error('502') });
+  expect(await lookupBarcode(db, user, '3017624010799')).toEqual({ food: null, offline: true });
+  expect(await db.select().from(food)).toEqual([]);
+});
+
+it('pickRemote saves a remote result once', async () => {
+  const f = { source: 'off' as const, source_id: '123', name: 'Chicken', brand: null, serving_g: null, kcal_100g: 110, protein_100g: 22, carbs_100g: 0, fat_100g: 2 };
+  const a = await pickRemote(db, user, f);
+  expect((await pickRemote(db, user, f)).id).toBe(a.id);
+});
