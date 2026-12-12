@@ -1,210 +1,182 @@
-import { formatClock, type MealSummary } from '@kiln/core';
+import type { MealSummary } from '@kiln/core';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { DayEntry } from '../data/log';
-import { colors } from './theme';
+import { formatClock12, formatInt } from './dates';
+import { colors, radius, space, tabular, type } from './theme';
+import { Button, ring, Icon, type PressState, Tile } from './ui';
+
+const r = Math.round;
+
+export const mealLabel = ({ number, meal }: MealSummary) => `Meal ${number} · ${formatClock12(meal.minute_of_day)}`;
+
+const macroLine = ({ subtotal, entries }: MealSummary, withCount: boolean) =>
+  `${withCount ? `${entries.length} ${entries.length === 1 ? 'food' : 'foods'} · ` : ''}${r(subtotal.protein_g)} P · ${r(subtotal.carbs_g)} C · ${r(subtotal.fat_g)} F`;
 
 type Props = {
   summary: MealSummary;
+  expanded: boolean;
+  onToggle: (mealId: string) => void;
   onAdd: (mealId: string) => void;
+  onEditTime: (summary: MealSummary) => void;
   onEditEntry: (entry: DayEntry) => void;
-  onSaveAsMeal?: (summary: MealSummary) => void;
+  onSaveAsMeal: (summary: MealSummary) => void;
 };
 
-export const mealLabel = ({ number, meal }: MealSummary) => `Meal ${number} · ${formatClock(meal.minute_of_day)}`;
-
-export function MealSection({ summary, onAdd, onEditEntry, onSaveAsMeal }: Props) {
-  const { subtotal, entries } = summary;
-  const label = mealLabel(summary);
+/** One timed meal. Collapsed it is a single line; open it lists foods and its actions. */
+export function MealSection({ summary, expanded, onToggle, onAdd, onEditTime, onEditEntry, onSaveAsMeal }: Props) {
+  const { meal, number, entries, subtotal } = summary;
+  const name = `Meal ${number}`;
+  const time = formatClock12(meal.minute_of_day);
   return (
-    <View style={styles.card}>
-      <View style={styles.header}>
-        <View style={styles.titleGroup}>
-          <Text style={styles.title}>{label}</Text>
-          <Text style={styles.subtotal}>
-            {Math.round(subtotal.kcal)} kcal · {Math.round(subtotal.protein_g)}p · {Math.round(subtotal.carbs_g)}c ·{' '}
-            {Math.round(subtotal.fat_g)}f
+    <Tile style={styles.card}>
+      <Pressable
+        accessibilityHint="Change when you ate it"
+        accessibilityLabel={`${name} time, ${time}`}
+        accessibilityRole="button"
+        hitSlop={8}
+        onPress={() => onEditTime(summary)}
+        style={(state) => {
+          const s = state as PressState;
+          return [styles.time, (s.pressed || s.hovered) && styles.timePressed, ring(s.focused)];
+        }}
+      >
+        <Text style={[type.caption, tabular, styles.sand]}>{time}</Text>
+      </Pressable>
+      <Pressable
+        accessibilityLabel={`${name}, ${formatInt(subtotal.kcal)} kcal`}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        onPress={() => onToggle(meal.id)}
+        style={(state) => [styles.head, ring((state as PressState).focused)]}
+      >
+        <View style={styles.flex}>
+          <Text aria-level={3} role="heading" style={[type.bodyStrong, styles.title]}>
+            {name}
+          </Text>
+          <Text numberOfLines={1} style={[type.caption, tabular, styles.muted]}>
+            {macroLine(summary, !expanded)}
           </Text>
         </View>
+        <Text style={[type.stat, styles.ink]}>
+          {formatInt(subtotal.kcal)}
+          <Text style={[type.caption, styles.muted]}> kcal</Text>
+        </Text>
+      </Pressable>
 
-        <View style={styles.actions}>
-          {onSaveAsMeal && entries.length > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Save ${label.toLowerCase()} as meal`}
-              onPress={() => onSaveAsMeal(summary)}
-              style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.secondaryLabel}>Save meal</Text>
-            </Pressable>
-          ) : null}
+      {expanded ? (
+        <>
+          <View style={styles.list}>
+            {entries.map((entry) => (
+              <Pressable
+                key={entry.log.id}
+                accessibilityHint="Change grams or meal, or delete"
+                accessibilityLabel={`${entry.food.name}, ${r(entry.log.grams)} grams, ${r(entry.macros.kcal)} kcal`}
+                accessibilityRole="button"
+                onPress={() => onEditEntry(entry)}
+                style={(state) => {
+                  const s = state as PressState;
+                  return [styles.row, (s.pressed || s.hovered) && styles.rowPressed, ring(s.focused)];
+                }}
+              >
+                <View style={styles.flex}>
+                  <Text numberOfLines={1} style={[type.body, styles.ink]}>
+                    {entry.food.name}
+                  </Text>
+                  <Text numberOfLines={1} style={[type.caption, tabular, styles.muted]}>
+                    {formatInt(entry.log.grams)} g{entry.food.brand ? ` · ${entry.food.brand}` : ''}
+                  </Text>
+                </View>
+                <Text style={[type.body, tabular, styles.soft]}>{formatInt(entry.macros.kcal)}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={styles.actions}>
+            <Button accessibilityLabel={`Add food to ${name}`} icon="plus" label="Add food" onPress={() => onAdd(meal.id)} variant="sand" />
+            <Button accessibilityLabel={`Save ${name} as a template`} label="Save meal" onPress={() => onSaveAsMeal(summary)} />
+          </View>
+        </>
+      ) : null}
+    </Tile>
+  );
+}
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Add to ${label.toLowerCase()}`}
-            onPress={() => onAdd(summary.meal.id)}
-            style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
-          >
-            <Text style={styles.addLabel}>+ Add</Text>
-          </Pressable>
-        </View>
+/** The cream card that leads the list: start the next meal now, or at a time you pick. */
+export function NextMealCard({
+  number,
+  minute,
+  onPickTime,
+  onStart,
+}: {
+  number: number;
+  minute: number;
+  onPickTime: () => void;
+  onStart: () => void;
+}) {
+  const time = formatClock12(minute);
+  return (
+    <Tile cream style={styles.next}>
+      <Text style={[type.overline, styles.onCreamMuted]}>Next meal</Text>
+      <Text style={[type.bodyStrong, styles.titleOnCream]}>Meal {number}</Text>
+      <Text style={[type.caption, styles.onCreamMuted]}>Starts at the time below. Tap it to change it.</Text>
+      <View style={styles.nextActions}>
+        <Pressable
+          accessibilityLabel={`Meal time, ${time}. Change`}
+          accessibilityRole="button"
+          onPress={onPickTime}
+          style={(state) => {
+            const s = state as PressState;
+            return [styles.chip, (s.pressed || s.hovered) && styles.chipPressed, ring(s.focused)];
+          }}
+        >
+          <Icon color={colors.onCream} name="clock" size={16} />
+          <Text style={[type.bodyStrong, tabular, styles.onCream]}>{time}</Text>
+        </Pressable>
+        <Button icon="plus" label="Start meal" onPress={onStart} style={styles.flex} variant="dark" />
       </View>
-
-      {entries.length === 0 ? (
-        <Text style={styles.emptyText}>No items logged</Text>
-      ) : (
-        <View style={styles.list}>
-          {entries.map((entry, idx) => (
-            <Pressable
-              key={entry.log.id}
-              accessibilityRole="button"
-              accessibilityLabel={`Edit ${entry.food.name}`}
-              onPress={() => onEditEntry(entry)}
-              style={({ pressed }) => [
-                styles.entryRow,
-                idx > 0 && styles.entryDivider,
-                pressed && styles.entryPressed,
-              ]}
-            >
-              <View style={styles.entryInfo}>
-                <Text numberOfLines={1} style={styles.entryName}>
-                  {entry.food.name}
-                </Text>
-                <Text numberOfLines={1} style={styles.entryMeta}>
-                  {Math.round(entry.log.grams)} g
-                  {entry.food.brand ? ` · ${entry.food.brand}` : ''}
-                </Text>
-              </View>
-              <View style={styles.entryMacros}>
-                <Text style={styles.entryKcal}>{Math.round(entry.macros.kcal)} kcal</Text>
-                <Text style={styles.entryPcf}>
-                  {Math.round(entry.macros.protein_g)}p · {Math.round(entry.macros.carbs_g)}c ·{' '}
-                  {Math.round(entry.macros.fat_g)}f
-                </Text>
-              </View>
-            </Pressable>
-          ))}
-        </View>
-      )}
-    </View>
+    </Tile>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 14,
-    gap: 10,
-  },
-  header: {
+  card: { paddingHorizontal: space.lg, paddingTop: space.lg - 2, paddingBottom: space.md },
+  time: { alignSelf: 'flex-start', borderRadius: radius.sm, paddingVertical: 2, paddingHorizontal: 4, marginLeft: -4 },
+  timePressed: { backgroundColor: colors.raised },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingBottom: space.xs, borderRadius: radius.sm },
+  title: { fontSize: 17, color: colors.ink },
+  flex: { flex: 1, minWidth: 0 },
+  list: { marginTop: space.sm, borderTopWidth: 1, borderTopColor: colors.line },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
+    gap: space.lg,
+    minHeight: 54,
+    paddingHorizontal: space.sm,
+    marginHorizontal: -space.sm,
+    borderRadius: radius.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
   },
-  titleGroup: {
-    flex: 1,
-    minWidth: 0,
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.ink,
-  },
-  subtotal: {
-    fontSize: 12,
-    color: colors.inkMuted,
-    fontVariant: ['tabular-nums'],
-    marginTop: 2,
-  },
-  actions: {
+  rowPressed: { backgroundColor: colors.raised },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.md },
+  next: { padding: space.lg + 2, paddingTop: space.lg, gap: 2 },
+  titleOnCream: { fontSize: 17, color: colors.onCream, marginTop: space.xs },
+  nextActions: { flexDirection: 'row', gap: space.sm, marginTop: space.md + 2 },
+  chip: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space.sm,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: colors.creamEdge,
   },
-  secondaryButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surfaceMuted,
-  },
-  secondaryLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.inkMuted,
-  },
-  addButton: {
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: 8,
-    backgroundColor: colors.accentSoft,
-    borderWidth: 1,
-    borderColor: colors.accentBorder,
-  },
-  addLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.accent,
-  },
-  emptyText: {
-    fontSize: 13,
-    color: colors.inkSubtle,
-    paddingVertical: 4,
-  },
-  list: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  entryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingVertical: 10,
-  },
-  entryDivider: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  entryPressed: {
-    opacity: 0.65,
-  },
-  entryInfo: {
-    flex: 1,
-    minWidth: 0,
-  },
-  entryName: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.ink,
-  },
-  entryMeta: {
-    fontSize: 12,
-    color: colors.inkMuted,
-    fontVariant: ['tabular-nums'],
-    marginTop: 2,
-  },
-  entryMacros: {
-    alignItems: 'flex-end',
-  },
-  entryKcal: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.ink,
-    fontVariant: ['tabular-nums'],
-  },
-  entryPcf: {
-    fontSize: 11,
-    color: colors.inkSubtle,
-    fontVariant: ['tabular-nums'],
-    marginTop: 2,
-  },
-  pressed: {
-    opacity: 0.65,
-  },
+  chipPressed: { backgroundColor: colors.creamTrack },
+  sand: { color: colors.sand, fontWeight: '600' },
+  ink: { color: colors.ink },
+  soft: { color: colors.inkSoft },
+  muted: { color: colors.inkMuted },
+  onCream: { color: colors.onCream },
+  onCreamMuted: { color: colors.onCreamMuted },
 });

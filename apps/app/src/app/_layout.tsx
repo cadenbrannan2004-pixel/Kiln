@@ -1,62 +1,57 @@
 import { Stack } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, View } from 'react-native';
 
 import { signOutLocal, useSession } from '../auth';
+import { colors, type } from '../components/theme';
+import { Button } from '../components/ui';
 
 function SignOutButton() {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Sign out"
-      onPress={signOutLocal}
-      style={({ pressed }) => [styles.signOutButton, pressed && styles.signOutPressed]}
-    >
-      <Text style={styles.signOutLabel}>Sign out</Text>
-    </Pressable>
-  );
+  return <Button label="Sign out" onPress={signOutLocal} />;
 }
 
 export default function RootLayout() {
   const { session, loading } = useSession();
 
   if (loading) {
-    return <View style={styles.splash} />;
+    return (
+      <View style={styles.splash}>
+        <StatusBar style="light" />
+      </View>
+    );
   }
 
   return (
-    <Stack
-      screenOptions={{
-        headerRight: session ? () => <SignOutButton /> : undefined,
-      }}
-    >
-      {/* New authenticated screens go inside this group. */}
-      <Stack.Protected guard={!!session}>
-        <Stack.Screen name="index" options={{ title: 'Kiln' }} />
-      </Stack.Protected>
+    <>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerRight: session ? () => <SignOutButton /> : undefined,
+          headerStyle: { backgroundColor: colors.board },
+          headerShadowVisible: false,
+          headerTintColor: colors.ink,
+          headerTitleAlign: 'left',
+          headerTitleStyle: { fontSize: type.bodyStrong.fontSize, fontWeight: type.bodyStrong.fontWeight, color: colors.ink },
+          contentStyle: { backgroundColor: colors.board },
+        }}
+      >
+        {/* New authenticated screens go inside this group. */}
+        <Stack.Protected guard={!!session}>
+          {/* Today draws its own date bar in place of the header. */}
+          <Stack.Screen name="index" options={{ title: 'Kiln', headerShown: false }} />
+        </Stack.Protected>
 
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-      </Stack.Protected>
-    </Stack>
+        <Stack.Protected guard={!session}>
+          <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        </Stack.Protected>
+      </Stack>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   splash: {
     flex: 1,
-    backgroundColor: '#F7F6F3',
-  },
-  signOutButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 6,
-  },
-  signOutPressed: {
-    opacity: 0.6,
-  },
-  signOutLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#52525B',
+    backgroundColor: colors.board,
   },
 });
