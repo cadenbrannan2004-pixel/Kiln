@@ -31,6 +31,6 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       # The function checks the bearer itself; --use-api bundles server-side, no Docker needed.
-      - run: supabase functions deploy food-search --no-verify-jwt --use-api --remote=hhoyueqefgwgsjbwlglo
+      - run: supabase functions deploy food-search --no-verify-jwt --use-api --remote=hhoyueqefgwgsjbwlglo --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
