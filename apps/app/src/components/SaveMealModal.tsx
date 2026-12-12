@@ -1,25 +1,26 @@
-import type { Slot } from '@kiln/core';
+import type { MealSummary } from '@kiln/core';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors, SLOT_META } from './theme';
+import { mealLabel } from './MealSection';
+import { colors } from './theme';
 
 type Props = {
-  slot: Slot | null;
+  meal: MealSummary | null;
   onClose: () => void;
-  onSave: (slot: Slot, name: string) => Promise<void>;
+  onSave: (mealId: string, name: string) => Promise<void>;
 };
 
-export function SaveMealModal({ slot, onClose, onSave }: Props) {
-  if (!slot) return null;
-  return <SaveMealSheet key={slot} onClose={onClose} onSave={onSave} slot={slot} />;
+export function SaveMealModal({ meal, onClose, onSave }: Props) {
+  if (!meal) return null;
+  return <SaveMealSheet key={meal.meal.id} meal={meal} onClose={onClose} onSave={onSave} />;
 }
 
-function SaveMealSheet({ slot, onClose, onSave }: Omit<Props, 'slot'> & { slot: Slot }) {
+function SaveMealSheet({ meal, onClose, onSave }: Omit<Props, 'meal'> & { meal: MealSummary }) {
   const [name, setName] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const label = SLOT_META.find((s) => s.key === slot)?.label.toLowerCase() ?? slot;
+  const label = mealLabel(meal);
 
   const handleSave = async () => {
     if (pending) return;
@@ -31,7 +32,7 @@ function SaveMealSheet({ slot, onClose, onSave }: Omit<Props, 'slot'> & { slot: 
     setPending(true);
     setError(null);
     try {
-      await onSave(slot, trimmed);
+      await onSave(meal.meal.id, trimmed);
       onClose();
     } catch {
       setError('Could not save meal template.');
@@ -45,7 +46,7 @@ function SaveMealSheet({ slot, onClose, onSave }: Omit<Props, 'slot'> & { slot: 
       <View style={styles.backdrop}>
         <Pressable accessibilityLabel="Close" onPress={pending ? undefined : onClose} style={StyleSheet.absoluteFill} />
         <View style={styles.sheet}>
-          <Text style={styles.heading}>Save {label} as meal</Text>
+          <Text style={styles.heading}>Save {label} as a template</Text>
           <Text style={styles.subtitle}>
             Reuse these items together later from Search or Meals.
           </Text>

@@ -5,7 +5,7 @@ Files to touch: `apps/app/src/app/scan.tsx` (new), `apps/app/src/app/search.tsx`
 Do not touch: `apps/app/src/data/**`, `apps/app/src/db/**`, `packages/core/**`, `vercel.json`
 Acceptance:
 - [ ] Camera permission asked once with a clear reason; denied → manual field and a settings hint
-- [ ] A scan goes to the same amount step as search (024), slot from the route; one scan per detection (no duplicate pushes)
+- [ ] A scan goes to the same amount step as search (024), meal target passed through from the route (`meal` or `date`+`at`, card 030); one scan per detection (no duplicate pushes)
 - [ ] Unknown barcode → "not found" with "create custom food"; offline and never scanned → "needs a connection the first time"
 - [ ] **M2 exit:** on the iOS sim with the network off, a food scanned before is logged from Today → scan/manual code → add in under 15 s (screen recording)
 - [ ] Clean `pnpm i --frozen-lockfile`; screenshots at 360px and 1280px (scanner or manual field, not-found state); `pnpm check` green

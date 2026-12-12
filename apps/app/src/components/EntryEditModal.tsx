@@ -1,23 +1,27 @@
-import { foodLogSchema, type Slot } from '@kiln/core';
+import { foodLogSchema, type MealSummary } from '@kiln/core';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { DayEntry } from '../data/log';
-import { colors, SLOT_META } from './theme';
+import { mealLabel } from './MealSection';
+import { colors } from './theme';
 
 type Props = {
   entry: DayEntry | null;
+  /** The day's meals, for moving the entry to another one. */
+  meals: MealSummary[];
   onClose: () => void;
-  onSave: (id: string, patch: { grams: number; slot: Slot }) => Promise<void>;
+  onSave: (id: string, patch: { grams: number; meal_id: string }) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 };
 
-export function EntryEditModal({ entry, onClose, onSave, onDelete }: Props) {
+export function EntryEditModal({ entry, meals, onClose, onSave, onDelete }: Props) {
   if (!entry) return null;
   return (
     <EntryEditSheet
       key={entry.log.id}
       entry={entry}
+      meals={meals}
       onClose={onClose}
       onDelete={onDelete}
       onSave={onSave}
@@ -27,12 +31,13 @@ export function EntryEditModal({ entry, onClose, onSave, onDelete }: Props) {
 
 function EntryEditSheet({
   entry,
+  meals,
   onClose,
   onSave,
   onDelete,
 }: Omit<Props, 'entry'> & { entry: DayEntry }) {
   const [gramsText, setGramsText] = useState(() => String(entry.log.grams));
-  const [slot, setSlot] = useState<Slot>(entry.log.slot);
+  const [mealId, setMealId] = useState(entry.log.meal_id);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +51,7 @@ function EntryEditSheet({
     setPending(true);
     setError(null);
     try {
-      await onSave(entry.log.id, { grams: parsed, slot });
+      await onSave(entry.log.id, { grams: parsed, meal_id: mealId });
       onClose();
     } catch {
       setError('Could not update entry.');
@@ -99,20 +104,20 @@ function EntryEditSheet({
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Meal slot</Text>
+            <Text style={styles.label}>Meal</Text>
             <View style={styles.slotGrid}>
-              {SLOT_META.map((s) => {
-                const selected = slot === s.key;
+              {meals.map((m) => {
+                const selected = mealId === m.meal.id;
                 return (
                   <Pressable
-                    key={s.key}
+                    key={m.meal.id}
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
                     disabled={pending}
-                    onPress={() => setSlot(s.key)}
+                    onPress={() => setMealId(m.meal.id)}
                     style={[styles.slotPill, selected && styles.slotPillSelected]}
                   >
-                    <Text style={[styles.slotPillText, selected && styles.slotPillTextSelected]}>{s.label}</Text>
+                    <Text style={[styles.slotPillText, selected && styles.slotPillTextSelected]}>{mealLabel(m)}</Text>
                   </Pressable>
                 );
               })}

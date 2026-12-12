@@ -15,7 +15,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 019 Profile, targets, meal templates data | Claude | task/019-targets-meals-data | PR open (worktree `../liftlog-claude`) |
+| 030 Timed meals replace fixed slots | Claude | task/030-timed-meals | PR open, based on 022 (#33); 029 waits for it (worktree `../liftlog-claude`) |
 | 028 Sign-in auto-verify (card in its PR) | Antigravity | task/028-otp-auto-verify | building |
 | 022 Today screen | Antigravity | task/022-today-screen | building; "save slot as template" waits for 019 to merge |
 
