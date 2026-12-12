@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T00:00:00Z",
+  "title": "Design System: Kiln",
+  "extensions": {
+    "colorMeta": {
+      "board": {
+        "role": "neutral",
+        "displayName": "Board"
+      },
+      "tile": {
+        "role": "neutral",
+        "displayName": "Tile"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised"
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Track"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line"
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Ink Faint"
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted"
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink"
+      },
+      "cream": {
+        "role": "secondary",
+        "displayName": "Cream"
+      },
+      "on-cream": {
+        "role": "secondary",
+        "displayName": "On Cream"
+      },
+      "on-cream-muted": {
+        "role": "secondary",
+        "displayName": "On Cream Muted"
+      },
+      "cream-track": {
+        "role": "secondary",
+        "displayName": "Cream Track"
+      },
+      "cream-edge": {
+        "role": "secondary",
+        "displayName": "Cream Edge"
+      },
+      "sand": {
+        "role": "tertiary",
+        "displayName": "Sand"
+      },
+      "sand-deep": {
+        "role": "tertiary",
+        "displayName": "Sand Deep"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "tonalRamp": [
+          "#0F1D33",
+          "#18305A",
+          "#234683",
+          "#2A62C9",
+          "#4680E6",
+          "#5B9BFF",
+          "#94BEFF",
+          "#D3E4FF"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On Signal Blue"
+      },
+      "accent-on-cream": {
+        "role": "primary",
+        "displayName": "Signal Blue on Cream"
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Scrim"
+      }
+    },
+    "typographyMeta": {
+      "large-title": {
+        "displayName": "Large Title",
+        "purpose": "The screen name."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one big number (kcal left)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sheet titles."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Section names such as Meals."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Tile figures and meal kcal."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Rows and inputs."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Button labels and meal names."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Secondary lines."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Labels and meta lines."
+      },
+      "overline": {
+        "displayName": "Overline",
+        "purpose": "Tiny uppercase labels like Next meal."
+      }
+    },
+    "shadows": [
+      {
+        "name": "tab-bar",
+        "value": "0 10px 24px rgba(10, 10, 11, 0.5)",
+        "purpose": "Only the floating tab bar, over moving content."
+      }
+    ],
+    "motion": [
+      {
+        "name": "sheet-fade",
+        "value": "platform fade",
+        "purpose": "Sheets fade in over the scrim; nothing else animates."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "600px"
+      }
+    ],
+    "focusRing": "outline: 2px solid #5B9BFF; outline-offset: 2px (keyboard focus only)"
+  },
+  "components": [
+    {
+      "name": "Tile",
+      "kind": "card",
+      "refersTo": "tile",
+      "description": "The dark surface for every card and tile.",
+      "html": "<div class=\"ds-tile\">83 / 160<br>Protein</div>",
+      "css": ".ds-tile { padding: 16px; border-radius: 26px; background: #19191B; border: 1px solid rgba(255,255,255,0.07); color: #F4F2EE; font: 600 18px/24px system-ui, -apple-system, Roboto, sans-serif; }"
+    },
+    {
+      "name": "Cream Tile",
+      "kind": "card",
+      "refersTo": "tile-cream",
+      "description": "The one leading card per screen.",
+      "html": "<div class=\"ds-tile-cream\">1,058<br><small>kcal left today</small></div>",
+      "css": ".ds-tile-cream { padding: 18px; border-radius: 26px; background: #ECE8DF; color: #1A1917; font: 700 44px/48px system-ui, -apple-system, Roboto, sans-serif; } .ds-tile-cream small { font: 500 14px/20px system-ui, -apple-system, Roboto, sans-serif; color: #625E57; }"
+    },
+    {
+      "name": "Cream Button",
+      "kind": "button",
+      "refersTo": "button-cream",
+      "description": "Leads on dark (Save in a sheet, Send code).",
+      "html": "<button class=\"ds-btn-cream\">Save</button>",
+      "css": ".ds-btn-cream { min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #ECE8DF; color: #1A1917; font: 600 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-btn-cream:focus-visible { outline: 2px solid #5B9BFF; outline-offset: 2px; }"
+    },
+    {
+      "name": "Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Leads on cream (Start meal, Set targets).",
+      "html": "<button class=\"ds-btn-dark\">+ Start meal</button>",
+      "css": ".ds-btn-dark { min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #1A1917; color: #ECE8DF; font: 600 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-btn-dark:focus-visible { outline: 2px solid #5B9BFF; outline-offset: 2px; }"
+    },
+    {
+      "name": "Sand Button",
+      "kind": "button",
+      "refersTo": "button-sand",
+      "description": "The action inside a dark tile (Add food).",
+      "html": "<button class=\"ds-btn-sand\">+ Add food</button>",
+      "css": ".ds-btn-sand { min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #3A342B; color: #ECE8DF; font: 600 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-btn-sand:focus-visible { outline: 2px solid #5B9BFF; outline-offset: 2px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Bare label in a pill hit area (Cancel, Save meal, Delete).",
+      "html": "<button class=\"ds-btn-quiet\">Cancel</button>",
+      "css": ".ds-btn-quiet { min-height: 44px; padding: 0 12px; border: none; border-radius: 999px; background: transparent; color: #8E8C88; font: 600 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-btn-quiet:hover { background: #222224; }"
+    },
+    {
+      "name": "Add Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button-primary",
+      "description": "The screen's one blue action: start a meal now.",
+      "html": "<button class=\"ds-icon-primary\" aria-label=\"Start a meal now\">+</button>",
+      "css": ".ds-icon-primary { width: 44px; height: 44px; border: none; border-radius: 999px; background: #5B9BFF; color: #0A0A0B; font: 600 22px/22px system-ui, -apple-system, Roboto, sans-serif; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field-input",
+      "description": "Caption label over an input; focus or invalid turns the border blue.",
+      "html": "<label class=\"ds-field\"><span>Time</span><input value=\"6:30 PM\"></label>",
+      "css": ".ds-field { display: grid; gap: 8px; color: #8E8C88; font: 500 12px/16px system-ui, -apple-system, Roboto, sans-serif; } .ds-field input { height: 48px; padding: 0 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.07); background: #0A0A0B; color: #F4F2EE; font: 400 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-field input:focus { outline: none; border-color: #5B9BFF; }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "navigation",
+      "refersTo": "tab-bar",
+      "description": "Floating pill bar; the active tab is a cream pill with its label.",
+      "html": "<nav class=\"ds-tabs\"><span class=\"on\">Food</span><span>Workouts</span><span>Progress</span><span>You</span></nav>",
+      "css": ".ds-tabs { display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 8px; border-radius: 999px; background: #222224; color: #8E8C88; font: 600 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-tabs .on { padding: 13px 18px; border-radius: 999px; background: #ECE8DF; color: #1A1917; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Instrument Panel",
+    "overview": "Kiln is a stack of soft dark tiles on a near-black board. Each screen has one cream card, the thing to look at or do first; on Today that is the calorie card, a solid ring beside the kcal left. Everything else is a dark tile ranked by type size and weight.\n\nThe palette is black and cream. Sand gives quiet emphasis (macro rings, meal times, Add food). Signal blue is the single accent: the primary action, over target, errors and keyboard focus.",
+    "keyCharacteristics": [
+      "A near-black board; every surface is a 26px tile with a hairline edge.",
+      "One cream card per screen; cream also marks the selected day, tab and option.",
+      "Sand for secondary emphasis; blue only for action, over, error and focus.",
+      "One family, the platform sans, with tabular numbers on every figure.",
+      "Progress is a solid ring.",
+      "Pills and round buttons; touch targets are at least 44px."
+    ],
+    "rules": [
+      {
+        "name": "The One Cream Rule",
+        "body": "Each screen has exactly one cream tile, and the next obvious action sits on it.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Voice Rule",
+        "body": "Blue appears only for the primary action, over target, errors and keyboard focus. Selected states are cream; secondary emphasis is sand.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word Rule",
+        "body": "Colour never carries meaning alone. Over target always says \"over\"; errors are written sentences.",
+        "section": "colors"
+      },
+      {
+        "name": "The Theme Rule",
+        "body": "No raw hex or rgba outside `apps/app/src/components/theme.ts`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number uses the `tabular` style from `theme.ts`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Labels and buttons are sentence case; the overline is the only uppercase.",
+        "section": "typography"
+      },
+      {
+        "name": "The Focus Rule",
+        "body": "Every pressable shows the 2px blue ring via `ring()` from `ui.tsx`, only when focus came from the keyboard.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** lead each screen with one cream tile.",
+      "**Do** build from `ui.tsx` (Tile, Button, IconButton, Ring, Icon, Field, Sheet) and extend it when something is missing.",
+      "**Do** use sand for secondary emphasis and keep blue to its four roles.",
+      "**Do** state ring values in words beside the ring.",
+      "**Do** show times as 12-hour and accept 12- or 24-hour input.",
+      "**Do** check new screens at 360px and 1280px."
+    ],
+    "donts": [
+      "**Don't** add a second cream card to a screen.",
+      "**Don't** use blue for decoration or selected states.",
+      "**Don't** add shadows to tiles or square corners to buttons.",
+      "**Don't** write raw colours outside `theme.ts` or add a new font.",
+      "**Don't** show a control that does nothing without marking it disabled."
+    ]
+  }
+}

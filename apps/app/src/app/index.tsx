@@ -2,15 +2,21 @@ import { formatClock, type MealSummary, minuteOfDay } from '@kiln/core';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useUserId } from '../auth';
+import { signOutLocal, useUserId } from '../auth';
+import { DatePickerModal } from '../components/DatePickerModal';
 import { DaySummaryHeader } from '../components/DaySummaryHeader';
 import { EntryEditModal } from '../components/EntryEditModal';
-import { MealSection } from '../components/MealSection';
+import { MealSection, NextMealCard } from '../components/MealSection';
+import { MealTimeModal } from '../components/MealTimeModal';
 import { SaveMealModal } from '../components/SaveMealModal';
-import { shiftDate } from '../components/dates';
-import { colors } from '../components/theme';
-import { deleteLog, loadDay, updateLog, type Day, type DayEntry } from '../data/log';
+import { TabBar } from '../components/TabBar';
+import { TodayHeader } from '../components/TodayHeader';
+import { formatInt, weekOf } from '../components/dates';
+import { colors, layout, radius, space, type } from '../components/theme';
+import { Button, ErrorText, Sheet } from '../components/ui';
+import { deleteLog, deleteMeal, loadDay, retimeMeal, updateLog, type Day, type DayEntry } from '../data/log';
 import { templateFromMeal } from '../data/meals';
 import { localDate } from '../data/rows';
 import { dbReady } from '../db/client';
@@ -22,24 +28,36 @@ const EMPTY_DAY: Day = {
   remaining: undefined,
 };
 
+type Timing = { kind: 'next' } | { kind: 'meal'; summary: MealSummary };
+
 export default function TodayScreen() {
   const userId = useUserId();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [date, setDate] = useState(() => localDate(0));
   const [day, setDay] = useState<Day>(EMPTY_DAY);
+  const [weekKcal, setWeekKcal] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<DayEntry | null>(null);
   const [savingMeal, setSavingMeal] = useState<MealSummary | null>(null);
+  const [timing, setTiming] = useState<Timing | null>(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  // null follows the clock; a number is a time the user picked for the next meal.
+  const [pickedMinute, setPickedMinute] = useState<number | null>(null);
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const reqId = useRef(0);
 
   const refresh = useCallback(async (targetDate: string) => {
     const id = ++reqId.current;
     try {
       const db = await dbReady;
-      const loaded = await loadDay(db, targetDate);
+      const week = weekOf(targetDate);
+      const days = await Promise.all(week.map((d) => loadDay(db, d)));
       if (reqId.current !== id) return;
-      setDay(loaded);
+      setDay(days[week.indexOf(targetDate)]!);
+      setWeekKcal(Object.fromEntries(week.map((d, i) => [d, days[i]!.total.kcal])));
       setError(null);
     } catch {
       if (reqId.current !== id) return;
@@ -54,19 +72,22 @@ export default function TodayScreen() {
   );
 
   const today = localDate(0);
+  const nextMinute = pickedMinute ?? minuteOfDay(new Date());
+  // The number the next meal will get once it sorts in among the day's meals.
+  const nextNumber = day.meals.filter((m) => m.meal.minute_of_day <= nextMinute).length + 1;
+  const lastId = day.meals.at(-1)?.meal.id;
 
   const handleChangeDate = (next: string) => {
     setNotice(null);
+    setToggled({});
+    setPickedMinute(null);
     setDate(next);
   };
 
-  const handleAdd = (mealId: string) => {
-    router.push(`/search?meal=${mealId}`);
-  };
-
-  // A new meal is written with its first food, so backing out of search leaves nothing behind.
+  // The meal is written with its first food, so backing out of search leaves nothing behind.
   const handleStartMeal = () => {
-    router.push(`/search?date=${date}&at=${formatClock(minuteOfDay(new Date()))}`);
+    router.push(`/search?date=${date}&at=${formatClock(nextMinute)}`);
+    setPickedMinute(null);
   };
 
   const handleSaveEntry = async (id: string, patch: { grams: number; meal_id: string }) => {
@@ -87,59 +108,101 @@ export default function TodayScreen() {
     setNotice(`Saved "${name}" as a meal template.`);
   };
 
+  const handleRetime = async (mealId: string, minute: number) => {
+    const db = await dbReady;
+    await retimeMeal(db, mealId, minute);
+    await refresh(date);
+  };
+
+  const handleDeleteMeal = async (mealId: string) => {
+    const db = await dbReady;
+    await deleteMeal(db, mealId);
+    await refresh(date);
+  };
+
   return (
-    <ScrollView contentContainerStyle={styles.scrollContent} style={styles.screen}>
-      <View style={styles.container}>
-        <DaySummaryHeader
+    <View style={styles.screen}>
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + space.md, paddingBottom: layout.tabBarSpace + insets.bottom },
+        ]}
+      >
+        <TodayHeader
           date={date}
-          onNextDay={() => handleChangeDate(shiftDate(date, 1))}
+          onChangeDate={handleChangeDate}
+          onOpenCalendar={() => setCalendarOpen(true)}
+          onStartMeal={handleStartMeal}
+          today={today}
+          weekKcal={weekKcal}
+        />
+
+        <DaySummaryHeader
+          isToday={date === today}
           onOpenTargets={() => router.push('/targets')}
-          onPrevDay={() => handleChangeDate(shiftDate(date, -1))}
-          onToday={() => handleChangeDate(localDate(0))}
           remaining={day.remaining}
           targets={day.targets}
-          today={today}
           total={day.total}
         />
 
         {notice ? (
           <Pressable
+            accessibilityLabel={`${notice} Dismiss`}
             accessibilityRole="button"
-            accessibilityLabel="Dismiss notice"
             onPress={() => setNotice(null)}
-            style={styles.noticeBanner}
+            style={styles.notice}
           >
-            <Text style={styles.noticeText}>{notice}</Text>
-            <Text style={styles.noticeDismiss}>Dismiss</Text>
+            <Text style={[type.small, styles.ink, styles.flex]}>{notice}</Text>
+            <Text style={[type.small, styles.muted]}>Dismiss</Text>
           </Pressable>
         ) : null}
 
-        {error ? (
-          <Text accessibilityRole="alert" style={styles.errorBanner}>
-            {error}
-          </Text>
-        ) : null}
+        {error ? <ErrorText>{error}</ErrorText> : null}
 
-        {day.meals.length === 0 ? <Text style={styles.emptyText}>No meals logged yet.</Text> : null}
+        <View style={styles.meals}>
+          <View style={styles.sectionHead}>
+            <Text aria-level={2} role="heading" style={[type.heading, styles.ink]}>
+              Meals
+            </Text>
+            {day.meals.length ? (
+              <Text style={[type.small, styles.muted]}>
+                {day.meals.length} · {formatInt(day.total.kcal)} kcal
+              </Text>
+            ) : null}
+          </View>
 
-        {day.meals.map((summary) => (
-          <MealSection
-            key={summary.meal.id}
-            onAdd={handleAdd}
-            onEditEntry={setEditing}
-            onSaveAsMeal={setSavingMeal}
-            summary={summary}
+          {day.meals.map((summary) => (
+            <MealSection
+              key={summary.meal.id}
+              expanded={toggled[summary.meal.id] ?? summary.meal.id === lastId}
+              onAdd={(id) => router.push(`/search?meal=${id}`)}
+              onEditEntry={setEditing}
+              onEditTime={(s) => setTiming({ kind: 'meal', summary: s })}
+              onSaveAsMeal={setSavingMeal}
+              onToggle={(id) => setToggled((t) => ({ ...t, [id]: !(t[id] ?? id === lastId) }))}
+              summary={summary}
+            />
+          ))}
+
+          <NextMealCard
+            minute={nextMinute}
+            number={nextNumber}
+            onPickTime={() => setTiming({ kind: 'next' })}
+            onStart={handleStartMeal}
           />
-        ))}
+        </View>
+      </ScrollView>
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={handleStartMeal}
-          style={({ pressed }) => [styles.startButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.startLabel}>+ Start meal</Text>
-        </Pressable>
-      </View>
+      <TabBar
+        active="food"
+        tabs={[
+          { key: 'food', label: 'Food', icon: 'food' },
+          { key: 'train', label: 'Workouts', icon: 'lift' },
+          { key: 'progress', label: 'Progress', icon: 'progress' },
+          { key: 'me', label: 'You', icon: 'me', onPress: () => setAccountOpen(true) },
+        ]}
+      />
 
       <EntryEditModal
         entry={editing}
@@ -149,82 +212,74 @@ export default function TodayScreen() {
         onSave={handleSaveEntry}
       />
 
-      <SaveMealModal
-        meal={savingMeal}
-        onClose={() => setSavingMeal(null)}
-        onSave={handleSaveAsMeal}
-      />
-    </ScrollView>
+      <SaveMealModal meal={savingMeal} onClose={() => setSavingMeal(null)} onSave={handleSaveAsMeal} />
+
+      {timing?.kind === 'next' ? (
+        <MealTimeModal minute={nextMinute} onClose={() => setTiming(null)} onSave={setPickedMinute} title={`Meal ${nextNumber} time`} />
+      ) : null}
+      {timing?.kind === 'meal' ? (
+        <MealTimeModal
+          minute={timing.summary.meal.minute_of_day}
+          onClose={() => setTiming(null)}
+          onDelete={() => handleDeleteMeal(timing.summary.meal.id)}
+          onSave={(m) => handleRetime(timing.summary.meal.id, m)}
+          title={`Meal ${timing.summary.number} time`}
+        />
+      ) : null}
+
+      {calendarOpen ? (
+        <DatePickerModal date={date} onClose={() => setCalendarOpen(false)} onPick={handleChangeDate} today={today} />
+      ) : null}
+
+      {accountOpen ? (
+        <Sheet onClose={() => setAccountOpen(false)} title="You">
+          <View style={styles.account}>
+            <Button
+              label="Daily targets"
+              onPress={() => {
+                setAccountOpen(false);
+                router.push('/targets');
+              }}
+              style={styles.accountRow}
+              variant="raised"
+            />
+            <Button label="Sign out" onPress={signOutLocal} style={styles.accountRow} variant="raised" />
+          </View>
+        </Sheet>
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.canvas,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 36,
-  },
-  container: {
+  screen: { flex: 1, backgroundColor: colors.board },
+  content: {
+    paddingHorizontal: layout.gutter,
     width: '100%',
-    maxWidth: 720,
+    maxWidth: layout.maxWidth + layout.gutter * 2,
     alignSelf: 'center',
-    gap: 12,
+    gap: space.md - 2,
   },
-  noticeBanner: {
+  meals: { gap: space.md - 2, marginTop: space.lg },
+  sectionHead: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    paddingHorizontal: space.xs,
+    marginBottom: 2,
+  },
+  notice: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    backgroundColor: colors.accentSoft,
-    borderWidth: 1,
-    borderColor: colors.accentBorder,
-    borderRadius: 10,
-    padding: 12,
+    gap: space.md,
+    backgroundColor: colors.raised,
+    borderRadius: radius.md,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
   },
-  noticeText: {
-    flex: 1,
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.ink,
-  },
-  noticeDismiss: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.accent,
-  },
-  emptyText: {
-    fontSize: 13,
-    color: colors.inkSubtle,
-    textAlign: 'center',
-    paddingVertical: 8,
-  },
-  startButton: {
-    alignItems: 'center',
-    paddingVertical: 12,
-    borderRadius: 10,
-    backgroundColor: colors.accentSoft,
-    borderWidth: 1,
-    borderColor: colors.accentBorder,
-  },
-  startLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.accent,
-  },
-  pressed: {
-    opacity: 0.65,
-  },
-  errorBanner: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.danger,
-    backgroundColor: colors.dangerSoft,
-    borderWidth: 1,
-    borderColor: colors.dangerBorder,
-    borderRadius: 10,
-    padding: 12,
-  },
+  account: { gap: space.sm },
+  accountRow: { justifyContent: 'flex-start' },
+  flex: { flex: 1 },
+  ink: { color: colors.ink },
+  muted: { color: colors.inkMuted },
 });

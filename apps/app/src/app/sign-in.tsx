@@ -1,14 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { colors, layout, space, tabular, type } from '../components/theme';
+import { Button, ErrorText, Field } from '../components/ui';
 
 import { supabase } from '../db/supabase';
 
@@ -130,134 +124,94 @@ export default function SignInScreen() {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.card}>
-          <Text style={styles.brand}>Kiln</Text>
-
+        <View style={styles.column}>
           {step === 'email' ? (
             <>
-              <Text style={styles.heading}>Sign in</Text>
-              <Text style={styles.subtitle}>
-                Enter your email to get a 6-digit sign-in code.
-              </Text>
-
-              <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Email</Text>
-                <TextInput
-                  accessibilityLabel="Email"
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  autoCorrect={false}
-                  editable={!pending}
-                  keyboardType="email-address"
-                  onChangeText={(value) => {
-                    setEmailInput(value);
-                    if (error) setError(null);
-                  }}
-                  onSubmitEditing={() => void handleSendCode()}
-                  placeholder="you@example.com"
-                  placeholderTextColor="#A1A1AA"
-                  returnKeyType="send"
-                  style={[styles.input, error ? styles.inputError : null]}
-                  textContentType="emailAddress"
-                  value={emailInput}
-                />
+              <View style={styles.head}>
+                <Text accessibilityRole="header" style={[type.largeTitle, styles.ink]}>
+                  Sign in to Kiln
+                </Text>
+                <Text style={[type.body, styles.muted]}>
+                  Enter your email to get a 6-digit sign-in code.
+                </Text>
               </View>
 
-              {error ? (
-                <Text accessibilityRole="alert" style={styles.errorText}>
-                  {error}
-                </Text>
-              ) : null}
+              <Field
+                autoCapitalize="none"
+                autoComplete="email"
+                autoCorrect={false}
+                editable={!pending}
+                invalid={!!error}
+                keyboardType="email-address"
+                label="Email"
+                onChangeText={(value) => {
+                  setEmailInput(value);
+                  if (error) setError(null);
+                }}
+                onSubmitEditing={() => void handleSendCode()}
+                placeholder="you@example.com"
+                returnKeyType="send"
+                textContentType="emailAddress"
+                value={emailInput}
+              />
 
-              <Pressable
-                accessibilityRole="button"
+              {error ? <ErrorText>{error}</ErrorText> : null}
+
+              <Button
                 disabled={pending}
+                label={pending ? 'Sending…' : 'Send code'}
                 onPress={() => void handleSendCode()}
-                style={({ pressed }) => [
-                  styles.primaryButton,
-                  (pressed || pending) && styles.primaryButtonDisabled,
-                ]}
-              >
-                <Text style={styles.primaryButtonText}>
-                  {pending ? 'Sending…' : 'Send code'}
-                </Text>
-              </Pressable>
+                variant="cream"
+              />
             </>
           ) : (
             <>
-              <Text style={styles.heading}>Check your email</Text>
-              <Text style={styles.subtitle}>
-                Enter the 6-digit code sent to{' '}
-                <Text style={styles.emailHighlight}>{submittedEmail}</Text>.
-              </Text>
-
-              <View style={styles.fieldGroup}>
-                <Text style={styles.label}>6-digit code</Text>
-                <TextInput
-                  accessibilityLabel="6-digit code"
-                  autoComplete="one-time-code"
-                  editable={!pending}
-                  keyboardType="number-pad"
-                  onChangeText={(value) => {
-                    // No maxLength prop: pasting "123 456" (7 chars) must reach onChangeText before stripping spaces.
-                    const next = value.replace(/\D/g, '').slice(0, 6);
-                    setCode(next);
-                    if (error && next !== code) setError(null);
-                    if (next.length === 6 && next !== code) void handleVerify(next);
-                  }}
-                  onSubmitEditing={() => void handleVerify(code)}
-                  placeholder="000000"
-                  placeholderTextColor="#A1A1AA"
-                  returnKeyType="done"
-                  style={[styles.input, styles.codeInput, error ? styles.inputError : null]}
-                  textContentType="oneTimeCode"
-                  value={code}
-                />
+              <View style={styles.head}>
+                <Text accessibilityRole="header" style={[type.largeTitle, styles.ink]}>
+                  Check your email
+                </Text>
+                <Text style={[type.body, styles.muted]}>
+                  Enter the 6-digit code sent to <Text style={styles.ink}>{submittedEmail}</Text>.
+                </Text>
               </View>
 
-              {error ? (
-                <Text accessibilityRole="alert" style={styles.errorText}>
-                  {error}
-                </Text>
-              ) : null}
+              <Field
+                autoComplete="one-time-code"
+                editable={!pending}
+                invalid={!!error}
+                keyboardType="number-pad"
+                label="6-digit code"
+                onChangeText={(value) => {
+                  // No maxLength prop: pasting "123 456" (7 chars) must reach onChangeText before stripping spaces.
+                  const next = value.replace(/\D/g, '').slice(0, 6);
+                  setCode(next);
+                  if (error && next !== code) setError(null);
+                  if (next.length === 6 && next !== code) void handleVerify(next);
+                }}
+                onSubmitEditing={() => void handleVerify(code)}
+                placeholder="000000"
+                returnKeyType="done"
+                style={styles.codeInput}
+                textContentType="oneTimeCode"
+                value={code}
+              />
 
-              <Pressable
-                accessibilityRole="button"
+              {error ? <ErrorText>{error}</ErrorText> : null}
+
+              <Button
                 disabled={pending}
+                label={pending ? 'Verifying…' : 'Verify'}
                 onPress={() => void handleVerify(code)}
-                style={({ pressed }) => [
-                  styles.primaryButton,
-                  (pressed || pending) && styles.primaryButtonDisabled,
-                ]}
-              >
-                <Text style={styles.primaryButtonText}>
-                  {pending ? 'Verifying…' : 'Verify'}
-                </Text>
-              </Pressable>
+                variant="cream"
+              />
 
               <View style={styles.secondaryActions}>
-                <Pressable
-                  accessibilityRole="button"
+                <Button
                   disabled={pending || cooldown > 0}
+                  label={cooldown > 0 ? `Resend code (${cooldown}s)` : 'Resend code'}
                   onPress={() => void handleResend()}
-                  style={({ pressed }) => [
-                    styles.linkButton,
-                    (pressed || pending || cooldown > 0) && styles.linkDisabled,
-                  ]}
-                >
-                  <Text style={styles.linkText}>
-                    {cooldown > 0 ? `Resend code (${cooldown}s)` : 'Resend code'}
-                  </Text>
-                </Pressable>
-
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={pending}
-                  onPress={handleUseDifferentEmail}
-                  style={({ pressed }) => [styles.linkButton, (pressed || pending) && styles.linkDisabled]}
-                >
-                  <Text style={styles.linkText}>Use a different email</Text>
-                </Pressable>
+                />
+                <Button disabled={pending} label="Use a different email" onPress={handleUseDifferentEmail} />
               </View>
             </>
           )}
@@ -268,116 +222,17 @@ export default function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: '#F7F6F3',
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E5E3DC',
-    padding: 24,
-  },
-  brand: {
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    color: '#C2410C',
-    marginBottom: 8,
-  },
-  heading: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#18181B',
-    marginBottom: 6,
-  },
-  subtitle: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#52525B',
-    marginBottom: 20,
-  },
-  emailHighlight: {
-    fontWeight: '600',
-    color: '#18181B',
-  },
-  fieldGroup: {
-    marginBottom: 14,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#27272A',
-    marginBottom: 6,
-  },
-  input: {
-    height: 46,
-    borderWidth: 1,
-    borderColor: '#D4D4D8',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    fontSize: 16,
-    color: '#18181B',
-    backgroundColor: '#FAFAFA',
-  },
-  codeInput: {
-    textAlign: 'center',
-    letterSpacing: 8,
-    fontSize: 22,
-    fontWeight: '600',
-    fontVariant: ['tabular-nums'],
-  },
-  inputError: {
-    borderColor: '#DC2626',
-  },
-  errorText: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: '#B91C1C',
-    marginBottom: 14,
-  },
-  primaryButton: {
-    height: 46,
-    borderRadius: 10,
-    backgroundColor: '#C2410C',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryButtonDisabled: {
-    opacity: 0.55,
-  },
-  primaryButtonText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#FFFFFF',
-  },
+  screen: { flex: 1, backgroundColor: colors.board },
+  scrollContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: layout.gutter },
+  column: { width: '100%', maxWidth: 400, gap: space.xl },
+  head: { gap: space.sm },
+  codeInput: { ...type.title, ...tabular, textAlign: 'center', letterSpacing: 8 },
   secondaryActions: {
-    marginTop: 18,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 12,
+    marginHorizontal: -space.md,
   },
-  linkButton: {
-    paddingVertical: 4,
-  },
-  linkDisabled: {
-    opacity: 0.45,
-  },
-  linkText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#52525B',
-  },
+  ink: { color: colors.ink },
+  muted: { color: colors.inkMuted },
 });

@@ -17,7 +17,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 |---|---|---|---|
 | 021 Food search Edge Function + client | Claude | task/021-deploy-yes | `food-search` never deployed: the CLI's production confirmation fails non-interactively. PR adds `--yes`; after merge: confirm the function is live + run the live search check |
 | 022 Today screen | Antigravity | task/022-today-screen | PR #33 approved; awaiting merge |
-| 029 Visual system + Today redesign (card in its PR) | Front end | task/029-visual-system | choosing the accent colour with the human |
+| 029 Visual system + Today redesign | Front end | task/029-visual-system | PR open on `main` (after #33/#35); awaiting Neon's review |
 
 **Next up** (M2 order: 021 is Claude's last M2 card; 029 → 023 → 024 → 025 → 026 → 027 for the front end)
 - [ ] You: after #31 merges, sign in on https://kilnfit.online and run the food-search console check Claude gives you (confirms the `USDA_API_KEY` secret end to end)
