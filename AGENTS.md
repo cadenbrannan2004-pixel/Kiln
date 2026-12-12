@@ -26,7 +26,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
 
 **Review chats** (T3 Code thread ids for the §5 handoff; update when a new chat takes over)
-- Claude (architect): `3dce2688-10cd-416f-bbc0-1e6b0efa554b` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
+- Claude (architect): `3b04e27e-062b-4758-94d1-202bdc250a66` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
 - 2026-12-12 · PRs #31 (021 food search), #33 (022 Today screen), #34 (cards 023–027: new routes inside the signed-in guard), #35 (030 timed meals) merged; `20261211000000_timed_meals` live on the hosted project. The `food-search` deploy step failed on both #31 and #35 (fix in flight)
