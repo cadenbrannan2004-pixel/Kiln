@@ -10,11 +10,12 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-12 by Claude: 021 closed (food search live end to end); #36 and #37 merged
+**Last updated:** 2026-12-12 by Claude: 021 closed (food search live end to end); #36 and #37 merged; 031 (PKCE S256 on native) in PR #40
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
+| 031 PKCE S256 on native (iOS/Android) | Claude | task/031-pkce-s256 | PR #40 open; awaiting review |
 | 022 Today screen | Antigravity | task/022-today-screen | PR #33 approved; awaiting merge |
 | 029 Visual system + Today redesign | Front end | task/029-visual-system | PR open on `main` (after #33/#35); awaiting Neon's review |
 
