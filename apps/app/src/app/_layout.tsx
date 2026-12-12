@@ -39,6 +39,7 @@ export default function RootLayout() {
         <Stack.Protected guard={!!session}>
           {/* Today draws its own date bar in place of the header. */}
           <Stack.Screen name="index" options={{ title: 'Kiln', headerShown: false }} />
+          <Stack.Screen name="targets" options={{ title: 'Daily targets', headerShown: false }} />
         </Stack.Protected>
 
         <Stack.Protected guard={!session}>

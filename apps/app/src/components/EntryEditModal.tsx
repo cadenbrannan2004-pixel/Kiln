@@ -1,11 +1,11 @@
 import { foodLogSchema, type MealSummary } from '@kiln/core';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { DayEntry } from '../data/log';
 import { mealLabel } from './MealSection';
-import { colors, radius, space, type } from './theme';
-import { Button, ErrorText, Field, ring, type PressState, Sheet } from './ui';
+import { space } from './theme';
+import { Button, Choices, ErrorText, Field, Sheet } from './ui';
 
 type Props = {
   entry: DayEntry | null;
@@ -92,29 +92,13 @@ function EntryEditSheet({
         value={gramsText}
       />
 
-      <View style={styles.group}>
-        <Text style={[type.caption, styles.muted]}>Meal</Text>
-        <View accessibilityRole="radiogroup" style={styles.segments}>
-          {meals.map((m) => {
-            const selected = mealId === m.meal.id;
-            return (
-              <Pressable
-                key={m.meal.id}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected, disabled: pending }}
-                disabled={pending}
-                onPress={() => setMealId(m.meal.id)}
-                style={(state) => {
-                  const s = state as PressState;
-                  return [styles.segment, selected && styles.segmentOn, ring(s.focused)];
-                }}
-              >
-                <Text style={[type.small, selected ? styles.segmentTextOn : styles.soft]}>{mealLabel(m)}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
+      <Choices
+        disabled={pending}
+        label="Meal"
+        onChange={setMealId}
+        options={meals.map((m) => ({ value: m.meal.id, label: mealLabel(m) }))}
+        value={mealId}
+      />
 
       {error ? <ErrorText>{error}</ErrorText> : null}
 
@@ -134,21 +118,7 @@ function EntryEditSheet({
 }
 
 const styles = StyleSheet.create({
-  group: { gap: space.sm },
-  segments: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  segment: {
-    minHeight: 40,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    backgroundColor: colors.raised,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  segmentOn: { backgroundColor: colors.cream },
-  segmentTextOn: { color: colors.onCream, fontWeight: '600' },
   buttons: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   delete: { marginLeft: -space.md },
   spacer: { flex: 1 },
-  soft: { color: colors.inkSoft },
-  muted: { color: colors.inkMuted },
 });
