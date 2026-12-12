@@ -28,7 +28,7 @@ beforeEach(() => {
   db = testDb();
 });
 
-const eat = (food_id: string, days: number) => logFood(db, user, { date: localDate(days), slot: 'snack', food_id, grams: 50 });
+const eat = (food_id: string, days: number) => logFood(db, user, { date: localDate(days), minute_of_day: 720 }, { food_id, grams: 50 });
 
 it('saveFood dedupes by source + source_id, never for custom foods', async () => {
   const a = await saveFood(db, user, nutella);

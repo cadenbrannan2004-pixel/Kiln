@@ -1,4 +1,4 @@
-import { dailyTotals, type Slot } from '@kiln/core';
+import { formatClock, type MealSummary, minuteOfDay } from '@kiln/core';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -6,18 +6,18 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useUserId } from '../auth';
 import { DaySummaryHeader } from '../components/DaySummaryHeader';
 import { EntryEditModal } from '../components/EntryEditModal';
+import { MealSection } from '../components/MealSection';
 import { SaveMealModal } from '../components/SaveMealModal';
-import { SlotSection } from '../components/SlotSection';
 import { shiftDate } from '../components/dates';
-import { colors, SLOT_META } from '../components/theme';
+import { colors } from '../components/theme';
 import { deleteLog, loadDay, updateLog, type Day, type DayEntry } from '../data/log';
-import { templateFromSlot } from '../data/meals';
+import { templateFromMeal } from '../data/meals';
 import { localDate } from '../data/rows';
 import { dbReady } from '../db/client';
 
 const EMPTY_DAY: Day = {
-  entries: [],
-  totals: dailyTotals([], new Map(), ''),
+  meals: [],
+  total: { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0 },
   targets: undefined,
   remaining: undefined,
 };
@@ -30,7 +30,7 @@ export default function TodayScreen() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<DayEntry | null>(null);
-  const [savingSlot, setSavingSlot] = useState<Slot | null>(null);
+  const [savingMeal, setSavingMeal] = useState<MealSummary | null>(null);
   const reqId = useRef(0);
 
   const refresh = useCallback(async (targetDate: string) => {
@@ -60,11 +60,16 @@ export default function TodayScreen() {
     setDate(next);
   };
 
-  const handleAdd = (slot: Slot) => {
-    router.push(`/search?slot=${slot}&date=${date}`);
+  const handleAdd = (mealId: string) => {
+    router.push(`/search?meal=${mealId}`);
   };
 
-  const handleSaveEntry = async (id: string, patch: { grams: number; slot: Slot }) => {
+  // A new meal is written with its first food, so backing out of search leaves nothing behind.
+  const handleStartMeal = () => {
+    router.push(`/search?date=${date}&at=${formatClock(minuteOfDay(new Date()))}`);
+  };
+
+  const handleSaveEntry = async (id: string, patch: { grams: number; meal_id: string }) => {
     const db = await dbReady;
     await updateLog(db, id, patch);
     await refresh(date);
@@ -76,9 +81,9 @@ export default function TodayScreen() {
     await refresh(date);
   };
 
-  const handleSaveAsMeal = async (slot: Slot, name: string) => {
+  const handleSaveAsMeal = async (mealId: string, name: string) => {
     const db = await dbReady;
-    await templateFromSlot(db, userId, name, date, slot);
+    await templateFromMeal(db, userId, name, mealId);
     setNotice(`Saved "${name}" as a meal template.`);
   };
 
@@ -94,7 +99,7 @@ export default function TodayScreen() {
           remaining={day.remaining}
           targets={day.targets}
           today={today}
-          total={day.totals.total}
+          total={day.total}
         />
 
         {notice ? (
@@ -115,31 +120,39 @@ export default function TodayScreen() {
           </Text>
         ) : null}
 
-        {SLOT_META.map(({ key, label }) => (
-          <SlotSection
-            key={key}
-            entries={day.entries.filter((e) => e.log.slot === key)}
-            label={label}
+        {day.meals.length === 0 ? <Text style={styles.emptyText}>No meals logged yet.</Text> : null}
+
+        {day.meals.map((summary) => (
+          <MealSection
+            key={summary.meal.id}
             onAdd={handleAdd}
             onEditEntry={setEditing}
-            onSaveAsMeal={setSavingSlot}
-            slot={key}
-            subtotal={day.totals.bySlot[key]}
+            onSaveAsMeal={setSavingMeal}
+            summary={summary}
           />
         ))}
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={handleStartMeal}
+          style={({ pressed }) => [styles.startButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.startLabel}>+ Start meal</Text>
+        </Pressable>
       </View>
 
       <EntryEditModal
         entry={editing}
+        meals={day.meals}
         onClose={() => setEditing(null)}
         onDelete={handleDeleteEntry}
         onSave={handleSaveEntry}
       />
 
       <SaveMealModal
-        onClose={() => setSavingSlot(null)}
+        meal={savingMeal}
+        onClose={() => setSavingMeal(null)}
         onSave={handleSaveAsMeal}
-        slot={savingSlot}
       />
     </ScrollView>
   );
@@ -181,6 +194,28 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: colors.accent,
+  },
+  emptyText: {
+    fontSize: 13,
+    color: colors.inkSubtle,
+    textAlign: 'center',
+    paddingVertical: 8,
+  },
+  startButton: {
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderRadius: 10,
+    backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.accentBorder,
+  },
+  startLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.accent,
+  },
+  pressed: {
+    opacity: 0.65,
   },
   errorBanner: {
     fontSize: 13,

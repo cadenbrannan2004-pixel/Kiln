@@ -10,7 +10,8 @@ insert into food (id, user_id, source, source_id, name, brand, serving_g, kcal_1
   values ('a0000000-0000-0000-0000-00000000f00d', :u, 'custom', repeat('x',100), repeat('x',200), repeat('x',200), 5000, 1000, 100, 100, 100);
 insert into meal_template (id, user_id, name) values ('a0000000-0000-0000-0000-0000000000a1', :u, repeat('x',200));
 insert into meal_template_item (user_id, template_id, food_id, grams) values (:u, 'a0000000-0000-0000-0000-0000000000a1', 'a0000000-0000-0000-0000-00000000f00d', 10000);
-insert into food_log (user_id, date, slot, food_id, grams) values (:u, current_date, 'lunch', 'a0000000-0000-0000-0000-00000000f00d', 10000);
+insert into meal (id, user_id, date, minute_of_day) values ('a0000000-0000-0000-0000-0000000000a4', :u, current_date, 1439);
+insert into food_log (user_id, date, meal_id, food_id, grams) values (:u, current_date, 'a0000000-0000-0000-0000-0000000000a4', 'a0000000-0000-0000-0000-00000000f00d', 10000);
 insert into bodyweight (user_id, date, kg) values (:u, current_date, 700);
 insert into exercise (id, user_id, name, primary_muscle, equipment) values ('a0000000-0000-0000-0000-0000000000e1', :u, repeat('x',200), repeat('x',50), repeat('x',50));
 insert into workout_template (id, user_id, name) values ('a0000000-0000-0000-0000-0000000000a2', :u, repeat('x',200));
@@ -40,6 +41,7 @@ select tbl || '.' || col || ' = ' || left(val, 12) || ': ' || pg_temp.try(tbl, c
   ('food','name',repeat('x',201)), ('food','brand',repeat('x',201)), ('food','source_id',repeat('x',101)),
   ('meal_template','name',repeat('x',201)),
   ('meal_template_item','grams','NaN'), ('meal_template_item','grams','Infinity'), ('meal_template_item','grams','10000.01'),
+  ('meal','minute_of_day','-1'), ('meal','minute_of_day','1440'),
   ('food_log','grams','NaN'), ('food_log','grams','Infinity'), ('food_log','grams','10000.01'),
   ('bodyweight','kg','NaN'), ('bodyweight','kg','Infinity'), ('bodyweight','kg','700.01'),
   ('exercise','name',repeat('x',201)), ('exercise','primary_muscle',repeat('x',51)), ('exercise','equipment',repeat('x',51)),

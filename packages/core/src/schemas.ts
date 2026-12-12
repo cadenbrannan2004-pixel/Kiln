@@ -22,7 +22,6 @@ const sharedSync = { ...sync, user_id: uuid.nullable() };
 export const sexSchema = z.enum(['male', 'female']);
 export const unitPrefSchema = z.enum(['kg', 'lb']);
 export const foodSourceSchema = z.enum(['off', 'usda', 'custom']);
-export const slotSchema = z.enum(['breakfast', 'lunch', 'dinner', 'snack']);
 
 export const profileSchema = z.object({
   ...sync,
@@ -64,10 +63,14 @@ export const mealTemplateItemSchema = z.object({
   grams: above0UpTo(10000),
 });
 
+/** A meal: entries eaten together on a local date, started at a local wall-clock minute (0 = 00:00, 1439 = 23:59). */
+export const mealSchema = z.object({ ...sync, date, minute_of_day: int.min(0).max(1439) });
+
+/** `date` always equals its meal's date (Postgres enforces it with a composite FK). */
 export const foodLogSchema = z.object({
   ...sync,
   date,
-  slot: slotSchema,
+  meal_id: uuid,
   food_id: uuid,
   grams: above0UpTo(10000),
 });
@@ -119,12 +122,12 @@ export const workoutSetSchema = z.object({
 export type Sex = z.infer<typeof sexSchema>;
 export type UnitPref = z.infer<typeof unitPrefSchema>;
 export type FoodSource = z.infer<typeof foodSourceSchema>;
-export type Slot = z.infer<typeof slotSchema>;
 export type Profile = z.infer<typeof profileSchema>;
 export type Targets = z.infer<typeof targetsSchema>;
 export type Food = z.infer<typeof foodSchema>;
 export type MealTemplate = z.infer<typeof mealTemplateSchema>;
 export type MealTemplateItem = z.infer<typeof mealTemplateItemSchema>;
+export type Meal = z.infer<typeof mealSchema>;
 export type FoodLog = z.infer<typeof foodLogSchema>;
 export type Bodyweight = z.infer<typeof bodyweightSchema>;
 export type Exercise = z.infer<typeof exerciseSchema>;
