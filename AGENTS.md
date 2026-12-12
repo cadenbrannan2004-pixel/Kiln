@@ -10,13 +10,12 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-11 by Claude: 019 and 028 merged; `kilnfit.online` live; front-end building moves to a dedicated Claude front-end chat (029 visual system first); Antigravity (Neon) now reviews
+**Last updated:** 2026-12-12 by Claude: #31, #33, #34, #35 merged; deploy-step fix for `food-search` in a PR; 029 rebasing onto main
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 021 Food search Edge Function + client | Claude | task/021-food-search | PR #31 merged; its deploy run failed (`supabase functions deploy` needs `--yes`), so the function isn't live yet: fix + live search check pending |
-| 030 Timed meals replace fixed slots | Claude | task/030-timed-meals | PR #35 open against `main` (`main` merged in after #33/#34); awaiting review; 029 waits for it (worktree `../liftlog-claude`) |
+| 021 Food search Edge Function + client | Claude | task/021-deploy-yes | `food-search` never deployed: the CLI's production confirmation fails non-interactively. PR adds `--yes`; after merge: confirm the function is live + run the live search check |
 | 022 Today screen | Antigravity | task/022-today-screen | PR #33 approved; awaiting merge |
 | 029 Visual system + Today redesign (card in its PR) | Front end | task/029-visual-system | choosing the accent colour with the human |
 
@@ -30,6 +29,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude (architect): `3dce2688-10cd-416f-bbc0-1e6b0efa554b` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-12 · PRs #31 (021 food search), #33 (022 Today screen), #34 (cards 023–027: new routes inside the signed-in guard), #35 (030 timed meals) merged; `20261211000000_timed_meals` live on the hosted project. The `food-search` deploy step failed on both #31 and #35 (fix in flight)
 - 2026-12-11 · PRs #29 (019 profile, targets, meal templates data) and #30 (028 sign-in auto-verify) merged. `kilnfit.online` connected to Vercel production (human); card 015's post-merge checks pass there (headers, `crossOriginIsolated`)
 - 2026-12-11 · PRs #26 (workflow: verify before every push, one checkout per agent), #27 (018 foods + food log data, adds `expo-crypto`), #28 (020 sign-in with an emailed code) merged. Supabase email OTP length set to 6 (human)
 - 2026-12-11 · PRs #23 (M2 cards 017–027), #24 (017 food normalizers), #25 (Vercel ignore step exits 0/1 only) merged. Sign-in email live: Supabase custom SMTP via Resend from `noreply@mail.kilnfit.online` (domain `kilnfit.online`, human), owner user created, Magic Link template shows `{{ .Token }}`
@@ -39,7 +39,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-08 · PR #19 (010 LWW merge; timestamps compare as instants) merged
 - 2026-12-08 · PR #18 (009 bodyweight moving average) merged
 - 2026-12-08 · PR #17 (016 rename to Kiln) and PR #16 (008 e1RM + PR detection) merged; GitHub repo renamed to `kiln`
-- 2026-12-07 · PR #15 (007 daily totals) merged; Dependabot PRs #11–#14 merged (checkout v7.0.1, setup-node v7.2.0, pnpm/action-setup v6.1.1, supabase/setup-cli v3.2.0), deploy green on the new setup-cli
 
 ---
 
