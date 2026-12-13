@@ -205,9 +205,10 @@ export function Tile({ style, children, cream }: { style?: StyleProp<ViewStyle>;
   return <View style={[styles.tile, cream && styles.cream, style]}>{children}</View>;
 }
 
-type FieldProps = TextInputProps & { label: string; invalid?: boolean; hint?: string };
+type FieldProps = TextInputProps & { label: string; invalid?: boolean; hint?: string; error?: string };
 
-export function Field({ label, invalid, hint, style, onFocus, onBlur, ...rest }: FieldProps) {
+/** Text field; `error` replaces the hint and turns the border to the accent. */
+export function Field({ label, invalid, hint, error, style, onFocus, onBlur, ...rest }: FieldProps) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
@@ -226,9 +227,57 @@ export function Field({ label, invalid, hint, style, onFocus, onBlur, ...rest }:
           setFocused(true);
           onFocus?.(e);
         }}
-        style={[type.body, styles.input, (focused || invalid) && styles.inputActive, style]}
+        style={[type.body, styles.input, (focused || invalid || !!error) && styles.inputActive, style]}
       />
-      {hint ? <Text style={[type.caption, styles.muted]}>{hint}</Text> : null}
+      {error ? (
+        <Text accessibilityRole="alert" style={[type.caption, styles.error]}>
+          {error}
+        </Text>
+      ) : hint ? (
+        <Text style={[type.caption, styles.muted]}>{hint}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** Single-choice chips (a radio group); the selected one is cream. */
+export function Choices<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T | null;
+  onChange: (value: T) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <View style={styles.field}>
+      <Text style={[type.caption, styles.muted]}>{label}</Text>
+      <View accessibilityLabel={label} accessibilityRole="radiogroup" style={styles.choices}>
+        {options.map((o) => {
+          const on = o.value === value;
+          return (
+            <Pressable
+              key={String(o.value)}
+              accessibilityRole="radio"
+              aria-checked={on}
+              aria-disabled={disabled}
+              disabled={disabled}
+              onPress={() => onChange(o.value)}
+              style={(state) => {
+                const s = state as PressState;
+                return [styles.choice, on && styles.cream, !on && (s.pressed || s.hovered) && styles.choiceHover, ring(s.focused)];
+              }}
+            >
+              <Text style={[type.small, on ? styles.choiceTextOn : styles.soft]}>{o.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -315,6 +364,18 @@ const styles = StyleSheet.create({
     outlineWidth: 0,
   },
   inputActive: { borderColor: colors.accent },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  choice: {
+    minHeight: 40,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.raised,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  choiceHover: { backgroundColor: colors.track },
+  choiceTextOn: { color: colors.onCream, fontWeight: '600' },
+  soft: { color: colors.inkSoft },
   backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end', alignItems: 'center' },
   sheet: {
     width: '100%',

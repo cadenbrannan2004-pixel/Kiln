@@ -17,7 +17,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 |---|---|---|---|
 | 031 PKCE S256 on native (iOS/Android) | Claude | task/031-pkce-s256 | PR #40 open; awaiting review |
 | 022 Today screen | Antigravity | task/022-today-screen | PR #33 approved; awaiting merge |
-| 029 Visual system + Today redesign | Front end | task/029-visual-system | PR open on `main` (after #33/#35); awaiting Neon's review |
+| 023 Targets screen | Front end | task/023-targets-screen | PR #39 approved (no findings); rebased on `main`, awaiting CI then merge |
 
 **Next up** (M2 order: 021 is Claude's last M2 card; 029 → 023 → 024 → 025 → 026 → 027 for the front end)
 - [ ] You: rename the local folder to `kiln` between sessions (remove Claude's worktree first: `git worktree remove ../liftlog-claude`)
