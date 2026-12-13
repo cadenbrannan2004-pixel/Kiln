@@ -2,6 +2,12 @@ import 'expo-sqlite/localStorage/install';
 import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
+import { installWebCrypto } from './webcrypto';
+
+// Hermes has no WebCrypto; without it supabase-js makes the PKCE verifier with Math.random and sends a
+// `plain` challenge. Browsers have their own.
+if (Platform.OS !== 'web') installWebCrypto();
+
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 if (!url || !key) throw new Error('Missing EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (see apps/app/.env.example)');
