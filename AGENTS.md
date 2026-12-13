@@ -3,31 +3,32 @@
 Single source of truth for every agent (Claude Code architect, Claude Code front end, Antigravity reviewer, any other).
 Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `docs/PDR.md`. Read only the section you need.
 
-> **Update rule:** the **Current State** section below is a live log. Every agent MUST update it at the end of every task, PR, or session before it stops. Stale state is a bug.
+> **Update rule:** the **Current State** section below is a live log. Every session starts by reconciling it with what actually merged (`gh pr list --state merged --limit 10`): move merged rows to *Recently done* and fix any stale row. Every task, PR, or session ends by updating it. Stale state is a bug.
 
 ---
 
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-12 by Claude: 021 closed (food search live end to end); #36 and #37 merged; 031 (PKCE S256 on native) in PR #40
+**Last updated:** 2026-12-13 by Claude (architect): #39 (023) and #40 (031) merged; Current State reconciled; logs kept current by rule
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 031 PKCE S256 on native (iOS/Android) | Claude | task/031-pkce-s256 | PR #40 open; awaiting review |
-| 022 Today screen | Antigravity | task/022-today-screen | PR #33 approved; awaiting merge |
-| 023 Targets screen | Front end | task/023-targets-screen | PR #39 approved (no findings); rebased on `main`, awaiting CI then merge |
+| State + process docs | Claude (architect) | task/m2-state-023-031 | PR open |
 
-**Next up** (M2 order: 021 is Claude's last M2 card; 029 → 023 → 024 → 025 → 026 → 027 for the front end)
-- [ ] You: rename the local folder to `kiln` between sessions (remove Claude's worktree first: `git worktree remove ../liftlog-claude`)
+**Next up** (M2 order: front end 024 → 025 → 026 → 027; the architect has no M2 card left)
+- [ ] You: route card 024 to the front end (021, 022, 023 merged, so it is unblocked)
+- [ ] Architect: write the M3 (Training) cards
+- [ ] You: rename the local folder to `kiln` between sessions (remove the Claude worktrees first: `git worktree list`, then `git worktree remove <path>` for each)
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
 
 **Review chats** (T3 Code thread ids for the §5 handoff; update when a new chat takes over)
-- Claude (architect): `3b04e27e-062b-4758-94d1-202bdc250a66` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
+- Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-13 · PRs #39 (023 Targets screen) and #40 (031 PKCE S256 on native) merged. Card 022's boxes ticked after the fact (shipped in #33; 030 and 029 reshaped it); cards 024–027 owner set to the front end
 - 2026-12-12 · PRs #36 (`--yes` on the function deploy) and #37 (029 visual system + Today redesign) merged. Deploy token replaced with one scoped to the Kiln project that adds Edge Functions read+write (the old one lacked `edge_functions_write`; human). `food-search` is live: the signed-in search on kilnfit.online returns 25 USDA + 25 OFF results. **Card 021 done**
 - 2026-12-12 · PRs #31 (021 food search), #33 (022 Today screen), #34 (cards 023–027: new routes inside the signed-in guard), #35 (030 timed meals) merged; `20261211000000_timed_meals` live on the hosted project. The `food-search` deploy step failed on both #31 and #35 (fix in flight)
 - 2026-12-11 · PRs #29 (019 profile, targets, meal templates data) and #30 (028 sign-in auto-verify) merged. `kilnfit.online` connected to Vercel production (human); card 015's post-merge checks pass there (headers, `crossOriginIsolated`)
@@ -37,7 +38,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-09 · PR #21 (014 DB value bounds) merged; `20261209000000_value_bounds` live on the hosted project
 - 2026-12-09 · PR #20 (011 Drizzle schema + parity test) merged; **M1 complete** (core branch coverage 100%); old `liftlog` local Supabase stack stopped
 - 2026-12-08 · PR #19 (010 LWW merge; timestamps compare as instants) merged
-- 2026-12-08 · PR #18 (009 bodyweight moving average) merged
 
 ---
 
@@ -54,7 +54,7 @@ AGENTS.md            this file (context hub + workflow)
 CLAUDE.md            imports this file for Claude Code
 .agent/rules/        points Antigravity (reviewer) at this file
 .agent/workflows/    Antigravity slash commands (/review-pr)
-.claude/agents/      Claude subagents (pr-reviewer, card-writer)
+.claude/agents/      Claude subagents (card-writer)
 docs/PDR.md          full product spec
 docs/decisions.md    one-line ADR log (append-only)
 docs/tasks/          task cards (_TEMPLATE.md)
@@ -101,11 +101,11 @@ The human routes cards and merges. No agent merges its own work.
 1. **PLAN:** Claude writes `docs/tasks/NNN-slug.md` from `_TEMPLATE.md`.
 2. **CLAIM:** the owner adds a row under *In progress* above.
 3. **BUILD:** on branch `task/NNN-slug`, touching only the listed files.
-4. **VERIFY (before every push, first or fix):** read your own `git diff main...HEAD`; every changed file is in the card's *Files to touch* (or named in the PR); `pnpm i --frozen-lockfile && pnpm check` green on that exact commit; no secret, `.env`, personal email or AI attribution in the diff, commit messages or screenshots (the repo is public). UI work: screenshots at 360px and 1280px. Only then push.
+4. **VERIFY (before every push, first or fix):** run `git fetch` and read your own `git diff origin/main...HEAD` (a local `main` goes stale); every changed file is in the card's *Files to touch* (or named in the PR); `pnpm i --frozen-lockfile && pnpm check` green on that exact commit; the card's acceptance boxes you met are ticked on the branch; no secret, `.env`, personal email or AI attribution in the diff, commit messages or screenshots (the repo is public). UI work: screenshots at 360px and 1280px. Only then push.
 5. **PR:** link the card. CI must be green.
-6. **REVIEW:** Neon (never the author) reviews the diff only (`git diff main...task/NNN-slug` + the card), via the handoff below. One revision round max.
+6. **REVIEW:** Neon (never the author) reviews the diff only (`git diff origin/main...origin/task/NNN-slug` + the card, as in `.agent/workflows/review-pr.md`), via the handoff below. One revision round max.
 7. **MERGE:** the human merges.
-8. **UPDATE:** the owner updates **Current State** and, if a choice was made, appends it to `docs/decisions.md`.
+8. **UPDATE (on the branch, before review):** the owner ticks the card's boxes, updates **Current State**, and appends any choice made to `docs/decisions.md`. A schema change also updates `docs/PDR.md` §3.3; closing a milestone marks its row in `docs/PDR.md` §4 with ✅ and the date; a visual system change updates `DESIGN.md` (front end). The human merges after the author's session ends, so the next session of any agent moves the merged rows to *Recently done* (see the update rule) in its next PR.
 
 ### Cross-agent review handoff (every push, both directions)
 The three chats talk directly through T3 Code. No human relay needed. Authors (architect, front end) send review requests to Neon; the front end also sends the same line to the architect for awareness.
@@ -125,5 +125,5 @@ The three chats talk directly through T3 Code. No human relay needed. Authors (a
 
 ### Parallelism
 Run parallel agents only on cards whose `Files to touch` don't overlap, each on its own branch.
-Two agents never share a checkout: Antigravity (Neon) uses the main folder, the architect `../liftlog-claude`, and the front end its own T3 worktree; review in a throwaway worktree, never by switching someone else's branch. Switching branches under another agent breaks its build.
+Two agents never share a checkout: Antigravity (Neon) uses the main folder; the architect and the front end each work in their own T3 worktree; review in a throwaway worktree, never by switching someone else's branch. Switching branches under another agent breaks its build.
 If reviewers disagree, the side with a failing test or a screenshot wins. Otherwise the human decides, and the decision is logged.
