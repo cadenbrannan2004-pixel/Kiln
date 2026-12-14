@@ -9,7 +9,8 @@ function add(a: Macros, b: Macros): Macros {
   return { kcal: a.kcal + b.kcal, protein_g: a.protein_g + b.protein_g, carbs_g: a.carbs_g + b.carbs_g, fat_g: a.fat_g + b.fat_g };
 }
 
-export function entryMacros(food: Food, grams: number): Macros {
+/** Only the per-100 g values are read, so an unsaved search result works too. */
+export function entryMacros(food: Pick<Food, 'kcal_100g' | 'protein_100g' | 'carbs_100g' | 'fat_100g'>, grams: number): Macros {
   const k = grams / 100;
   return { kcal: food.kcal_100g * k, protein_g: food.protein_100g * k, carbs_g: food.carbs_100g * k, fat_g: food.fat_100g * k };
 }
