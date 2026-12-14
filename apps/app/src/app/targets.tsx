@@ -31,11 +31,11 @@ const SEX = [
 ] as const;
 
 const ACTIVITY = [
-  { value: 1.2, label: 'Sedentary' },
-  { value: 1.375, label: 'Light' },
-  { value: 1.55, label: 'Moderate' },
-  { value: 1.725, label: 'Very active' },
-  { value: 1.9, label: 'Extra' },
+  { value: 1.2, label: 'Desk / No gym', description: 'Mostly sitting all day with little or no structured exercise (< 5k steps/day).' },
+  { value: 1.375, label: '1–2 days/wk', description: 'Light workouts 1–2 days a week, or mostly desk work with daily walks (5–7k steps/day).' },
+  { value: 1.55, label: '3–5 days/wk', description: 'Moderate training 3–5 days a week, or an active job on your feet most of the day (7–10k steps/day).' },
+  { value: 1.725, label: '6–7 days/wk', description: 'Hard training 6–7 days a week, or regular gym sessions combined with an active job (10k+ steps/day).' },
+  { value: 1.9, label: '2×/day or Athlete', description: 'Two-a-day or competitive training, or a physically demanding job plus daily hard workouts.' },
 ] as const;
 
 const UNITS = [
@@ -424,6 +424,9 @@ export default function TargetsScreen() {
             options={ACTIVITY}
             value={activity}
           />
+          <Text accessibilityLiveRegion="polite" aria-live="polite" style={[type.small, styles.muted]}>
+            {ACTIVITY.find((a) => a.value === activity)?.description ?? 'Pick the level closest to your typical week.'}
+          </Text>
           {profileErrors.activity ? <ErrorText>{profileErrors.activity}</ErrorText> : null}
           <Button
             disabled={pending}
