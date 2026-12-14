@@ -10,22 +10,24 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-13 by Claude (architect): #39 (023) and #40 (031) merged; Current State reconciled; logs kept current by rule
+**Last updated:** 2026-12-13 by Claude (architect): 024 built (stacked on #41); new reviewer chat
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| State + process docs | Claude (architect) | task/m2-state-023-031 | PR open |
+| State + process docs | Claude (architect) | task/m2-state-023-031 | PR #41 open, reviewed |
+| 024 Food search and add | Claude (architect) | task/024-search-screen | PR open (stacked on #41) |
 
-**Next up** (M2 order: front end 024 → 025 → 026 → 027; the architect has no M2 card left)
-- [ ] You: route card 024 to the front end (021, 022, 023 merged, so it is unblocked)
+**Next up** (M2 order: 024 → 025 → 026 → 027, routed to the architect on 2026-12-13)
+- [ ] You: merge #41, then the 024 PR
+- [ ] Architect: 025 → 026 → 027 (026 also needs the UPC-A/EAN-13 normalization in `lookupBarcode`)
 - [ ] Architect: write the M3 (Training) cards
 - [ ] You: rename the local folder to `kiln` between sessions (remove the Claude worktrees first: `git worktree list`, then `git worktree remove <path>` for each)
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
 
 **Review chats** (T3 Code thread ids for the §5 handoff; update when a new chat takes over)
-- Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `f2c1ac18-f09f-4e9f-8a36-1a02d1775159`
+- Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:121a6bf1-4c95-421f-9576-41e6d9c1dfcd`
 
 **Recently done** (newest first, keep the last 10, drop older)
 - 2026-12-13 · PRs #39 (023 Targets screen) and #40 (031 PKCE S256 on native) merged. Card 022's boxes ticked after the fact (shipped in #33; 030 and 029 reshaped it); cards 024–027 owner set to the front end
