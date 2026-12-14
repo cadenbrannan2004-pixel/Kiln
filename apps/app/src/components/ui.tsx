@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import {
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -299,7 +301,11 @@ export function Sheet({
   const wide = useWindowDimensions().width >= 600;
   return (
     <Modal animationType="fade" onRequestClose={closeDisabled ? undefined : onClose} transparent visible>
-      <View style={[styles.backdrop, wide && styles.backdropWide]}>
+      {/* iOS lifts the sheet above the keyboard; Android's window already resizes for it. */}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={[styles.backdrop, wide && styles.backdropWide]}
+      >
         {/* Tap-outside to close. The web modal focuses it on open; it draws no ring (Escape also closes). */}
         <Pressable
           accessibilityLabel="Close"
@@ -316,7 +322,7 @@ export function Sheet({
           </View>
           {children}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

@@ -79,6 +79,31 @@ it('lookupBarcode: found → saved, then the second lookup is local with no requ
   expect(invoke).not.toHaveBeenCalled();
 });
 
+it('lookupBarcode: a UPC-A matches its saved 12- or 13-digit form with no request', async () => {
+  const off = { source: 'off' as const, name: 'Cola', brand: null, serving_g: null, kcal_100g: 42, protein_100g: 0, carbs_100g: 10.6, fat_100g: 0 };
+  const thirteen = await saveFood(db, user, { ...off, source_id: '0049000028911' });
+  const twelve = await saveFood(db, user, { ...off, source_id: '614141000036' });
+  expect(await lookupBarcode(db, user, '049000028911')).toEqual({ food: thirteen, offline: false });
+  expect(await lookupBarcode(db, user, '0614141000036')).toEqual({ food: twelve, offline: false });
+  expect(invoke).not.toHaveBeenCalled();
+});
+
+it('lookupBarcode: a custom food saved with the barcode answers with no request', async () => {
+  const mine = await saveFood(db, user, {
+    source: 'custom',
+    source_id: '20012345',
+    name: 'Corner shop bar',
+    brand: null,
+    serving_g: 40,
+    kcal_100g: 450,
+    protein_100g: 8,
+    carbs_100g: 55,
+    fat_100g: 21,
+  });
+  expect(await lookupBarcode(db, user, '20012345')).toEqual({ food: mine, offline: false });
+  expect(invoke).not.toHaveBeenCalled();
+});
+
 it('lookupBarcode: a code that is not 8-14 digits is "not found" with no request', async () => {
   for (const code of ['1234', '12ab5678', '', '123456789012345']) {
     expect(await lookupBarcode(db, user, code)).toEqual({ food: null, offline: false });
