@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Targets } from './schemas';
-import { ageFromBirthYear, bmr, macroSplit, targetsForDate, tdee } from './targets';
+import { ageFromBirthYear, birthYearFromAge, bmr, macroSplit, targetsForDate, tdee } from './targets';
 
 describe('bmr (Mifflin-St Jeor)', () => {
   it('male 80 kg, 180 cm, 30 y = 1780', () => {
@@ -16,6 +16,13 @@ describe('ageFromBirthYear', () => {
   it('is the year difference', () => {
     expect(ageFromBirthYear(1996, '2026-12-07')).toBe(30);
     expect(ageFromBirthYear(1996, '2026-01-01')).toBe(30);
+  });
+});
+
+describe('birthYearFromAge', () => {
+  it('is the inverse of ageFromBirthYear', () => {
+    expect(birthYearFromAge(30, '2026-12-14')).toBe(1996);
+    expect(ageFromBirthYear(birthYearFromAge(42, '2026-03-01'), '2026-03-01')).toBe(42);
   });
 });
 

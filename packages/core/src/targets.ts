@@ -10,6 +10,11 @@ export function ageFromBirthYear(birthYear: number, today: string): number {
   return Number(today.slice(0, 4)) - birthYear;
 }
 
+/** The inverse of ageFromBirthYear: the birth year stored for someone `age` years old on `today`. */
+export function birthYearFromAge(age: number, today: string): number {
+  return Number(today.slice(0, 4)) - age;
+}
+
 export function tdee(bmrKcal: number, activityFactor: number): number {
   return bmrKcal * activityFactor;
 }
