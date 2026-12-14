@@ -243,6 +243,15 @@ export default function TodayScreen() {
               style={styles.accountRow}
               variant="raised"
             />
+            <Button
+              label="Saved meals"
+              onPress={() => {
+                setAccountOpen(false);
+                router.push('/meals');
+              }}
+              style={styles.accountRow}
+              variant="raised"
+            />
             <Button label="Sign out" onPress={signOutLocal} style={styles.accountRow} variant="raised" />
           </View>
         </Sheet>
