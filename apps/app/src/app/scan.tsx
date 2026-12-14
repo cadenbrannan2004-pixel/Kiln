@@ -15,6 +15,8 @@ import { logFood } from '../data/log';
 import { dbReady } from '../db/client';
 
 const TYPES: BarcodeType[] = ['ean13', 'ean8', 'upc_a', 'upc_e'];
+// The same rule `food/new` applies to its `barcode` param; other camera reads (a QR code, a misread) are ignored.
+const BARCODE = /^\d{8,14}$/;
 
 /** The last code looked up and what came of it (a found food opens the amount step instead). */
 type Status = { code: string; kind: 'looking' | 'missing' | 'offline' | 'failed' };
@@ -46,9 +48,19 @@ export default function ScanScreen() {
   const [picked, setPicked] = useState<Food | null>(null);
   // One lookup per detection: the camera fires many events for one code before a render can pause it.
   const busy = useRef(false);
-  const lastStatus = useRef<Status | null>(null);
+  // Bumped by every lookup, "Scan another" and unmount, so a slower, older answer is dropped.
+  const req = useRef(0);
+  // The code sent to "Create food"; coming back looks it up once, so the new food opens at once.
+  const creating = useRef<string | null>(null);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  useEffect(
+    () => () => {
+      req.current += 1;
+    },
+    [],
+  );
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -63,39 +75,43 @@ export default function ScanScreen() {
 
   const lookup = useCallback(
     async (code: string) => {
+      const id = ++req.current;
       busy.current = true;
-      lastStatus.current = { code, kind: 'looking' };
-      setStatus(lastStatus.current);
+      setStatus({ code, kind: 'looking' });
       let next: Status | null = null;
+      let food: Food | null = null;
       try {
         const r = await lookupBarcode(await dbReady, userId, code);
-        if (r.food) setPicked(r.food);
+        if (r.food) food = r.food;
         else next = { code, kind: r.offline ? 'offline' : 'missing' };
       } catch {
         next = { code, kind: 'failed' };
       }
-      lastStatus.current = next;
+      if (id !== req.current) return;
+      setPicked(food);
       setStatus(next);
     },
     [userId],
   );
 
-  // Back from "create food" for a code that wasn't found: look it up again, so the new food opens at once.
   useFocusEffect(
     useCallback(() => {
-      const s = lastStatus.current;
-      if (s?.kind === 'missing') void lookup(s.code);
+      const code = creating.current;
+      creating.current = null;
+      if (code) void lookup(code);
     }, [lookup]),
   );
 
   const onScanned = ({ data }: BarcodeScanningResult) => {
-    if (busy.current) return;
-    void lookup(data.trim());
+    const code = data.trim();
+    if (busy.current || !BARCODE.test(code)) return;
+    void lookup(code);
   };
 
   const submitTyped = () => {
+    if (status?.kind === 'looking') return;
     const code = typed.trim();
-    if (!/^\d{8,14}$/.test(code)) {
+    if (!BARCODE.test(code)) {
       setTypedError('A barcode is 8 to 14 digits.');
       return;
     }
@@ -103,7 +119,7 @@ export default function ScanScreen() {
   };
 
   const scanAgain = () => {
-    lastStatus.current = null;
+    req.current += 1;
     setStatus(null);
     busy.current = false;
   };
@@ -202,7 +218,10 @@ export default function ScanScreen() {
                 {status.kind === 'missing' ? (
                   <Button
                     label="Create food"
-                    onPress={() => router.push({ pathname: '/food/new', params: { barcode: status.code } })}
+                    onPress={() => {
+                      creating.current = status.code;
+                      router.push({ pathname: '/food/new', params: { barcode: status.code } });
+                    }}
                     variant="sand"
                   />
                 ) : (
