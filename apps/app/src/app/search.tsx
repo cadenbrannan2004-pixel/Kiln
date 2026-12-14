@@ -26,8 +26,8 @@ export default function SearchScreen() {
   const { meal, date, at } = useLocalSearchParams<{ meal?: string; date?: string; at?: string }>();
   const target = useMemo(() => targetFromParams({ meal, date, at }), [meal, date, at]);
 
-  const [label, setLabel] = useState<string | null>(null);
-  const [linkError, setLinkError] = useState<string | null>(null);
+  // For a link to an existing meal: its label, or null when it no longer exists.
+  const [found, setFound] = useState<{ id: string; label: string | null } | null>(null);
   const [query, setQuery] = useState('');
   const [recents, setRecents] = useState<Food[] | null>(null);
   const [local, setLocal] = useState<Food[]>([]);
@@ -41,33 +41,44 @@ export default function SearchScreen() {
   const term = query.trim();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-  // Which meal this adds to: "Meal 2 · 12:30 PM" for an existing one, "New meal · 6:42 PM" otherwise.
   useEffect(() => {
+    if (!target || !('meal_id' in target)) return;
     let live = true;
     void (async () => {
-      if (!target) {
-        setLinkError('This link does not say which meal to add to.');
-        return;
-      }
-      if (!('meal_id' in target)) {
-        setLabel(`New meal · ${formatClock12(target.minute_of_day)}`);
-        return;
-      }
+      let l: string | null = null;
       try {
         const db = await dbReady;
         const { meal: m } = await resolveMeal(db, userId, target);
         const summary = (await loadDay(db, m.date)).meals.find((s) => s.meal.id === m.id);
-        if (!live) return;
-        if (summary) setLabel(mealLabel(summary));
-        else setLinkError('This meal no longer exists.');
+        if (summary) l = mealLabel(summary);
       } catch {
-        if (live) setLinkError('This meal no longer exists.');
+        // a missing or deleted meal: l stays null
       }
+      if (live) setFound({ id: target.meal_id, label: l });
     })();
     return () => {
       live = false;
     };
   }, [target, userId]);
+
+  // Which meal this adds to: "Meal 2 · 12:30 PM" for an existing one, "New meal · 6:42 PM" otherwise.
+  // Derived from the current target, so a changed link never shows the last one's label or error.
+  const existing = target && 'meal_id' in target ? (found?.id === target.meal_id ? found : undefined) : undefined;
+  const label = !target ? null : 'meal_id' in target ? (existing?.label ?? null) : `New meal · ${formatClock12(target.minute_of_day)}`;
+  const linkError = !target
+    ? 'This link does not say which meal to add to.'
+    : existing && existing.label === null
+      ? 'This meal no longer exists.'
+      : null;
+
+  // A new term drops a search still running for the old one, so its results never land under the new term.
+  const changeQuery = (q: string) => {
+    setQuery(q);
+    if (q.trim() === term) return;
+    remoteReq.current++;
+    setSearching(false);
+    if (q.trim() === '') setLocal([]);
+  };
 
   useEffect(() => {
     void (async () => {
@@ -159,7 +170,7 @@ export default function SearchScreen() {
                   autoFocus
                   label="Search foods"
                   maxLength={100}
-                  onChangeText={setQuery}
+                  onChangeText={changeQuery}
                   onSubmitEditing={() => void handleSubmit()}
                   placeholder="Chicken breast, oats, a brand…"
                   returnKeyType="search"
@@ -230,7 +241,7 @@ function Note({ children }: { children: string }) {
   );
 }
 
-const foodKey = (f: PickedFood, i: number) => ('id' in f ? f.id : `${f.source}:${f.source_id ?? i}`);
+const foodKey = (f: PickedFood, i: number) => ('id' in f ? f.id : `${f.source}:${f.source_id ?? ''}:${i}`);
 
 function FoodSection({ title, foods, onPick }: { title: string; foods: PickedFood[]; onPick: (f: PickedFood) => void }) {
   return (
