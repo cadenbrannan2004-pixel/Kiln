@@ -19,6 +19,8 @@ export const profile = sqliteTable('profile', {
   height_cm: real('height_cm'),
   activity_factor: real('activity_factor'),
   unit_pref: text('unit_pref').notNull().default('kg'),
+  goal: text('goal').notNull().default('maintain'),
+  goal_rate_pct: real('goal_rate_pct'),
 });
 
 export const targets = sqliteTable('targets', {

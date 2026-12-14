@@ -24,7 +24,7 @@ const TS = '2026-12-07T10:00:00+00:00';
 const sync = { id: ID, user_id: USER, updated_at: TS, deleted_at: null };
 
 const valid: [string, z.ZodType, Record<string, unknown>][] = [
-  ['profile', profileSchema, { ...sync, sex: 'male', birth_year: 1996, height_cm: 180, activity_factor: 1.55, unit_pref: 'kg' }],
+  ['profile', profileSchema, { ...sync, sex: 'male', birth_year: 1996, height_cm: 180, activity_factor: 1.55, unit_pref: 'kg', goal: 'cut', goal_rate_pct: 0.5 }],
   ['targets', targetsSchema, { ...sync, effective_from: '2026-12-07', kcal: 2500, protein_g: 160, carbs_g: 300, fat_g: 70 }],
   ['food', foodSchema, { ...sync, source: 'off', source_id: '737628064502', name: 'Oats', brand: null, serving_g: 40, kcal_100g: 379, protein_100g: 13, carbs_100g: 68, fat_100g: 6.5 }],
   ['meal_template', mealTemplateSchema, { ...sync, name: 'Usual breakfast' }],
@@ -63,8 +63,14 @@ describe('valid rows', () => {
 
   it('profile allows its nullable columns to be null', () => {
     const [, schema, data] = row('profile');
-    const empty = { ...data, sex: null, birth_year: null, height_cm: null, activity_factor: null };
+    const empty = { ...data, sex: null, birth_year: null, height_cm: null, activity_factor: null, goal_rate_pct: null };
     expect(schema.safeParse(empty).success).toBe(true);
+  });
+
+  it('profile: maintain has no rate (the cross-column check in 040)', () => {
+    const [, schema, data] = row('profile');
+    expect(schema.safeParse({ ...data, goal: 'maintain', goal_rate_pct: null }).success).toBe(true);
+    expect(schema.safeParse({ ...data, goal: 'maintain', goal_rate_pct: 0.5 }).success).toBe(false);
   });
 });
 
@@ -82,6 +88,9 @@ const invalid: [string, string, unknown][] = [
   ['profile', 'activity_factor', 0.9],
   ['profile', 'activity_factor', 3],
   ['profile', 'unit_pref', 'stone'],
+  ['profile', 'goal', 'recomp'],
+  ['profile', 'goal_rate_pct', 0],
+  ['profile', 'goal_rate_pct', 1.51],
   ['targets', 'kcal', -1],
   ['targets', 'protein_g', -1],
   ['targets', 'carbs_g', -1],

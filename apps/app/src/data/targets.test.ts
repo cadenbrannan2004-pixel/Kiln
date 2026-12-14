@@ -5,7 +5,18 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { bodyweight, profile } from '../db/schema';
 import { loadDay } from './log';
 import { type Db } from './rows';
-import { latestBodyweight, loadProfile, loadTargets, logBodyweight, saveProfile, setTargets, suggestTargets } from './targets';
+import { localDate } from './rows';
+import {
+  latestBodyweight,
+  listBodyweight,
+  loadProfile,
+  loadTargets,
+  logBodyweight,
+  saveProfile,
+  setTargets,
+  suggestTargets,
+  weightTrend,
+} from './targets';
 import { testDb } from './test-db';
 
 vi.mock('expo-crypto', () => ({ randomUUID: () => crypto.randomUUID() }));
@@ -27,6 +38,8 @@ const me: Profile = {
   height_cm: 180,
   activity_factor: 1.55,
   unit_pref: 'kg',
+  goal: 'maintain',
+  goal_rate_pct: null,
 };
 
 it('suggestTargets: worked example from the card; undefined when a field is missing', () => {
@@ -38,10 +51,17 @@ it('suggestTargets: worked example from the card; undefined when a field is miss
   expect(suggestTargets({ ...me, activity_factor: null }, 80, '2026-12-11')).toBeUndefined();
 });
 
+it('suggestTargets applies the goal offset and the 1,200 kcal floor', () => {
+  // 2759 − 440 (0.4 kg/wk) = 2319; macros re-split at the new kcal, protein stays 2 g/kg
+  expect(suggestTargets({ ...me, goal: 'cut', goal_rate_pct: 0.5 }, 80, '2026-12-11')).toEqual({ kcal: 2319, protein_g: 160, fat_g: 64, carbs_g: 275 });
+  expect(suggestTargets({ ...me, goal: 'bulk', goal_rate_pct: 0.25 }, 80, '2026-12-11')?.kcal).toBe(2979);
+  expect(suggestTargets({ ...me, height_cm: 100, activity_factor: 1, goal: 'cut', goal_rate_pct: 1.5 }, 40, '2026-12-11')?.kcal).toBe(1200);
+});
+
 it('saveProfile keeps one row per user and merges fields; bad values throw and write nothing', async () => {
   expect(await loadProfile(db)).toBeUndefined();
   const a = await saveProfile(db, user, { sex: 'male', height_cm: 180 });
-  expect(a).toMatchObject({ sex: 'male', height_cm: 180, birth_year: null, unit_pref: 'kg', deleted_at: null });
+  expect(a).toMatchObject({ sex: 'male', height_cm: 180, birth_year: null, unit_pref: 'kg', goal: 'maintain', goal_rate_pct: null, deleted_at: null });
   await tick();
   const b = await saveProfile(db, user, { unit_pref: 'lb' });
   expect(b).toMatchObject({ id: a.id, sex: 'male', height_cm: 180, unit_pref: 'lb' });
@@ -84,4 +104,33 @@ it('setTargets keeps history; loadTargets and loadDay use the row in effect', as
   expect((await loadDay(db, '2026-12-11')).remaining?.kcal).toBe(2500);
   await expect(setTargets(db, user, { effective_from: '2026-12-12', ...t, kcal: 20001 })).rejects.toThrow();
   expect(await loadTargets(db, '2026-12-31')).toMatchObject({ kcal: 2500 });
+});
+
+it('saveProfile stores the goal and pace; a pace on maintain is refused', async () => {
+  const a = await saveProfile(db, user, { goal: 'cut', goal_rate_pct: 0.75 });
+  expect(a).toMatchObject({ goal: 'cut', goal_rate_pct: 0.75 });
+  expect(await loadProfile(db)).toMatchObject({ goal: 'cut', goal_rate_pct: 0.75 });
+  await expect(saveProfile(db, user, { goal: 'maintain' })).rejects.toThrow();
+  expect(await saveProfile(db, user, { goal: 'maintain', goal_rate_pct: null })).toMatchObject({ goal: 'maintain', goal_rate_pct: null });
+});
+
+it('listBodyweight is oldest first, skips deleted rows, and limits to the last N days', async () => {
+  await logBodyweight(db, user, localDate(20), 82);
+  const b = await logBodyweight(db, user, localDate(13), 81);
+  await logBodyweight(db, user, localDate(14), 81.5);
+  const c = await logBodyweight(db, user, localDate(0), 80);
+  const d = await logBodyweight(db, user, localDate(3), 80.5);
+  await db.update(bodyweight).set({ deleted_at: d.updated_at }).where(eq(bodyweight.id, d.id));
+  expect((await listBodyweight(db)).map((r) => r.kg)).toEqual([82, 81.5, 81, 80]);
+  expect(await listBodyweight(db, 14)).toEqual([b, c]);
+});
+
+it('weightTrend: latest, 7-day average, and the check-in once both weeks have 3 weigh-in days', () => {
+  const today = '2026-12-14';
+  const row = (date: string, kg: number) => ({ id: crypto.randomUUID(), user_id: user, updated_at: '2026-12-14T00:00:00Z', deleted_at: null, date, kg });
+  expect(weightTrend([], me, today)).toBeUndefined();
+  const week = [row('2026-12-12', 81), row('2026-12-14', 80)];
+  expect(weightTrend(week, me, today)).toEqual({ latest: week[1], avgKg: 80.5, adjustment: undefined });
+  const rows = [row('2026-12-02', 81), row('2026-12-04', 81), row('2026-12-07', 81), row('2026-12-08', 80.65), row('2026-12-11', 80.65), row('2026-12-14', 80.65)];
+  expect(weightTrend(rows, { goal: 'cut', goal_rate_pct: 0.5 }, today)?.adjustment?.deltaKcal).toBe(-59);
 });
