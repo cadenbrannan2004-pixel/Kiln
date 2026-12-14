@@ -10,20 +10,19 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-14 by Claude (front end): #45 (032) and #47 (034) merged; 033 rebased on main
+**Last updated:** 2026-12-14 by Claude (front end): #46 (033) and #48 (035) merged; 027 built, the last M2 card (M2 closes when it merges and card 026's exit run is recorded)
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 033 Targets units and age | Claude (architect) | task/033-targets-units-age | PR open, reviewed |
-| 035 Activity level tags and descriptions | Claude (front end) | task/035-activity-descriptions (stacked on 033) | PR open, reviewed |
+| 027 Meal templates screen | Claude (front end) | task/027-meal-templates | PR open, review requested |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then
-- [ ] You: merge 033, then 035 (stacked on it)
+- [ ] You: merge 027 (#49), then 036
 - [ ] You: on a phone or the iOS sim, scan a real pack once, then record the M2 exit run with the network off (card 026's two open boxes)
-- [ ] Architect: 027
-- [ ] Architect: write the M3 (Training) cards
+- [ ] Front end: 037 (Workouts tab and templates) once 036 merges, then 038 (session logger) and 039 (rest timer)
+- [ ] You: after 027 merges and the 026 exit run is recorded, mark M2 ✅ in `docs/PDR.md` §4
 - [ ] You: rename the local folder to `kiln` between sessions (remove the Claude worktrees first: `git worktree list`, then `git worktree remove <path>` for each)
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
@@ -32,6 +31,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:f16be8db-2683-4137-8233-ea0dd3fc9817`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-14 · PRs #46 (033 Targets units and age) and #48 (035 activity level tags) merged
 - 2026-12-14 · PRs #45 (032 welcome, log-in and sign-up flow) and #47 (034 Kiln app and browser icons) merged
 - 2026-12-14 · PRs #41 (M2 state + process docs), #42 (024 food search and add), #43 (025 custom foods), #44 (026 barcode scan) merged
 - 2026-12-13 · PRs #39 (023 Targets screen) and #40 (031 PKCE S256 on native) merged. Card 022's boxes ticked after the fact (shipped in #33; 030 and 029 reshaped it); cards 024–027 owner set to the front end
@@ -41,7 +41,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-11 · PRs #26 (workflow: verify before every push, one checkout per agent), #27 (018 foods + food log data, adds `expo-crypto`), #28 (020 sign-in with an emailed code) merged. Supabase email OTP length set to 6 (human)
 - 2026-12-11 · PRs #23 (M2 cards 017–027), #24 (017 food normalizers), #25 (Vercel ignore step exits 0/1 only) merged. Sign-in email live: Supabase custom SMTP via Resend from `noreply@mail.kilnfit.online` (domain `kilnfit.online`, human), owner user created, Magic Link template shows `{{ .Token }}`
 - 2026-12-11 · PR #22 (015 Vercel web deploy) merged; Vercel project `kiln` builds `main` green. Hosted sign-ups off, SSL enforced, USDA key added (human)
-- 2026-12-09 · PR #21 (014 DB value bounds) merged; `20261209000000_value_bounds` live on the hosted project
 
 ---
 
