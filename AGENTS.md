@@ -10,18 +10,20 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-13 by Claude (architect): 024 in review (#42), 025 built (stacked on #42)
+**Last updated:** 2026-12-13 by Claude (architect): 024 (#42) and 025 (#43) reviewed, 026 built (stacked on #43)
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
 | State + process docs | Claude (architect) | task/m2-state-023-031 | PR #41 open, reviewed |
 | 024 Food search and add | Claude (architect) | task/024-search-screen | PR #42 open, reviewed (stacked on #41) |
-| 025 Custom foods | Claude (architect) | task/025-custom-foods | PR open (stacked on #42) |
+| 025 Custom foods | Claude (architect) | task/025-custom-foods | PR #43 open, reviewed (stacked on #42) |
+| 026 Barcode scan | Claude (architect) | task/026-barcode-scan | PR open (stacked on #43); M2 exit recording and a live camera scan wait on you |
 
 **Next up** (M2 order: 024 → 025 → 026 → 027, routed to the architect on 2026-12-13)
-- [ ] You: merge #41, then #42 (024), then the 025 PR
-- [ ] Architect: 026 → 027 (026 also needs the UPC-A/EAN-13 normalization in `lookupBarcode`)
+- [ ] You: merge #41, then #42 (024), then #43 (025), then the 026 PR
+- [ ] You: on a phone or the iOS sim, scan a real pack once, then record the M2 exit run with the network off (card 026's two open boxes)
+- [ ] Architect: 027
 - [ ] Architect: write the M3 (Training) cards
 - [ ] You: rename the local folder to `kiln` between sessions (remove the Claude worktrees first: `git worktree list`, then `git worktree remove <path>` for each)
 

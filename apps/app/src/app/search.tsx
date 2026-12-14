@@ -1,19 +1,18 @@
 import type { Food, NewFood } from '@kiln/core';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUserId } from '../auth';
 import { AddFoodSheet, type PickedFood } from '../components/AddFoodSheet';
-import { mealLabel } from '../components/MealSection';
-import { formatClock12, formatInt } from '../components/dates';
-import { targetFromParams } from '../components/searchTarget';
+import { formatInt } from '../components/dates';
 import { colors, layout, radius, space, tabular, type } from '../components/theme';
 import { Button, ErrorText, Field, IconButton, ring, type PressState, Tile } from '../components/ui';
+import { useMealTarget } from '../components/useMealTarget';
 import { pickRemote, searchFoods } from '../data/foodSearch';
 import { recentFoods, searchLocalFoods } from '../data/foods';
-import { loadDay, logFood, resolveMeal } from '../data/log';
+import { logFood } from '../data/log';
 import { dbReady } from '../db/client';
 
 /** Results of the last submitted search; `q` is the term it ran for. */
@@ -23,11 +22,8 @@ export default function SearchScreen() {
   const userId = useUserId();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { meal, date, at } = useLocalSearchParams<{ meal?: string; date?: string; at?: string }>();
-  const target = useMemo(() => targetFromParams({ meal, date, at }), [meal, date, at]);
+  const { target, label, linkError, params } = useMealTarget(userId);
 
-  // For a link to an existing meal: its label, or null when it no longer exists.
-  const [found, setFound] = useState<{ id: string; label: string | null } | null>(null);
   const [query, setQuery] = useState('');
   const [recents, setRecents] = useState<Food[] | null>(null);
   const [local, setLocal] = useState<Food[]>([]);
@@ -40,36 +36,6 @@ export default function SearchScreen() {
 
   const term = query.trim();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
-
-  useEffect(() => {
-    if (!target || !('meal_id' in target)) return;
-    let live = true;
-    void (async () => {
-      let l: string | null = null;
-      try {
-        const db = await dbReady;
-        const { meal: m } = await resolveMeal(db, userId, target);
-        const summary = (await loadDay(db, m.date)).meals.find((s) => s.meal.id === m.id);
-        if (summary) l = mealLabel(summary);
-      } catch {
-        // a missing or deleted meal: l stays null
-      }
-      if (live) setFound({ id: target.meal_id, label: l });
-    })();
-    return () => {
-      live = false;
-    };
-  }, [target, userId]);
-
-  // Which meal this adds to: "Meal 2 · 12:30 PM" for an existing one, "New meal · 6:42 PM" otherwise.
-  // Derived from the current target, so a changed link never shows the last one's label or error.
-  const existing = target && 'meal_id' in target ? (found?.id === target.meal_id ? found : undefined) : undefined;
-  const label = !target ? null : 'meal_id' in target ? (existing?.label ?? null) : `New meal · ${formatClock12(target.minute_of_day)}`;
-  const linkError = !target
-    ? 'This link does not say which meal to add to.'
-    : existing && existing.label === null
-      ? 'This meal no longer exists.'
-      : null;
 
   // A new term drops a search still running for the old one, so its results never land under the new term.
   const changeQuery = (q: string) => {
@@ -192,7 +158,7 @@ export default function SearchScreen() {
             </View>
 
             <View style={styles.links}>
-              <Button accessibilityHint="Not available yet" disabled label="Scan barcode" variant="raised" />
+              <Button label="Scan barcode" onPress={() => router.push({ pathname: '/scan', params })} variant="raised" />
               <Button
                 label="Create food"
                 onPress={() => router.push({ pathname: '/food/new', params: term ? { name: term } : {} })}
