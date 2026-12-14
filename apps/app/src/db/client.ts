@@ -3,11 +3,13 @@ import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import { openDatabaseAsync } from 'expo-sqlite';
 
 import migrations from '../../drizzle/migrations';
+import { seedExercises } from '../data/training';
 import * as schema from './schema';
 
 // Async open: on web the sync API throws until the SQLite worker has loaded.
 export const dbReady = (async () => {
   const db = drizzle(await openDatabaseAsync('kiln.db'), { schema });
   await migrate(db, migrations);
+  await seedExercises(db);
   return db;
 })();
