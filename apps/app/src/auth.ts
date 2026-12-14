@@ -9,6 +9,8 @@ const STORAGE_KEY = `sb-${new URL(process.env.EXPO_PUBLIC_SUPABASE_URL!).hostnam
 export type SessionState = {
   session: Session | null;
   loading: boolean;
+  /** Set while a brand-new account verifies, until the confirmation screen is dismissed. */
+  newAccount: boolean;
 };
 
 function readStoredSession(): Session | null {
@@ -42,15 +44,16 @@ async function loadInitialSession(): Promise<Session | null> {
 // opens immediately instead of stalling during supabase-js's ~25s refresh retry backoff.
 const initialStored = readStoredSession();
 let state: SessionState = initialStored
-  ? { session: initialStored, loading: false }
-  : { session: null, loading: true };
+  ? { session: initialStored, loading: false, newAccount: false }
+  : { session: null, loading: true, newAccount: false };
 
 const listeners = new Set<() => void>();
 let activeSub: { unsubscribe: () => void } | null = null;
 let loadId = 0;
 
-function setState(next: SessionState) {
-  if (state.session === next.session && state.loading === next.loading) return;
+function setState(patch: Partial<SessionState>) {
+  const next = { ...state, ...patch };
+  if (state.session === next.session && state.loading === next.loading && state.newAccount === next.newAccount) return;
   state = next;
   for (const listener of listeners) listener();
 }
@@ -67,7 +70,8 @@ function startAuth() {
     // let loadInitialSession() own initial load so it doesn't drop the stored session.
     if (event === 'INITIAL_SESSION') return;
     eventReceived = true;
-    setState({ session, loading: false });
+    // A signed-out session can't still be awaiting its new-account confirmation (e.g. sign-out from another tab).
+    setState(session ? { session, loading: false } : { session, loading: false, newAccount: false });
   });
   activeSub = subscription;
 
@@ -111,12 +115,17 @@ export function useUserId(): string {
   return session.user.id;
 }
 
+/** Sign-up sets this before verifying so the first signed-in render is the confirmation screen. */
+export function setNewAccount(newAccount: boolean): void {
+  setState({ newAccount });
+}
+
 export function signOutLocal(): void {
   // Invalidate any in-flight initial refresh, clear local storage + UI state immediately,
   // and ask supabase-js to clean up locally (GoTrueClient._signOut returns early without
   // emitting SIGNED_OUT when offline with an expired access token).
   loadId += 1;
-  setState({ session: null, loading: false });
+  setState({ session: null, loading: false, newAccount: false });
   try {
     if (typeof localStorage !== 'undefined') localStorage.removeItem(STORAGE_KEY);
   } catch {

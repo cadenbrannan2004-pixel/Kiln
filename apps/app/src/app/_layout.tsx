@@ -11,7 +11,7 @@ function SignOutButton() {
 }
 
 export default function RootLayout() {
-  const { session, loading } = useSession();
+  const { session, loading, newAccount } = useSession();
 
   if (loading) {
     return (
@@ -36,7 +36,7 @@ export default function RootLayout() {
         }}
       >
         {/* New authenticated screens go inside this group. */}
-        <Stack.Protected guard={!!session}>
+        <Stack.Protected guard={!!session && !newAccount}>
           {/* Today draws its own date bar in place of the header. */}
           <Stack.Screen name="index" options={{ title: 'Kiln', headerShown: false }} />
           <Stack.Screen name="targets" options={{ title: 'Daily targets', headerShown: false }} />
@@ -44,6 +44,11 @@ export default function RootLayout() {
           <Stack.Screen name="food/new" options={{ title: 'New food', headerShown: false }} />
           <Stack.Screen name="food/[id]" options={{ title: 'Edit food', headerShown: false }} />
           <Stack.Screen name="scan" options={{ title: 'Scan barcode', headerShown: false }} />
+        </Stack.Protected>
+
+        {/* A brand-new account sees only its confirmation screen until it's dismissed. */}
+        <Stack.Protected guard={!!session && newAccount}>
+          <Stack.Screen name="welcome" options={{ title: 'Welcome', headerShown: false }} />
         </Stack.Protected>
 
         <Stack.Protected guard={!session}>
