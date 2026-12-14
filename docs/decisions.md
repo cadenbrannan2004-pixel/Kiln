@@ -36,3 +36,4 @@
 - 2026-12-12 · App navigation is a floating tab bar (Food, Workouts, Progress, You); tabs for screens that don't exist yet show dimmed and disabled, and You holds targets and sign-out (card 029) · gives later workout and progress screens a fixed home without dead buttons
 - 2026-12-12 · Rings are drawn with `react-native-svg` (card 029) · Expo's standard SVG library; progress rings and future charts need it, and a View-only ring is fragile
 - 2026-12-12 · On native, supabase-js gets WebCrypto from `expo-crypto` (only the missing `getRandomValues`/`subtle.digest`); browsers keep their own (card 031) · Hermes has no `crypto`, so supabase-js fell back to `plain` PKCE with a `Math.random` verifier; `expo-crypto` is already a dependency
+- 2026-12-13 · Editing a saved food changes every entry of it, past ones too; the edit form says so (card 025) · a log row stores grams, not macros, and §7 wants wrong macros fixable; a per-entry snapshot would need a schema change

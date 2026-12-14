@@ -15,10 +15,12 @@ type Props = {
   mealLabel: string;
   onClose: () => void;
   onAdd: (grams: number) => Promise<void>;
+  /** Saved foods only: opens the food to fix its values. */
+  onEdit?: () => void;
 };
 
 /** The amount step: grams, a live preview, and "Add" into the route's meal. */
-export function AddFoodSheet({ food, mealLabel, onClose, onAdd }: Props) {
+export function AddFoodSheet({ food, mealLabel, onClose, onAdd, onEdit }: Props) {
   const [gramsText, setGramsText] = useState(() => String(food.serving_g ?? 100));
   const [pending, setPending] = useState(false);
   const [gramsError, setGramsError] = useState<string | null>(null);
@@ -94,6 +96,7 @@ export function AddFoodSheet({ food, mealLabel, onClose, onAdd }: Props) {
       {error ? <ErrorText>{error}</ErrorText> : null}
 
       <View style={styles.buttons}>
+        {onEdit ? <Button disabled={pending} label="Edit food" onPress={onEdit} style={styles.edge} /> : null}
         <View style={styles.spacer} />
         <Button disabled={pending} label="Cancel" onPress={onClose} />
         <Button disabled={pending} icon="plus" label={pending ? 'Adding…' : 'Add'} onPress={() => void handleAdd()} variant="cream" />
@@ -109,6 +112,7 @@ const styles = StyleSheet.create({
   macro: { flex: 1, gap: 2, padding: space.md, borderRadius: radius.md, backgroundColor: colors.raised },
   buttons: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   spacer: { flex: 1 },
+  edge: { marginLeft: -space.md },
   ink: { color: colors.ink, ...tabular },
   muted: { color: colors.inkMuted },
 });

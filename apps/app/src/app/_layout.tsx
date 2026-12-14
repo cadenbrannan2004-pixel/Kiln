@@ -41,6 +41,8 @@ export default function RootLayout() {
           <Stack.Screen name="index" options={{ title: 'Kiln', headerShown: false }} />
           <Stack.Screen name="targets" options={{ title: 'Daily targets', headerShown: false }} />
           <Stack.Screen name="search" options={{ title: 'Add food', headerShown: false }} />
+          <Stack.Screen name="food/new" options={{ title: 'New food', headerShown: false }} />
+          <Stack.Screen name="food/[id]" options={{ title: 'Edit food', headerShown: false }} />
         </Stack.Protected>
 
         <Stack.Protected guard={!session}>

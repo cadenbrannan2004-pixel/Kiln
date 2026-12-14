@@ -1,6 +1,6 @@
 import type { Food, NewFood } from '@kiln/core';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -80,30 +80,35 @@ export default function SearchScreen() {
     if (q.trim() === '') setLocal([]);
   };
 
-  useEffect(() => {
-    void (async () => {
-      try {
-        setRecents(await recentFoods(await dbReady));
-      } catch {
-        setRecents([]);
-        setError('Could not load your recent foods.');
-      }
-    })();
-  }, []);
+  // Both lists reload on focus too, so a food created, edited or deleted on its own screen shows at once.
+  useFocusEffect(
+    useCallback(() => {
+      void (async () => {
+        try {
+          setRecents(await recentFoods(await dbReady));
+        } catch {
+          setRecents([]);
+          setError('Could not load your recent foods.');
+        }
+      })();
+    }, []),
+  );
 
   // Saved foods filter as you type; the online sources only run on submit (Open Food Facts allows 10 a minute).
-  useEffect(() => {
-    const id = ++localReq.current; // also drops a lookup still running for an older term
-    if (term === '') return; // recents show instead
-    void (async () => {
-      try {
-        const found = await searchLocalFoods(await dbReady, term);
-        if (localReq.current === id) setLocal(found);
-      } catch {
-        if (localReq.current === id) setError('Could not search your saved foods.');
-      }
-    })();
-  }, [term]);
+  useFocusEffect(
+    useCallback(() => {
+      const id = ++localReq.current; // also drops a lookup still running for an older term
+      if (term === '') return; // recents show instead
+      void (async () => {
+        try {
+          const found = await searchLocalFoods(await dbReady, term);
+          if (localReq.current === id) setLocal(found);
+        } catch {
+          if (localReq.current === id) setError('Could not search your saved foods.');
+        }
+      })();
+    }, [term]),
+  );
 
   const handleSubmit = async () => {
     if (term === '' || searching) return;
@@ -188,7 +193,11 @@ export default function SearchScreen() {
 
             <View style={styles.links}>
               <Button accessibilityHint="Not available yet" disabled label="Scan barcode" variant="raised" />
-              <Button accessibilityHint="Not available yet" disabled label="Create food" variant="raised" />
+              <Button
+                label="Create food"
+                onPress={() => router.push({ pathname: '/food/new', params: term ? { name: term } : {} })}
+                variant="raised"
+              />
             </View>
 
             {error ? <ErrorText>{error}</ErrorText> : null}
@@ -227,7 +236,20 @@ export default function SearchScreen() {
       </ScrollView>
 
       {picked && label ? (
-        <AddFoodSheet food={picked} mealLabel={label} onAdd={handleAdd} onClose={() => setPicked(null)} />
+        <AddFoodSheet
+          food={picked}
+          mealLabel={label}
+          onAdd={handleAdd}
+          onClose={() => setPicked(null)}
+          onEdit={
+            'id' in picked
+              ? () => {
+                  setPicked(null);
+                  router.push(`/food/${picked.id}`);
+                }
+              : undefined
+          }
+        />
       ) : null}
     </View>
   );

@@ -10,17 +10,18 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-13 by Claude (architect): 024 built (stacked on #41); new reviewer chat
+**Last updated:** 2026-12-13 by Claude (architect): 024 in review (#42), 025 built (stacked on #42)
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
 | State + process docs | Claude (architect) | task/m2-state-023-031 | PR #41 open, reviewed |
-| 024 Food search and add | Claude (architect) | task/024-search-screen | PR open (stacked on #41) |
+| 024 Food search and add | Claude (architect) | task/024-search-screen | PR #42 open, reviewed (stacked on #41) |
+| 025 Custom foods | Claude (architect) | task/025-custom-foods | PR open (stacked on #42) |
 
 **Next up** (M2 order: 024 → 025 → 026 → 027, routed to the architect on 2026-12-13)
-- [ ] You: merge #41, then the 024 PR
-- [ ] Architect: 025 → 026 → 027 (026 also needs the UPC-A/EAN-13 normalization in `lookupBarcode`)
+- [ ] You: merge #41, then #42 (024), then the 025 PR
+- [ ] Architect: 026 → 027 (026 also needs the UPC-A/EAN-13 normalization in `lookupBarcode`)
 - [ ] Architect: write the M3 (Training) cards
 - [ ] You: rename the local folder to `kiln` between sessions (remove the Claude worktrees first: `git worktree list`, then `git worktree remove <path>` for each)
 
