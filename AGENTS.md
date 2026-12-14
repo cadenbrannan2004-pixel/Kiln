@@ -10,18 +10,18 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-14 by Claude (front end): #49 (027) merged, so every M2 card is in (M2 closes when card 026's exit run is recorded); M3 cards 036–039 written, 036 built
+**Last updated:** 2026-12-14 by Claude (front end): #50 (036) merged; 037 built (Workouts tab, templates, exercise picker)
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 036 Exercise seed and training data layer | Claude (front end) | task/036-training-data-layer | PR open, reviewed (LGTM) |
+| 037 Workouts tab and templates | Claude (front end) | task/037-workouts-tab-and-templates | PR open, reviewed (LGTM) |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then
-- [ ] You: merge 036 (#50)
+- [ ] You: merge 037 once Neon passes it
 - [ ] You: on a phone or the iOS sim, scan a real pack once, then record the M2 exit run with the network off (card 026's two open boxes)
-- [ ] Front end: 037 (Workouts tab and templates) once 036 merges, then 038 (session logger) and 039 (rest timer)
+- [ ] Front end: 038 (session logger: wires 037's disabled Start / Resume buttons), then 039 (rest timer)
 - [ ] You: once the 026 exit run is recorded, mark M2 ✅ in `docs/PDR.md` §4
 - [ ] You: rename the local folder to `kiln` between sessions (remove the Claude worktrees first: `git worktree list`, then `git worktree remove <path>` for each)
 
@@ -31,6 +31,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:f16be8db-2683-4137-8233-ea0dd3fc9817`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-14 · PR #50 (036 exercise seed and local training data layer, M3 cards 036–039) merged
 - 2026-12-14 · PR #49 (027 saved meals screen and logging a saved meal from Add food) merged; the last M2 card
 - 2026-12-14 · PRs #46 (033 Targets units and age) and #48 (035 activity level tags) merged
 - 2026-12-14 · PRs #45 (032 welcome, log-in and sign-up flow) and #47 (034 Kiln app and browser icons) merged
@@ -40,7 +41,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-12 · PRs #31 (021 food search), #33 (022 Today screen), #34 (cards 023–027: new routes inside the signed-in guard), #35 (030 timed meals) merged; `20261211000000_timed_meals` live on the hosted project. The `food-search` deploy step failed on both #31 and #35 (fix in flight)
 - 2026-12-11 · PRs #29 (019 profile, targets, meal templates data) and #30 (028 sign-in auto-verify) merged. `kilnfit.online` connected to Vercel production (human); card 015's post-merge checks pass there (headers, `crossOriginIsolated`)
 - 2026-12-11 · PRs #26 (workflow: verify before every push, one checkout per agent), #27 (018 foods + food log data, adds `expo-crypto`), #28 (020 sign-in with an emailed code) merged. Supabase email OTP length set to 6 (human)
-- 2026-12-11 · PRs #23 (M2 cards 017–027), #24 (017 food normalizers), #25 (Vercel ignore step exits 0/1 only) merged. Sign-in email live: Supabase custom SMTP via Resend from `noreply@mail.kilnfit.online` (domain `kilnfit.online`, human), owner user created, Magic Link template shows `{{ .Token }}`
 
 ---
 

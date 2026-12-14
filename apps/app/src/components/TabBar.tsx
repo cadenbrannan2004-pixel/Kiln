@@ -1,3 +1,4 @@
+import { useRouter, type Href } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,19 +9,25 @@ export type Tab = {
   key: string;
   label: string;
   icon: IconName;
-  /** Missing until the screen exists: the tab shows, dimmed and disabled. */
+  /** Defaults to the tab's route in TAB_ROUTES; with neither, the tab shows dimmed and disabled. */
   onPress?: () => void;
 };
+
+/** Screens reachable from any tab bar, so a screen's tab list needn't wire each one. */
+const TAB_ROUTES: Partial<Record<string, Href>> = { train: '/workouts' };
 
 /** The floating pill bar. The active tab is a cream pill with its label; others are icons. */
 export function TabBar({ tabs, active }: { tabs: Tab[]; active: string }) {
   const bottom = useSafeAreaInsets().bottom;
+  const router = useRouter();
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(bottom, space.lg) }]}>
       <View accessibilityRole="tablist" style={styles.bar}>
         {tabs.map((t) => {
           const on = t.key === active;
-          const disabled = !on && !t.onPress;
+          const route = TAB_ROUTES[t.key];
+          const onPress = t.onPress ?? (route ? () => router.push(route) : undefined);
+          const disabled = !on && !onPress;
           return (
             <Pressable
               key={t.key}
@@ -28,7 +35,7 @@ export function TabBar({ tabs, active }: { tabs: Tab[]; active: string }) {
               accessibilityRole="tab"
               accessibilityState={{ selected: on, disabled }}
               disabled={disabled}
-              onPress={on ? undefined : t.onPress}
+              onPress={on ? undefined : onPress}
               style={(state) => {
                 const s = state as PressState;
                 return [
