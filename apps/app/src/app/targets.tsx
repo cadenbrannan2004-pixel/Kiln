@@ -168,17 +168,15 @@ export default function TargetsScreen() {
     if (next === unit) return;
     const cm = heightCm();
     const kg = weightKg();
-    if (Number.isFinite(cm)) {
-      const h = showHeight(cm);
-      setHeight(h.cm);
-      setFeet(h.ft);
-      setInches(h.in);
-      setBaseCm(cm);
-    }
-    if (Number.isFinite(kg)) {
-      setWeight(showWeight(kg, next));
-      setBaseKg(kg);
-    }
+    // A blank or invalid value can't be converted: clear it rather than let the other unit's old value reappear.
+    const h = Number.isFinite(cm) && cm > 0 ? showHeight(cm) : null;
+    setHeight(h?.cm ?? '');
+    setFeet(h?.ft ?? '');
+    setInches(h?.in ?? '');
+    setBaseCm(h ? cm : null);
+    const okKg = Number.isFinite(kg) && kg > 0;
+    setWeight(okKg ? showWeight(kg, next) : '');
+    setBaseKg(okKg ? kg : null);
     setUnit(next);
     setProfileErrors((e) => ({ ...e, height: undefined, weight: undefined }));
   };
