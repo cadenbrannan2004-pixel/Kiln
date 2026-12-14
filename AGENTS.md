@@ -10,15 +10,15 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-14 by Claude (architect): #41–#44 merged; 032 built (033 next, on its own branch)
+**Last updated:** 2026-12-14 by Claude (front end): #45 (032) merged; 034 app icons built
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 032 Welcome, log-in and sign-up flow | Claude (architect) | task/032-welcome-auth-flow | PR open, review requested |
+| 034 Kiln app and browser icons | Claude (front end) | task/034-app-icons | PR open, review requested |
 
 **Next up**
-- [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates), then merge 032
+- [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then
 - [ ] You: on a phone or the iOS sim, scan a real pack once, then record the M2 exit run with the network off (card 026's two open boxes)
 - [ ] Architect: 033 (Targets units and age), then 027
 - [ ] Architect: write the M3 (Training) cards
@@ -30,6 +30,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:f16be8db-2683-4137-8233-ea0dd3fc9817`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-14 · PR #45 (032 welcome, log-in and sign-up flow) merged
 - 2026-12-14 · PRs #41 (M2 state + process docs), #42 (024 food search and add), #43 (025 custom foods), #44 (026 barcode scan) merged
 - 2026-12-13 · PRs #39 (023 Targets screen) and #40 (031 PKCE S256 on native) merged. Card 022's boxes ticked after the fact (shipped in #33; 030 and 029 reshaped it); cards 024–027 owner set to the front end
 - 2026-12-12 · PRs #36 (`--yes` on the function deploy) and #37 (029 visual system + Today redesign) merged. Deploy token replaced with one scoped to the Kiln project that adds Edge Functions read+write (the old one lacked `edge_functions_write`; human). `food-search` is live: the signed-in search on kilnfit.online returns 25 USDA + 25 OFF results. **Card 021 done**
@@ -39,7 +40,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-11 · PRs #23 (M2 cards 017–027), #24 (017 food normalizers), #25 (Vercel ignore step exits 0/1 only) merged. Sign-in email live: Supabase custom SMTP via Resend from `noreply@mail.kilnfit.online` (domain `kilnfit.online`, human), owner user created, Magic Link template shows `{{ .Token }}`
 - 2026-12-11 · PR #22 (015 Vercel web deploy) merged; Vercel project `kiln` builds `main` green. Hosted sign-ups off, SSL enforced, USDA key added (human)
 - 2026-12-09 · PR #21 (014 DB value bounds) merged; `20261209000000_value_bounds` live on the hosted project
-- 2026-12-09 · PR #20 (011 Drizzle schema + parity test) merged; **M1 complete** (core branch coverage 100%); old `liftlog` local Supabase stack stopped
 
 ---
 
