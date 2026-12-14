@@ -70,7 +70,8 @@ function startAuth() {
     // let loadInitialSession() own initial load so it doesn't drop the stored session.
     if (event === 'INITIAL_SESSION') return;
     eventReceived = true;
-    setState({ session, loading: false });
+    // A signed-out session can't still be awaiting its new-account confirmation (e.g. sign-out from another tab).
+    setState(session ? { session, loading: false } : { session, loading: false, newAccount: false });
   });
   activeSub = subscription;
 

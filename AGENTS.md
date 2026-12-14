@@ -18,7 +18,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 | 032 Welcome, log-in and sign-up flow | Claude (architect) | task/032-welcome-auth-flow | PR open, review requested |
 
 **Next up**
-- [ ] You: turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers), then merge 032
+- [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates), then merge 032
 - [ ] You: on a phone or the iOS sim, scan a real pack once, then record the M2 exit run with the network off (card 026's two open boxes)
 - [ ] Architect: 033 (Targets units and age), then 027
 - [ ] Architect: write the M3 (Training) cards

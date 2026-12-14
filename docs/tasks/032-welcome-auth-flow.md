@@ -11,3 +11,4 @@ Acceptance:
 - [x] Signed out, every app route (and `/welcome`) still lands on `/sign-in`; a normal log-in still lands on Today
 - [x] Screenshots at 360px and 1280px; `pnpm check` green
 - [ ] Human: turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers → "Allow new users to sign up"); until then Sign up shows "New accounts can't be created right now."
+- [ ] Human: make the **Confirm signup** email template show the code (Authentication → Email Templates → Confirm signup: include `{{ .Token }}`, as the Magic Link template already does since 020); a brand-new user's first code is sent with that template, and the default one has only a link

@@ -153,7 +153,7 @@ export default function SignInScreen() {
     setError(null);
     // Set before verifying: SIGNED_IN fires inside verifyOtp, and the first signed-in screen must be the confirmation.
     const isNew = mode === 'signup';
-    if (isNew) setNewAccount(true);
+    setNewAccount(isNew);
     try {
       const { error: authError } = await supabase.auth.verifyOtp({
         email: submittedEmail,
