@@ -135,7 +135,7 @@ export async function saveWorkoutTemplate(
   const name = input.name.trim();
   if (!name) throw new Error('a workout template needs a name');
   const existing = input.id ? await getWorkoutTemplate(db, input.id) : undefined;
-  if (input.id && !existing) throw new Error(`workout_template ${input.id} not found`);
+  if (input.id && (!existing || existing.template.user_id !== userId)) throw new Error(`workout_template ${input.id} not found`);
   const template = workoutTemplateSchema.parse(
     existing ? { ...existing.template, name, updated_at: now() } : { ...newSyncFields(userId), name },
   );
@@ -154,11 +154,10 @@ export async function saveWorkoutTemplate(
 
 /** Soft-deletes the template and its items. Past sessions keep their `template_id`. */
 export async function deleteWorkoutTemplate(db: Db, userId: string, id: string): Promise<void> {
+  const existing = await getWorkoutTemplate(db, id);
+  if (!existing || existing.template.user_id !== userId) throw new Error(`workout_template ${id} not found`);
   const t = now();
-  await db
-    .update(workout_template)
-    .set({ deleted_at: t, updated_at: t })
-    .where(and(eq(workout_template.id, id), eq(workout_template.user_id, userId)));
+  await db.update(workout_template).set({ deleted_at: t, updated_at: t }).where(eq(workout_template.id, id));
   await softDeleteItems(db, id, t);
 }
 
@@ -233,7 +232,7 @@ export async function getSessionDetail(db: Db, sessionId: string): Promise<Sessi
 
 export type SessionSummary = { session: WorkoutSession; sets: number; exercises: number };
 
-/** Finished sessions, newest first, with their working-set and exercise counts. */
+/** Finished sessions, newest first, with their set (warm-ups included) and exercise counts. */
 export async function listRecentSessions(db: Db, limit = 20): Promise<SessionSummary[]> {
   const rows = await db
     .select({
@@ -262,11 +261,10 @@ export async function finishSession(db: Db, userId: string, sessionId: string, n
 
 /** Soft-deletes the session and its sets. */
 export async function discardSession(db: Db, userId: string, sessionId: string): Promise<void> {
+  const s = await getSession(db, sessionId);
+  if (s.user_id !== userId) throw new Error(`workout_session ${sessionId} not found`);
   const t = now();
-  await db
-    .update(workout_session)
-    .set({ deleted_at: t, updated_at: t })
-    .where(and(eq(workout_session.id, sessionId), eq(workout_session.user_id, userId)));
+  await db.update(workout_session).set({ deleted_at: t, updated_at: t }).where(eq(workout_session.id, sessionId));
   await db.update(workout_set).set({ deleted_at: t, updated_at: t }).where(liveSets(sessionId));
 }
 
@@ -350,7 +348,8 @@ export async function previousPerformanceForExercise(
 /** PRs this session set against every earlier non-deleted session (core `detectPRs`; no history = baseline). */
 export async function sessionPrs(db: Db, sessionId: string): Promise<PR[]> {
   const session = await getSession(db, sessionId);
-  const sessionSets = await db.select().from(workout_set).where(liveSets(sessionId));
+  // Ordered: detectPRs gives a tie to the first set.
+  const sessionSets = await db.select().from(workout_set).where(liveSets(sessionId)).orderBy(asc(workout_set.position));
   if (sessionSets.length === 0) return [];
   const history = await db
     .select({ set: workout_set })

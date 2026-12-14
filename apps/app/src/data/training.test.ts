@@ -125,6 +125,11 @@ it('saveWorkoutTemplate creates, then replaces items in a new order', async () =
   expect((await listWorkoutTemplates(db)).map((v) => v.template.name)).toEqual(['Push A']);
 
   await expect(saveWorkoutTemplate(db, user, { id: crypto.randomUUID(), name: 'x', items: [] })).rejects.toThrow();
+  // Another user can't replace or delete it, and its items stay.
+  const other = crypto.randomUUID();
+  await expect(saveWorkoutTemplate(db, other, { id: tid, name: 'x', items: [] })).rejects.toThrow();
+  await expect(deleteWorkoutTemplate(db, other, tid)).rejects.toThrow();
+  expect((await getWorkoutTemplate(db, tid))!.items).toHaveLength(2);
   await deleteWorkoutTemplate(db, user, tid);
   expect(await getWorkoutTemplate(db, tid)).toBeUndefined();
   expect(await listWorkoutTemplates(db)).toEqual([]);
@@ -211,6 +216,14 @@ it('sessionPrs: first session is the baseline, a heavier set later is a weight a
     ['e1rm', 105 * (1 + 5 / 30)],
     ['weight', 105],
   ]);
+  // Tied best sets: the first one logged is the PR.
+  const third = await pastSession(bench, [
+    [110, 5],
+    [110, 5],
+  ]);
+  const tied = await sessionPrs(db, third.id);
+  const first110 = (await getSessionDetail(db, third.id)).blocks[0]!.sets[0]!.id;
+  expect(tied.map((p) => p.set_id)).toEqual([first110, first110]);
   // A later session doesn't count as history for an earlier one.
   expect(await sessionPrs(db, first.id)).toEqual([]);
 });
@@ -224,6 +237,9 @@ it('discardSession soft-deletes the session and its sets; listRecentSessions sho
   const s = await startSession(db, user);
   await logSet(db, user, { session_id: s.id, exercise_id: squat, kg: 100, reps: 5 });
   expect((await listRecentSessions(db)).map((r) => r.session.id)).toEqual([kept.id]); // the active one isn't listed
+
+  await expect(discardSession(db, crypto.randomUUID(), s.id)).rejects.toThrow();
+  expect((await getSessionDetail(db, s.id)).blocks[0]!.sets).toHaveLength(1); // sets untouched
 
   await discardSession(db, user, s.id);
   expect(await getActiveSession(db)).toBeUndefined();
