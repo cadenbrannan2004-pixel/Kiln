@@ -7,12 +7,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUserId } from '../auth';
 import { AddFoodSheet, type PickedFood } from '../components/AddFoodSheet';
 import { formatInt } from '../components/dates';
+import { MealTemplateRow } from '../components/MealTemplateRow';
 import { colors, layout, radius, space, tabular, type } from '../components/theme';
 import { Button, ErrorText, Field, IconButton, ring, type PressState, Tile } from '../components/ui';
 import { useMealTarget } from '../components/useMealTarget';
 import { pickRemote, searchFoods } from '../data/foodSearch';
 import { recentFoods, searchLocalFoods } from '../data/foods';
 import { logFood } from '../data/log';
+import { listMealTemplates, logMealTemplate, type MealTemplateView } from '../data/meals';
 import { dbReady } from '../db/client';
 
 /** Results of the last submitted search; `q` is the term it ran for. */
@@ -26,6 +28,8 @@ export default function SearchScreen() {
 
   const [query, setQuery] = useState('');
   const [recents, setRecents] = useState<Food[] | null>(null);
+  const [templates, setTemplates] = useState<MealTemplateView[]>([]);
+  const [logging, setLogging] = useState(false);
   const [local, setLocal] = useState<Food[]>([]);
   const [remote, setRemote] = useState<Remote | null>(null);
   const [searching, setSearching] = useState(false);
@@ -55,6 +59,13 @@ export default function SearchScreen() {
         } catch {
           setRecents([]);
           setError('Could not load your recent foods.');
+        }
+      })();
+      void (async () => {
+        try {
+          setTemplates(await listMealTemplates(await dbReady));
+        } catch {
+          setError('Could not load your saved meals.');
         }
       })();
     }, []),
@@ -101,6 +112,20 @@ export default function SearchScreen() {
     await logFood(db, userId, target, { food_id: food.id, grams });
     setPicked(null);
     router.dismissTo('/'); // Today, also when a later screen (scan) opened this step
+  };
+
+  // Every item of a saved meal goes into this meal at once.
+  const handleLogTemplate = async (templateId: string) => {
+    if (!target || logging) return;
+    setLogging(true);
+    setError(null);
+    try {
+      await logMealTemplate(await dbReady, userId, templateId, target);
+      router.dismissTo('/');
+    } catch {
+      setError('Could not add this saved meal.');
+      setLogging(false);
+    }
   };
 
   const shown = remote && remote.q === term ? remote : null;
@@ -167,6 +192,24 @@ export default function SearchScreen() {
             </View>
 
             {error ? <ErrorText>{error}</ErrorText> : null}
+
+            {term === '' && templates.length ? (
+              <Tile style={styles.section}>
+                <Text aria-level={2} role="heading" style={[type.heading, styles.ink]}>
+                  Saved meals
+                </Text>
+                <View style={styles.list}>
+                  {templates.map((v) => (
+                    <MealTemplateRow
+                      key={v.template.id}
+                      hint={`Add all its items to ${label ?? 'this meal'}`}
+                      onPress={() => void handleLogTemplate(v.template.id)}
+                      view={v}
+                    />
+                  ))}
+                </View>
+              </Tile>
+            ) : null}
 
             {term === '' ? (
               recents === null ? null : recents.length ? (
