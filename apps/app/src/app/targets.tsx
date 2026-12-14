@@ -1,4 +1,17 @@
-import { bodyweightSchema, type Macros, profileSchema, type Sex, targetsSchema } from '@kiln/core';
+import {
+  ageFromBirthYear,
+  birthYearFromAge,
+  bodyweightSchema,
+  cmToFtIn,
+  ftInToCm,
+  kgToLb,
+  lbToKg,
+  type Macros,
+  profileSchema,
+  type Sex,
+  targetsSchema,
+  type UnitPref,
+} from '@kiln/core';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -25,6 +38,14 @@ const ACTIVITY = [
   { value: 1.9, label: 'Extra' },
 ] as const;
 
+const UNITS = [
+  { value: 'kg', label: 'Metric · kg, cm' },
+  { value: 'lb', label: 'Imperial · lb, ft/in' },
+] as const;
+
+const MIN_AGE = 13;
+const MAX_AGE = 110;
+
 type MacroKey = keyof Macros;
 const MACROS: { key: MacroKey; label: string; unit: string; error: string; schema: Check }[] = [
   { key: 'kcal', label: 'Calories', unit: 'kcal', error: 'Enter 0 to 20,000 kcal.', schema: targetsSchema.shape.kcal },
@@ -47,19 +68,31 @@ const toText = (m: Macros): TargetText => ({
   fat_g: String(Math.round(m.fat_g)),
 });
 
-type ProfileErrors = Partial<Record<'sex' | 'birthYear' | 'height' | 'weight' | 'activity', string>>;
+type ProfileErrors = Partial<Record<'sex' | 'age' | 'height' | 'weight' | 'activity', string>>;
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+const showWeight = (kg: number, unit: UnitPref) => String(round1(unit === 'lb' ? kgToLb(kg) : kg));
+const showHeight = (cm: number) => {
+  const { ft, in: inches } = cmToFtIn(cm);
+  return { cm: String(round1(cm)), ft: String(ft), in: String(inches) };
+};
 
 export default function TargetsScreen() {
   const userId = useUserId();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const today = localDate(0);
-  const thisYear = Number(today.slice(0, 4));
 
   const [sex, setSex] = useState<Sex | null>(null);
-  const [birthYear, setBirthYear] = useState('');
+  const [unit, setUnit] = useState<UnitPref>('kg');
+  const [age, setAge] = useState('');
   const [height, setHeight] = useState('');
+  const [feet, setFeet] = useState('');
+  const [inches, setInches] = useState('');
   const [weight, setWeight] = useState('');
+  // The exact values behind the rounded text, so an untouched field saves what was loaded, not its rounding.
+  const [baseCm, setBaseCm] = useState<number | null>(null);
+  const [baseKg, setBaseKg] = useState<number | null>(null);
   const [activity, setActivity] = useState<number | null>(null);
   const [latestKg, setLatestKg] = useState<number | null>(null);
   const [profileErrors, setProfileErrors] = useState<ProfileErrors>({});
@@ -79,14 +112,23 @@ export default function TargetsScreen() {
         const db = await dbReady;
         const [p, bw, t] = await Promise.all([loadProfile(db), latestBodyweight(db), loadTargets(db, today)]);
         if (!live) return;
+        const u = p?.unit_pref ?? 'kg';
+        setUnit(u);
         if (p) {
           setSex(p.sex);
-          setBirthYear(p.birth_year === null ? '' : String(p.birth_year));
-          setHeight(p.height_cm === null ? '' : String(p.height_cm));
+          setAge(p.birth_year === null ? '' : String(ageFromBirthYear(p.birth_year, today)));
+          if (p.height_cm !== null) {
+            const h = showHeight(p.height_cm);
+            setHeight(h.cm);
+            setFeet(h.ft);
+            setInches(h.in);
+            setBaseCm(p.height_cm);
+          }
           setActivity(p.activity_factor);
         }
         if (bw) {
-          setWeight(String(bw.kg));
+          setWeight(showWeight(bw.kg, u));
+          setBaseKg(bw.kg);
           setLatestKg(bw.kg);
         }
         const s = p && bw ? suggestTargets(p, bw.kg, today) : undefined;
@@ -104,14 +146,58 @@ export default function TargetsScreen() {
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
+  /** Height in cm from the fields of the active unit; NaN when they don't make a height. */
+  const heightCm = (): number => {
+    if (baseCm !== null) {
+      const shown = showHeight(baseCm);
+      if (unit === 'kg' ? height.trim() === shown.cm : feet.trim() === shown.ft && inches.trim() === shown.in) return baseCm;
+    }
+    if (unit === 'kg') return num(height);
+    const ft = num(feet);
+    const inch = inches.trim() === '' ? 0 : num(inches);
+    return Number.isInteger(ft) && ft >= 0 && inch >= 0 && inch < 12 ? ftInToCm(ft, inch) : NaN;
+  };
+
+  /** Weight in kg from the field in the active unit; NaN when it isn't a number. */
+  const weightKg = (): number => {
+    if (baseKg !== null && weight.trim() === showWeight(baseKg, unit)) return baseKg;
+    return unit === 'lb' ? lbToKg(num(weight)) : num(weight);
+  };
+
+  const switchUnit = (next: UnitPref) => {
+    if (next === unit) return;
+    const cm = heightCm();
+    const kg = weightKg();
+    // A blank or invalid value can't be converted: clear it rather than let the other unit's old value reappear.
+    const h = Number.isFinite(cm) && cm > 0 ? showHeight(cm) : null;
+    setHeight(h?.cm ?? '');
+    setFeet(h?.ft ?? '');
+    setInches(h?.in ?? '');
+    setBaseCm(h ? cm : null);
+    const okKg = Number.isFinite(kg) && kg > 0;
+    setWeight(okKg ? showWeight(kg, next) : '');
+    setBaseKg(okKg ? kg : null);
+    setUnit(next);
+    setProfileErrors((e) => ({ ...e, height: undefined, weight: undefined }));
+  };
+
   const handleSaveProfile = async () => {
     if (pending) return;
     const errors: ProfileErrors = {};
     if (!sex) errors.sex = 'Pick one.';
-    const year = num(birthYear);
-    if (!valid(profileSchema.shape.birth_year, birthYear) || year > thisYear) errors.birthYear = `Enter a year from 1900 to ${thisYear}.`;
-    if (!valid(profileSchema.shape.height_cm, height)) errors.height = 'Enter your height in cm, up to 300.';
-    if (!valid(bodyweightSchema.shape.kg, weight)) errors.weight = 'Enter your weight in kg, up to 700.';
+    const years = num(age);
+    const birthYear = birthYearFromAge(years, today);
+    if (!Number.isInteger(years) || years < MIN_AGE || years > MAX_AGE || !profileSchema.shape.birth_year.safeParse(birthYear).success) {
+      errors.age = `Enter an age from ${MIN_AGE} to ${MAX_AGE}.`;
+    }
+    const cm = heightCm();
+    if (!profileSchema.shape.height_cm.safeParse(cm).success) {
+      errors.height = unit === 'lb' ? 'Enter feet and inches (0 to 11), up to 9 ft 10 in.' : 'Enter your height in cm, up to 300.';
+    }
+    const kg = weightKg();
+    if (!bodyweightSchema.shape.kg.safeParse(kg).success) {
+      errors.weight = unit === 'lb' ? 'Enter your weight in lb, up to 1,543.' : 'Enter your weight in kg, up to 700.';
+    }
     if (activity === null) errors.activity = 'Pick one.';
     setProfileErrors(errors);
     if (Object.keys(errors).length || !sex || activity === null) return;
@@ -121,8 +207,9 @@ export default function TargetsScreen() {
     setNotice(null);
     try {
       const db = await dbReady;
-      const kg = num(weight);
-      const p = await saveProfile(db, userId, { sex, birth_year: year, height_cm: num(height), activity_factor: activity });
+      const p = await saveProfile(db, userId, { sex, birth_year: birthYear, height_cm: cm, activity_factor: activity, unit_pref: unit });
+      setBaseCm(cm);
+      setBaseKg(kg);
       if (kg !== latestKg) {
         await logBodyweight(db, userId, today, kg);
         setLatestKg(kg);
@@ -255,40 +342,70 @@ export default function TargetsScreen() {
             value={sex}
           />
           {profileErrors.sex ? <ErrorText>{profileErrors.sex}</ErrorText> : null}
+          <Choices disabled={pending} label="Units" onChange={switchUnit} options={UNITS} value={unit} />
           <View style={styles.grid}>
             <View style={styles.cell}>
               <Field
                 editable={!pending}
-                error={profileErrors.birthYear}
+                error={profileErrors.age}
                 keyboardType="number-pad"
-                label="Birth year"
-                maxLength={4}
+                label="Age (years)"
+                maxLength={3}
                 onChangeText={(v) => {
-                  setBirthYear(v);
-                  setProfileErrors((e) => ({ ...e, birthYear: undefined }));
+                  setAge(v);
+                  setProfileErrors((e) => ({ ...e, age: undefined }));
                 }}
-                value={birthYear}
+                value={age}
               />
             </View>
-            <View style={styles.cell}>
-              <Field
-                editable={!pending}
-                error={profileErrors.height}
-                keyboardType="decimal-pad"
-                label="Height (cm)"
-                onChangeText={(v) => {
-                  setHeight(v);
-                  setProfileErrors((e) => ({ ...e, height: undefined }));
-                }}
-                value={height}
-              />
-            </View>
+            {unit === 'kg' ? (
+              <View style={styles.cell}>
+                <Field
+                  editable={!pending}
+                  error={profileErrors.height}
+                  keyboardType="decimal-pad"
+                  label="Height (cm)"
+                  onChangeText={(v) => {
+                    setHeight(v);
+                    setProfileErrors((e) => ({ ...e, height: undefined }));
+                  }}
+                  value={height}
+                />
+              </View>
+            ) : (
+              <View style={[styles.cell, styles.pairCell]}>
+                <View style={styles.pair}>
+                  {(['ft', 'in'] as const).map((part) => (
+                    <View key={part} style={styles.flex}>
+                      <Field
+                        editable={!pending}
+                        invalid={!!profileErrors.height}
+                        keyboardType={part === 'ft' ? 'number-pad' : 'decimal-pad'}
+                        label={`Height (${part})`}
+                        maxLength={part === 'ft' ? 1 : 4}
+                        onChangeText={(v) => {
+                          (part === 'ft' ? setFeet : setInches)(v);
+                          setProfileErrors((e) => ({ ...e, height: undefined }));
+                        }}
+                        value={part === 'ft' ? feet : inches}
+                      />
+                    </View>
+                  ))}
+                </View>
+                {profileErrors.height ? (
+                  // Same look as a Field's own error line; the pair shares one message.
+                  <Text accessibilityRole="alert" style={[type.caption, styles.fieldError]}>
+                    {profileErrors.height}
+                  </Text>
+                ) : null}
+              </View>
+            )}
             <View style={styles.cell}>
               <Field
                 editable={!pending}
                 error={profileErrors.weight}
                 keyboardType="decimal-pad"
-                label="Weight (kg)"
+                label={unit === 'lb' ? 'Weight (lb)' : 'Weight (kg)'}
                 onChangeText={(v) => {
                   setWeight(v);
                   setProfileErrors((e) => ({ ...e, weight: undefined }));
@@ -342,10 +459,13 @@ const styles = StyleSheet.create({
   headGroup: { gap: space.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   cell: { flexGrow: 1, flexBasis: 130 },
+  pairCell: { flexBasis: 200, gap: space.sm },
+  pair: { flexDirection: 'row', gap: space.sm },
   half: { flexGrow: 1, flexBasis: '40%' },
   ink: { color: colors.ink },
   soft: { color: colors.inkSoft },
   muted: { color: colors.inkMuted },
+  fieldError: { color: colors.accent },
   onCream: { color: colors.onCream },
   onCreamMuted: { color: colors.onCreamMuted },
 });
