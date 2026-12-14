@@ -7,8 +7,8 @@ Contract: `listExercises`, `createCustomExercise`, `deleteExercise`, `listWorkou
 Files to touch: `apps/app/src/app/workouts/**` (new), `apps/app/src/components/**`, `apps/app/src/app/index.tsx` (the Workouts tab's `onPress` only), `apps/app/src/app/_layout.tsx` (only to add the new routes inside the signed-in `Stack.Protected` group)
 Do not touch: `apps/app/src/data/**`, `apps/app/src/db/**`, `packages/core/**`
 Acceptance:
-- [ ] The Workouts tab opens `/workouts` from Today, and Food goes back
-- [ ] Create a "Push" template with 3 exercises, reorder them, save it, reopen it, and it comes back in the new order; delete it, and it's gone
-- [ ] The picker filters by muscle and name; a custom exercise you create shows up in it at once
-- [ ] Signed out, `/workouts` by URL lands on `/sign-in`
-- [ ] Screenshots at 360px and 1280px (workouts home, template editor, picker); `pnpm check` green
+- [x] The Workouts tab opens `/workouts` from Today, and Food goes back
+- [x] Create a "Push" template with 3 exercises, reorder them, save it, reopen it, and it comes back in the new order; delete it, and it's gone
+- [x] The picker filters by muscle and name; a custom exercise you create shows up in it at once
+- [x] Signed out, `/workouts` by URL lands on `/sign-in`
+- [x] Screenshots at 360px and 1280px (workouts home, template editor, picker); `pnpm check` green

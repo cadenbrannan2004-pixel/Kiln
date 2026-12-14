@@ -51,6 +51,9 @@ const ICONS = {
   clock: 'M12 7.5V12l3 2',
   left: 'M14.5 6l-6 6 6 6',
   right: 'M9.5 6l6 6-6 6',
+  up: 'M6 14.5l6-6 6 6',
+  down: 'M6 9.5l6 6 6-6',
+  close: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
 } as const;
 
 export type IconName = keyof typeof ICONS;
@@ -172,18 +175,22 @@ export function IconButton({
   onPress,
   variant = 'raised',
   size = 44,
+  disabled,
 }: {
   icon: IconName;
   accessibilityLabel: string;
   onPress: () => void;
   variant?: 'raised' | 'primary';
   size?: number;
+  disabled?: boolean;
 }) {
   const primary = variant === 'primary';
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       hitSlop={4}
       onPress={onPress}
       style={(state) => {
@@ -191,7 +198,8 @@ export function IconButton({
         return [
           styles.round,
           { width: size, height: size, backgroundColor: primary ? colors.accent : colors.raised },
-          (s.pressed || s.hovered) && (primary ? styles.dim : { backgroundColor: colors.track }),
+          (s.pressed || s.hovered) && !disabled && (primary ? styles.dim : { backgroundColor: colors.track }),
+          disabled && styles.disabled,
           ring(s.focused),
         ];
       }}

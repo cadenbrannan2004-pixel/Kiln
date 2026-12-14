@@ -45,6 +45,8 @@ export default function RootLayout() {
           <Stack.Screen name="food/[id]" options={{ title: 'Edit food', headerShown: false }} />
           <Stack.Screen name="scan" options={{ title: 'Scan barcode', headerShown: false }} />
           <Stack.Screen name="meals" options={{ title: 'Saved meals', headerShown: false }} />
+          <Stack.Screen name="workouts/index" options={{ title: 'Workouts', headerShown: false }} />
+          <Stack.Screen name="workouts/template" options={{ title: 'Workout template', headerShown: false }} />
         </Stack.Protected>
 
         {/* A brand-new account sees only its confirmation screen until it's dismissed. */}
