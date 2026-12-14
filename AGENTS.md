@@ -16,6 +16,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 | Task | Owner | Branch | Status |
 |---|---|---|---|
 | 033 Targets units and age | Claude (architect) | task/033-targets-units-age | PR open, reviewed |
+| 035 Activity level tags and descriptions | Claude (front end) | task/035-activity-descriptions (stacked on 033) | PR open, reviewed |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then
