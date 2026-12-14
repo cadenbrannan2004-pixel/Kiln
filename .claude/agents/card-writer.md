@@ -16,7 +16,7 @@ Read only:
 
 Each card:
 - One reviewable PR, about half a day of work or less. Split anything bigger.
-- Owner: `claude` for anything with a correct answer (core logic, schemas, Supabase, sync, CI). `antigravity` for anything judged by looking (screens, components, styling, charts).
+- Owner: `claude` for anything with a correct answer (core logic, schemas, Supabase, sync, CI). `frontend` for anything judged by looking (screens, components, styling, charts).
 - Contract: the exact `@kiln/core` exports or Zod schemas to use. UI cards never compute math themselves.
 - Files to touch: exact paths or tight globs. Cards that can run in parallel must not overlap. If two cards must share a file, add `Depends:`.
 - Acceptance: checkable statements. Logic: named test cases with known worked examples (inputs → expected output). UI: what the 360px and 1280px screenshots must show. Always include `pnpm check` green.
