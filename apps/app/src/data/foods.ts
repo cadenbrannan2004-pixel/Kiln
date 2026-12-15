@@ -1,11 +1,23 @@
-import { type Food, foodSchema, type FoodSource, type NewFood } from '@kiln/core';
-import { and, asc, desc, eq, isNull, or, sql } from 'drizzle-orm';
+import { type Food, foodSchema, type FoodSource, type NewFood, rankFoodResults } from '@kiln/core';
+import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { food, food_log } from '../db/schema';
+import { FOOD_SEED } from './foodSeed';
 import { type Db, localDate, newSyncFields, now } from './rows';
 
 // Every row was zod-parsed on the way in (here or by sync), so reads only narrow the enum types.
 const asFood = (r: typeof food.$inferSelect) => r as Food;
+
+/** Fixed so re-seeding on any device writes identical rows (last-write-wins never sees a change). */
+const SEED_UPDATED_AT = '2026-12-15T00:00:00.000Z';
+
+/** Inserts the shared everyday foods (`user_id: null`); rows already there (by id) are left alone. */
+export async function seedCommonFoods(db: Db): Promise<void> {
+  const rows = FOOD_SEED.map(({ slug, ...f }) =>
+    foodSchema.parse({ ...f, source: 'usda', source_id: `seed:${slug}`, brand: null, user_id: null, updated_at: SEED_UPDATED_AT, deleted_at: null }),
+  );
+  await db.insert(food).values(rows).onConflictDoNothing();
+}
 
 export type FoodPatch = Partial<
   Pick<NewFood, 'name' | 'brand' | 'serving_g' | 'kcal_100g' | 'protein_100g' | 'carbs_100g' | 'fat_100g'>
@@ -52,20 +64,19 @@ export async function findFoodBySource(db: Db, source: FoodSource, sourceId: str
 
 const lastLogged = sql`max(${food_log.updated_at})`;
 
-/** Name or brand contains `q` (ASCII case-insensitive); most-logged in the last 30 days first, then most recent, then name. */
+// ponytail: ranks every saved food in JS on each keystroke; fine for thousands of rows, add an FTS index past that.
+/** Saved and seed foods matching every word of `q` (name or brand, prefix, plurals folded), best match first
+ * (`rankFoodResults`); equal matches go most-logged in the last 30 days first, then most recent, then name. */
 export async function searchLocalFoods(db: Db, q: string, limit = 20): Promise<Food[]> {
-  const pattern = `%${q.trim().replace(/[\\%_]/g, '\\$&')}%`; // "2%" means a literal percent, not a wildcard
-  const like = (col: typeof food.name | typeof food.brand) => sql`${col} like ${pattern} escape '\\'`;
   const recentCount = sql`count(case when ${food_log.date} >= ${localDate(30)} then 1 end)`;
   const rows = await db
     .select({ food })
     .from(food)
     .leftJoin(food_log, and(eq(food_log.food_id, food.id), isNull(food_log.deleted_at)))
-    .where(and(isNull(food.deleted_at), or(like(food.name), like(food.brand))))
+    .where(isNull(food.deleted_at))
     .groupBy(food.id)
-    .orderBy(desc(recentCount), desc(lastLogged), asc(food.name))
-    .limit(limit);
-  return rows.map((r) => asFood(r.food));
+    .orderBy(desc(recentCount), desc(lastLogged), asc(food.name));
+  return rankFoodResults(rows.map((r) => asFood(r.food)), q, { limit });
 }
 
 /** Foods by their latest non-deleted log, newest first. */

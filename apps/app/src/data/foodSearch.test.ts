@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { food } from '../db/schema';
 import { saveFood } from './foods';
-import { lookupBarcode, pickRemote, searchFoods } from './foodSearch';
+import { clearFoodSearchCache, lookupBarcode, pickRemote, searchFoods } from './foodSearch';
 import { type Db } from './rows';
 import { testDb } from './test-db';
 
@@ -29,6 +29,8 @@ let db: Db;
 beforeEach(() => {
   db = testDb();
   invoke.mockReset();
+  clearFoodSearchCache();
+  vi.useRealTimers();
 });
 
 it('searchFoods: local hits, then remote ones not already saved, from one GET', async () => {
@@ -62,6 +64,44 @@ it('searchFoods: a null upstream just contributes nothing; too short or long a q
   expect(await searchFoods(db, ' c ')).toEqual({ local: [], remote: [], offline: false });
   expect(await searchFoods(db, 'c'.repeat(101))).toEqual({ local: [], remote: [], offline: false });
   expect(invoke).not.toHaveBeenCalled();
+});
+
+it('searchFoods: remote results are ranked (everyday first, baby food last) and drop ones matching a local name + brand', async () => {
+  await saveFood(db, user, { source: 'custom', source_id: null, name: 'Bananas, raw', brand: null, serving_g: null, kcal_100g: 89, protein_100g: 1, carbs_100g: 23, fat_100g: 0.3 });
+  invoke.mockReturnValue(
+    ok({
+      usda: { foods: [usdaFood(1, 'Babyfood, fruit, bananas'), usdaFood(2, 'Bananas, raw'), usdaFood(3, 'Bananas, dehydrated, or banana powder'), usdaFood(4, 'Beef, ground')] },
+      off: { hits: [offHit('9', 'Banana chips')] },
+    }),
+  );
+  expect((await searchFoods(db, 'banana')).remote.map((f) => f.name)).toEqual(['Banana chips', 'Bananas, dehydrated, or banana powder', 'Babyfood, fruit, bananas']);
+});
+
+it('searchFoods: a query asked again (any case or spacing, or while in flight) reuses one request for 5 minutes', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  invoke.mockReturnValue(ok({ usda: { foods: [usdaFood(2, 'Bananas, raw')] }, off: { hits: [] } }));
+  const [a, b] = await Promise.all([searchFoods(db, 'banana'), searchFoods(db, 'banana')]);
+  expect(await searchFoods(db, ' BANANA ')).toEqual(a);
+  expect(b).toEqual(a);
+  expect(invoke).toHaveBeenCalledTimes(1);
+
+  vi.setSystemTime(Date.now() + 5 * 60_000);
+  await searchFoods(db, 'banana');
+  expect(invoke).toHaveBeenCalledTimes(2);
+});
+
+it('searchFoods: an offline answer is not cached; the cache keeps the 50 newest queries', async () => {
+  invoke.mockRejectedValueOnce(new TypeError('Network request failed'));
+  expect((await searchFoods(db, 'banana')).offline).toBe(true);
+  invoke.mockReturnValue(ok({ usda: { foods: [] }, off: { hits: [] } }));
+  expect((await searchFoods(db, 'banana')).offline).toBe(false);
+  expect(invoke).toHaveBeenCalledTimes(2);
+
+  for (let i = 0; i < 50; i++) await searchFoods(db, `food ${i}`);
+  expect(invoke).toHaveBeenCalledTimes(52);
+  await searchFoods(db, 'food 49'); // still cached
+  await searchFoods(db, 'banana'); // evicted: the oldest
+  expect(invoke).toHaveBeenCalledTimes(53);
 });
 
 it('lookupBarcode: found → saved, then the second lookup is local with no request', async () => {

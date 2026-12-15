@@ -2,7 +2,8 @@ import type { NewFood } from '@kiln/core';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { food } from '../db/schema';
-import { deleteFood, findFoodBySource, getFood, recentFoods, saveFood, searchLocalFoods, updateFood } from './foods';
+import { deleteFood, findFoodBySource, getFood, recentFoods, saveFood, searchLocalFoods, seedCommonFoods, updateFood } from './foods';
+import { FOOD_SEED } from './foodSeed';
 import { logFood } from './log';
 import { type Db, localDate } from './rows';
 import { testDb } from './test-db';
@@ -67,29 +68,30 @@ it('updateFood patches the row and bumps updated_at', async () => {
   await expect(updateFood(db, crypto.randomUUID(), { name: 'x' })).rejects.toThrow('not found');
 });
 
-it('searchLocalFoods matches name or brand, ranks by recent logs, skips deleted foods', async () => {
-  const greek = await saveFood(db, user, { ...base, name: 'Greek Yogurt' });
+it('searchLocalFoods matches name or brand, best match first, recent logs break ties, skips deleted foods', async () => {
+  const vanilla = await saveFood(db, user, { ...base, name: 'Vanilla yogurt' });
+  const cup = await saveFood(db, user, { ...base, name: 'Yogurt cup' });
   const branded = await saveFood(db, user, { ...base, name: 'Strawberry cup', brand: 'Yoggi' });
   const gone = await saveFood(db, user, { ...base, name: 'Yogurt drink' });
   await saveFood(db, user, { ...base, name: 'Bread' });
   await deleteFood(db, gone.id);
 
-  expect((await searchLocalFoods(db, 'yog')).map((f) => f.name)).toEqual(['Greek Yogurt', 'Strawberry cup']); // by name
+  expect((await searchLocalFoods(db, 'yog')).map((f) => f.id)).toEqual([vanilla.id, cup.id, branded.id]); // name before brand
 
-  await eat(greek.id, 0);
-  for (const d of [1, 2, 3]) await eat(branded.id, d);
-  await eat(greek.id, 40); // outside the 30-day window: doesn't count
-  expect((await searchLocalFoods(db, ' YOG ')).map((f) => f.id)).toEqual([branded.id, greek.id]);
+  await eat(vanilla.id, 0);
+  for (const d of [1, 2, 3]) await eat(cup.id, d);
+  await eat(vanilla.id, 40); // outside the 30-day window: doesn't count
+  expect((await searchLocalFoods(db, ' YOG ')).map((f) => f.id)).toEqual([cup.id, vanilla.id, branded.id]);
   expect(await searchLocalFoods(db, 'yog', 1)).toHaveLength(1);
 });
 
-it('searchLocalFoods treats % and _ as literal characters', async () => {
+it('searchLocalFoods: % and _ are not wildcards', async () => {
   await saveFood(db, user, { ...base, name: '2% milk' });
   await saveFood(db, user, { ...base, name: '20g bar' });
   await saveFood(db, user, { ...base, name: 'a_b' });
   await saveFood(db, user, { ...base, name: 'axb' });
   expect((await searchLocalFoods(db, '2%')).map((f) => f.name)).toEqual(['2% milk']);
-  expect((await searchLocalFoods(db, 'a_b')).map((f) => f.name)).toEqual(['a_b']);
+  expect((await searchLocalFoods(db, 'a_b')).map((f) => f.name)).not.toContain('axb');
 });
 
 it('recentFoods lists foods by their latest non-deleted log', async () => {
@@ -106,4 +108,50 @@ it('recentFoods lists foods by their latest non-deleted log', async () => {
   await deleteFood(db, c.id);
   expect((await recentFoods(db)).map((f) => f.name)).toEqual(['A', 'B']);
   expect(await recentFoods(db, 1)).toHaveLength(1);
+});
+
+it('the food seed: ~110 unique everyday foods, inserted once, valid, never in Recents until logged', async () => {
+  expect(FOOD_SEED.length).toBeGreaterThanOrEqual(100);
+  expect(FOOD_SEED.length).toBeLessThanOrEqual(120);
+  expect(new Set(FOOD_SEED.map((f) => f.id)).size).toBe(FOOD_SEED.length);
+  expect(new Set(FOOD_SEED.map((f) => f.slug)).size).toBe(FOOD_SEED.length);
+  expect(new Set(FOOD_SEED.map((f) => f.name.toLowerCase())).size).toBe(FOOD_SEED.length);
+  for (const f of FOOD_SEED) {
+    // Atwater check catches a typo; fibre-rich foods (brussels sprouts, corn) sit up to ~20% under 4/4/9.
+    const atwater = f.protein_100g * 4 + f.carbs_100g * 4 + f.fat_100g * 9;
+    expect(Math.abs(atwater - f.kcal_100g), f.name).toBeLessThanOrEqual(Math.max(10, f.kcal_100g * 0.25));
+  }
+
+  await seedCommonFoods(db);
+  await seedCommonFoods(db); // idempotent
+  const rows = await db.select().from(food);
+  expect(rows).toHaveLength(FOOD_SEED.length);
+  expect(rows.every((r) => r.user_id === null && r.source === 'usda' && r.source_id?.startsWith('seed:'))).toBe(true);
+  expect(await findFoodBySource(db, 'usda', 'seed:banana')).toMatchObject({ name: 'Banana', kcal_100g: 89 });
+
+  expect(await recentFoods(db)).toEqual([]);
+  const banana = FOOD_SEED.find((f) => f.slug === 'banana')!;
+  await eat(banana.id, 0);
+  expect((await recentFoods(db)).map((f) => f.name)).toEqual(['Banana']);
+});
+
+it('searchLocalFoods over the seed: everyday staples first, in well under 10 ms a query', async () => {
+  await seedCommonFoods(db);
+  const top = async (q: string) => (await searchLocalFoods(db, q, 3)).map((f) => f.name);
+  expect(await top('chicken')).toEqual(['Chicken breast, cooked', 'Chicken breast, raw', 'Chicken thigh, cooked']);
+  expect((await top('chicken breast'))[0]).toBe('Chicken breast, cooked');
+  expect((await top('eggs'))[0]).toBe('Egg, whole');
+  expect((await top('banana'))[0]).toBe('Banana');
+  expect((await top('greek yogurt')).slice(0, 2).sort()).toEqual(['Greek yogurt, plain, 2%', 'Greek yogurt, plain, nonfat']);
+  expect(await top('rice')).toEqual(expect.arrayContaining(['White rice, cooked', 'Brown rice, cooked', 'Jasmine rice, cooked']));
+  expect((await top('oatmeal'))[0]).toBe('Oatmeal, cooked');
+  expect((await top('peanut butter'))[0]).toBe('Peanut butter');
+  expect((await top('strawberry'))[0]).toBe('Strawberries');
+
+  const mine = await saveFood(db, user, { ...base, name: 'Banana bread (mine)' });
+  expect((await searchLocalFoods(db, 'banana')).map((f) => f.id)).toContain(mine.id);
+
+  const t = performance.now();
+  for (let i = 0; i < 20; i++) await searchLocalFoods(db, 'chicken breast');
+  expect((performance.now() - t) / 20).toBeLessThan(10);
 });

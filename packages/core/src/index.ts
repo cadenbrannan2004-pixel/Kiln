@@ -8,3 +8,4 @@ export * from './merge';
 export * from './foods';
 export * from './units';
 export * from './streaks';
+export * from './foodRank';

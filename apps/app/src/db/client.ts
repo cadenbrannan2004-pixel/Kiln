@@ -3,6 +3,7 @@ import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import { openDatabaseAsync } from 'expo-sqlite';
 
 import migrations from '../../drizzle/migrations';
+import { seedCommonFoods } from '../data/foods';
 import { seedExercises } from '../data/training';
 import * as schema from './schema';
 
@@ -11,5 +12,6 @@ export const dbReady = (async () => {
   const db = drizzle(await openDatabaseAsync('kiln.db'), { schema });
   await migrate(db, migrations);
   await seedExercises(db);
+  await seedCommonFoods(db);
   return db;
 })();

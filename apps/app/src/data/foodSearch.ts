@@ -1,4 +1,4 @@
-import { type Food, type NewFood, parseOffBarcode, parseOffSearch, parseUsdaSearch } from '@kiln/core';
+import { type Food, type NewFood, parseOffBarcode, parseOffSearch, parseUsdaSearch, rankFoodResults } from '@kiln/core';
 
 import { supabase } from '../db/supabase';
 import { findFoodBySource, saveFood, searchLocalFoods } from './foods';
@@ -14,17 +14,43 @@ async function callFunction(query: string): Promise<{ usda?: unknown; off?: unkn
   return error || data === null || typeof data !== 'object' ? null : data;
 }
 
-/** Local matches first, then remote ones not already saved locally. Remote needs 2–100 characters. */
+// Upstream results per query, so retyping or backspacing costs no request (OFF allows 10 searches a minute).
+// The promise is stored, so a debounced search and an Enter for the same query share one request. Offline isn't kept.
+const CACHE_MS = 5 * 60_000;
+const CACHE_MAX = 50;
+const cache = new Map<string, { at: number; remote: Promise<NewFood[] | null> }>();
+
+export const clearFoodSearchCache = () => cache.clear();
+
+function fetchRemote(term: string): Promise<NewFood[] | null> {
+  const key = term.toLowerCase().replace(/\s+/g, ' ');
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.remote;
+  const remote = callFunction(new URLSearchParams({ q: term }).toString()).then((res) => {
+    if (!res) cache.delete(key);
+    return res && rankFoodResults([...parseUsdaSearch(res.usda), ...parseOffSearch(res.off)], term);
+  });
+  cache.delete(key); // re-insert at the end: Map order is age order
+  cache.set(key, { at: Date.now(), remote });
+  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
+  return remote;
+}
+
+const sameFood = (f: NewFood) => `${f.name.trim().toLowerCase()}|${(f.brand ?? '').trim().toLowerCase()}`;
+
+/** Local matches, then ranked remote ones not already saved (same source id, or same name and brand). Remote needs 2–100 characters. */
 export async function searchFoods(db: Db, q: string): Promise<{ local: Food[]; remote: NewFood[]; offline: boolean }> {
   const local = await searchLocalFoods(db, q);
   const term = q.trim();
   if (term.length < 2 || term.length > 100) return { local, remote: [], offline: false };
 
-  const res = await callFunction(new URLSearchParams({ q: term }).toString());
-  if (!res) return { local, remote: [], offline: true };
+  const found = await fetchRemote(term);
+  if (!found) return { local, remote: [], offline: true };
+  const shown = new Set(local.map(sameFood));
   const remote: NewFood[] = [];
-  for (const f of [...parseUsdaSearch(res.usda), ...parseOffSearch(res.off)]) {
-    if (f.source_id === null || !(await findFoodBySource(db, f.source, f.source_id))) remote.push(f);
+  for (const f of found) {
+    if (shown.has(sameFood(f)) || (f.source_id !== null && (await findFoodBySource(db, f.source, f.source_id)))) continue;
+    remote.push(f);
   }
   return { local, remote, offline: false };
 }

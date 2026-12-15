@@ -85,7 +85,7 @@ Deno.test('?q= calls both upstreams in parallel with the right URLs; the key is 
 
   const usda = new URL(t.calls[0]!.url);
   assertEquals(usda.origin + usda.pathname, 'https://api.nal.usda.gov/fdc/v1/foods/search');
-  assertEquals(Object.fromEntries(usda.searchParams), { query: 'chicken breast', dataType: 'Foundation,SR Legacy', pageSize: '25' });
+  assertEquals(Object.fromEntries(usda.searchParams), { query: 'chicken breast', dataType: 'Foundation,SR Legacy', pageSize: '50' });
   assertEquals(t.calls[0]!.headers['x-api-key'], KEY);
 
   const off = new URL(t.calls[1]!.url);
@@ -93,6 +93,7 @@ Deno.test('?q= calls both upstreams in parallel with the right URLs; the key is 
   assertEquals(Object.fromEntries(off.searchParams), {
     q: 'chicken breast',
     page_size: '25',
+    sort_by: '-popularity_key',
     fields: 'code,product_name,brands,nutriments,serving_quantity',
   });
   assertStringIncludes(t.calls[1]!.headers['user-agent']!, 'Kiln/');
