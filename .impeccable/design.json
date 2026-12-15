@@ -70,25 +70,15 @@
       },
       "accent": {
         "role": "primary",
-        "displayName": "Signal Blue",
-        "tonalRamp": [
-          "#0F1D33",
-          "#18305A",
-          "#234683",
-          "#2A62C9",
-          "#4680E6",
-          "#5B9BFF",
-          "#94BEFF",
-          "#D3E4FF"
-        ]
+        "displayName": "Accent (Cream)"
       },
       "on-accent": {
         "role": "primary",
-        "displayName": "On Signal Blue"
+        "displayName": "On Accent"
       },
       "accent-on-cream": {
         "role": "primary",
-        "displayName": "Signal Blue on Cream"
+        "displayName": "Accent on Cream"
       },
       "scrim": {
         "role": "neutral",
@@ -157,7 +147,7 @@
         "value": "600px"
       }
     ],
-    "focusRing": "outline: 2px solid #5B9BFF; outline-offset: 2px (keyboard focus only)"
+    "focusRing": "outline: 2px solid #ECE8DF; outline-offset: 2px; box-shadow: 0 0 0 6px #0A0A0B (keyboard focus only)"
   },
   "components": [
     {
@@ -182,7 +172,7 @@
       "refersTo": "button-cream",
       "description": "Leads on dark (Save in a sheet, Send code).",
       "html": "<button class=\"ds-btn-cream\">Save</button>",
-      "css": ".ds-btn-cream { min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #ECE8DF; color: #1A1917; font: 600 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-btn-cream:focus-visible { outline: 2px solid #5B9BFF; outline-offset: 2px; }"
+      "css": ".ds-btn-cream { min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #ECE8DF; color: #1A1917; font: 600 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-btn-cream:focus-visible { outline: 2px solid #ECE8DF; outline-offset: 2px; box-shadow: 0 0 0 6px #0A0A0B; }"
     },
     {
       "name": "Dark Button",
@@ -190,7 +180,7 @@
       "refersTo": "button-dark",
       "description": "Leads on cream (Start meal, Set targets).",
       "html": "<button class=\"ds-btn-dark\">+ Start meal</button>",
-      "css": ".ds-btn-dark { min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #1A1917; color: #ECE8DF; font: 600 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-btn-dark:focus-visible { outline: 2px solid #5B9BFF; outline-offset: 2px; }"
+      "css": ".ds-btn-dark { min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #1A1917; color: #ECE8DF; font: 600 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-btn-dark:focus-visible { outline: 2px solid #ECE8DF; outline-offset: 2px; box-shadow: 0 0 0 6px #0A0A0B; }"
     },
     {
       "name": "Sand Button",
@@ -198,7 +188,7 @@
       "refersTo": "button-sand",
       "description": "The action inside a dark tile (Add food).",
       "html": "<button class=\"ds-btn-sand\">+ Add food</button>",
-      "css": ".ds-btn-sand { min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #3A342B; color: #ECE8DF; font: 600 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-btn-sand:focus-visible { outline: 2px solid #5B9BFF; outline-offset: 2px; }"
+      "css": ".ds-btn-sand { min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #3A342B; color: #ECE8DF; font: 600 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-btn-sand:focus-visible { outline: 2px solid #ECE8DF; outline-offset: 2px; box-shadow: 0 0 0 6px #0A0A0B; }"
     },
     {
       "name": "Quiet Button",
@@ -212,17 +202,17 @@
       "name": "Add Icon Button",
       "kind": "button",
       "refersTo": "icon-button-primary",
-      "description": "The screen's one blue action: start a meal now.",
+      "description": "The screen's one accent action: start a meal now.",
       "html": "<button class=\"ds-icon-primary\" aria-label=\"Start a meal now\">+</button>",
-      "css": ".ds-icon-primary { width: 44px; height: 44px; border: none; border-radius: 999px; background: #5B9BFF; color: #0A0A0B; font: 600 22px/22px system-ui, -apple-system, Roboto, sans-serif; }"
+      "css": ".ds-icon-primary { width: 44px; height: 44px; border: none; border-radius: 999px; background: #ECE8DF; color: #1A1917; font: 600 22px/22px system-ui, -apple-system, Roboto, sans-serif; }"
     },
     {
       "name": "Field",
       "kind": "input",
       "refersTo": "field-input",
-      "description": "Caption label over an input; focus or invalid turns the border blue.",
+      "description": "Caption label over an input; focus or invalid turns the border cream.",
       "html": "<label class=\"ds-field\"><span>Time</span><input value=\"6:30 PM\"></label>",
-      "css": ".ds-field { display: grid; gap: 8px; color: #8E8C88; font: 500 12px/16px system-ui, -apple-system, Roboto, sans-serif; } .ds-field input { height: 48px; padding: 0 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.07); background: #0A0A0B; color: #F4F2EE; font: 400 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-field input:focus { outline: none; border-color: #5B9BFF; }"
+      "css": ".ds-field { display: grid; gap: 8px; color: #8E8C88; font: 500 12px/16px system-ui, -apple-system, Roboto, sans-serif; } .ds-field input { height: 48px; padding: 0 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.07); background: #0A0A0B; color: #F4F2EE; font: 400 16px/22px system-ui, -apple-system, Roboto, sans-serif; } .ds-field input:focus { outline: none; border-color: #ECE8DF; }"
     },
     {
       "name": "Tab Bar",
@@ -235,11 +225,11 @@
   ],
   "narrative": {
     "northStar": "The Instrument Panel",
-    "overview": "Kiln is a stack of soft dark tiles on a near-black board. Each screen has one cream card, the thing to look at or do first; on Today that is the calorie card, a solid ring beside the kcal left. Everything else is a dark tile ranked by type size and weight.\n\nThe palette is black and cream. Sand gives quiet emphasis (macro rings, meal times, Add food). Signal blue is the single accent: the primary action, over target, errors and keyboard focus.",
+    "overview": "Kiln is a stack of soft dark tiles on a near-black board. Each screen has one cream card, the thing to look at or do first; on Today that is the calorie card, a solid ring beside the kcal left. Everything else is a dark tile ranked by type size and weight.\n\nThe palette is black and cream. Sand gives quiet emphasis (macro rings, meal times, Add food). There is no other hue: the accent is cream (espresso on the cream card), for the primary action, over target, errors and keyboard focus.",
     "keyCharacteristics": [
       "A near-black board; every surface is a 26px tile with a hairline edge.",
       "One cream card per screen; cream also marks the selected day, tab and option.",
-      "Sand for secondary emphasis; blue only for action, over, error and focus.",
+      "Sand for secondary emphasis; the accent (cream) only for action, over, error and focus.",
       "One family, the platform sans, with tabular numbers on every figure.",
       "Progress is a solid ring.",
       "Pills and round buttons; touch targets are at least 44px."
@@ -252,7 +242,7 @@
       },
       {
         "name": "The One Voice Rule",
-        "body": "Blue appears only for the primary action, over target, errors and keyboard focus. Selected states are cream; secondary emphasis is sand.",
+        "body": "The accent (cream on dark, on-cream-muted on cream) appears only for the primary action, over target, errors and keyboard focus. Selected states are cream; secondary emphasis is sand.",
         "section": "colors"
       },
       {
@@ -277,21 +267,21 @@
       },
       {
         "name": "The Focus Rule",
-        "body": "Every pressable shows the 2px blue ring via `ring()` from `ui.tsx`, only when focus came from the keyboard.",
+        "body": "Every pressable shows the 2px cream ring over a 6px board-dark halo via `ring()` from `ui.tsx`, only when focus came from the keyboard.",
         "section": "components"
       }
     ],
     "dos": [
       "**Do** lead each screen with one cream tile.",
       "**Do** build from `ui.tsx` (Tile, Button, IconButton, Ring, Icon, Field, Sheet) and extend it when something is missing.",
-      "**Do** use sand for secondary emphasis and keep blue to its four roles.",
+      "**Do** use sand for secondary emphasis and keep the accent to its four roles.",
       "**Do** state ring values in words beside the ring.",
       "**Do** show times as 12-hour and accept 12- or 24-hour input.",
       "**Do** check new screens at 360px and 1280px."
     ],
     "donts": [
       "**Don't** add a second cream card to a screen.",
-      "**Don't** use blue for decoration or selected states.",
+      "**Don't** use the accent for decoration, or add a new hue.",
       "**Don't** add shadows to tiles or square corners to buttons.",
       "**Don't** write raw colours outside `theme.ts` or add a new font.",
       "**Don't** show a control that does nothing without marking it disabled."

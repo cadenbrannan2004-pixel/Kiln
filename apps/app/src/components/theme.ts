@@ -3,9 +3,9 @@ import type { TextStyle } from 'react-native';
 /**
  * Kiln tokens. The only place raw colours live.
  * Near-black board with dark tiles, cream for the one thing that leads each screen,
- * sand for quiet emphasis, and blue as the single accent.
+ * sand for quiet emphasis. No hue beyond these: the accent reuses cream on dark and espresso on cream.
  * Contrast: ink on tile 15.7:1 · inkMuted on tile 5.2:1 · sand on tile 8.8:1 ·
- * onCream 14.4:1 · onCreamMuted 5.3:1 · accent on board 7.1:1 · accentOnCream 4.7:1.
+ * onCream 14.4:1 · onCreamMuted 5.3:1 · accent on board 16.2:1 (tile 14.4:1) · accentOnCream 5.3:1.
  */
 export const colors = {
   board: '#0A0A0B', // screen background
@@ -27,9 +27,9 @@ export const colors = {
   sand: '#C9B596', // macro rings, meal times
   sandDeep: '#3A342B', // sand pill fill (cream text on it is 10:1)
 
-  accent: '#5B9BFF', // the add button, over-target, errors, focus rings
-  onAccent: '#0A0A0B', // text and icons on an accent fill
-  accentOnCream: '#2A62C9', // the accent where it sits on cream
+  accent: '#ECE8DF', // = cream: the add button, over-target, errors, focus rings
+  onAccent: '#1A1917', // = onCream: text and icons on an accent fill
+  accentOnCream: '#625E57', // = onCreamMuted: the accent where it sits on cream (over target)
 
   scrim: 'rgba(0, 0, 0, 0.6)',
 } as const;
