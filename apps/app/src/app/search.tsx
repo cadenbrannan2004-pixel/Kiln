@@ -1,6 +1,6 @@
 import type { Food, NewFood } from '@kiln/core';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,7 +17,7 @@ import { logFood } from '../data/log';
 import { listMealTemplates, logMealTemplate, type MealTemplateView } from '../data/meals';
 import { dbReady } from '../db/client';
 
-/** Results of the last submitted search; `q` is the term it ran for. */
+/** Results of the last online search; `q` is the term it ran for. Kept on screen while the next one runs. */
 type Remote = { q: string; foods: NewFood[]; offline: boolean };
 
 export default function SearchScreen() {
@@ -32,23 +32,14 @@ export default function SearchScreen() {
   const [logging, setLogging] = useState(false);
   const [local, setLocal] = useState<Food[]>([]);
   const [remote, setRemote] = useState<Remote | null>(null);
-  const [searching, setSearching] = useState(false);
   const [picked, setPicked] = useState<PickedFood | null>(null);
   const [error, setError] = useState<string | null>(null);
   const localReq = useRef(0);
   const remoteReq = useRef(0);
 
   const term = query.trim();
+  const canSearchOnline = term.length >= 2 && term.length <= 100;
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
-
-  // A new term drops a search still running for the old one, so its results never land under the new term.
-  const changeQuery = (q: string) => {
-    setQuery(q);
-    if (q.trim() === term) return;
-    remoteReq.current++;
-    setSearching(false);
-    if (q.trim() === '') setLocal([]);
-  };
 
   // Both lists reload on focus too, so a food created, edited or deleted on its own screen shows at once.
   useFocusEffect(
@@ -71,7 +62,7 @@ export default function SearchScreen() {
     }, []),
   );
 
-  // Saved foods filter as you type; the online sources only run on submit (Open Food Facts allows 10 a minute).
+  // Saved and everyday foods filter on every keystroke; online search waits for a 400 ms pause (or Enter).
   useFocusEffect(
     useCallback(() => {
       const id = ++localReq.current; // also drops a lookup still running for an older term
@@ -87,22 +78,24 @@ export default function SearchScreen() {
     }, [term]),
   );
 
-  const handleSubmit = async () => {
-    if (term === '' || searching) return;
+  // Only the newest request lands. Repeats come from searchFoods' cache, so Enter then the debounce costs one request.
+  const searchOnline = useCallback(async (q: string) => {
     const id = ++remoteReq.current;
-    setSearching(true);
-    setError(null);
     try {
-      const r = await searchFoods(await dbReady, term);
-      if (remoteReq.current !== id) return;
-      setLocal(r.local);
-      setRemote({ q: term, foods: r.remote, offline: r.offline });
+      const r = await searchFoods(await dbReady, q);
+      if (remoteReq.current === id) setRemote({ q, foods: r.remote, offline: r.offline });
     } catch {
-      if (remoteReq.current === id) setError('Could not search right now.');
-    } finally {
-      if (remoteReq.current === id) setSearching(false);
+      if (remoteReq.current !== id) return;
+      setError('Could not search right now.');
+      setRemote({ q, foods: [], offline: true });
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!canSearchOnline) return;
+    const t = setTimeout(() => void searchOnline(term), 400);
+    return () => clearTimeout(t);
+  }, [term, canSearchOnline, searchOnline]);
 
   const handleAdd = async (grams: number) => {
     if (!target || !picked) return;
@@ -128,10 +121,8 @@ export default function SearchScreen() {
     }
   };
 
-  const shown = remote && remote.q === term ? remote : null;
-  const usda = shown?.foods.filter((f) => f.source === 'usda') ?? [];
-  const off = shown?.foods.filter((f) => f.source === 'off') ?? [];
-  const nothing = local.length === 0 && usda.length === 0 && off.length === 0;
+  const online = canSearchOnline ? remote : null; // may be for an older term while the next search runs
+  const pending = canSearchOnline && remote?.q !== term;
 
   return (
     <View style={styles.screen}>
@@ -158,29 +149,18 @@ export default function SearchScreen() {
           </Tile>
         ) : (
           <>
-            <View style={styles.searchRow}>
-              <View style={styles.flex}>
-                <Field
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoFocus
-                  label="Search foods"
-                  maxLength={100}
-                  onChangeText={changeQuery}
-                  onSubmitEditing={() => void handleSubmit()}
-                  placeholder="Chicken breast, oats, a brand…"
-                  returnKeyType="search"
-                  value={query}
-                />
-              </View>
-              <Button
-                disabled={term === '' || searching}
-                label="Search"
-                onPress={() => void handleSubmit()}
-                style={styles.searchButton}
-                variant="cream"
-              />
-            </View>
+            <Field
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoFocus
+              label="Search foods"
+              maxLength={100}
+              onChangeText={setQuery}
+              onSubmitEditing={() => canSearchOnline && void searchOnline(term)}
+              placeholder="Chicken breast, oats, a brand…"
+              returnKeyType="search"
+              value={query}
+            />
 
             <View style={styles.links}>
               <Button label="Scan barcode" onPress={() => router.push({ pathname: '/scan', params })} variant="raised" />
@@ -219,24 +199,20 @@ export default function SearchScreen() {
               )
             ) : (
               <>
-                {local.length ? <FoodSection foods={local} onPick={setPicked} title="Saved foods" /> : null}
-                {searching ? (
+                {local.length ? <FoodSection foods={local} onPick={setPicked} title="Common and saved" /> : null}
+                {pending ? (
                   <View accessibilityLiveRegion="polite" style={styles.loading}>
                     <ActivityIndicator color={colors.inkMuted} />
-                    <Text style={[type.small, styles.muted]}>Searching USDA and Open Food Facts…</Text>
+                    <Text style={[type.small, styles.muted]}>Searching online…</Text>
                   </View>
-                ) : shown?.offline ? (
-                  <Note>Can&apos;t reach USDA or Open Food Facts right now, so only your saved foods are shown.</Note>
-                ) : shown && term.length < 2 ? (
-                  <Note>Type at least 2 letters to search USDA and Open Food Facts.</Note>
-                ) : shown ? (
-                  <>
-                    {usda.length ? <FoodSection foods={usda} onPick={setPicked} title="USDA" /> : null}
-                    {off.length ? <FoodSection foods={off} onPick={setPicked} title="Open Food Facts" /> : null}
-                    {nothing ? <Note>{`No foods match “${term}”.`}</Note> : null}
-                  </>
-                ) : local.length === 0 ? (
-                  <Note>No saved foods match. Press Search to look in USDA and Open Food Facts.</Note>
+                ) : null}
+                {online?.foods.length ? <FoodSection foods={online.foods} onPick={setPicked} title="Online" /> : null}
+                {!canSearchOnline ? (
+                  local.length === 0 ? <Note>Type at least 2 letters to search online.</Note> : null
+                ) : pending ? null : online?.offline ? (
+                  <Note>Can&apos;t reach USDA or Open Food Facts right now, so only your saved and everyday foods are shown.</Note>
+                ) : local.length === 0 && online?.foods.length === 0 ? (
+                  <Note>{`No foods match “${term}”.`}</Note>
                 ) : null}
               </>
             )}
@@ -251,7 +227,7 @@ export default function SearchScreen() {
           onAdd={handleAdd}
           onClose={() => setPicked(null)}
           onEdit={
-            'id' in picked
+            'id' in picked && picked.user_id !== null // the shared everyday foods aren't editable
               ? () => {
                   setPicked(null);
                   router.push(`/food/${picked.id}`);
@@ -283,11 +259,13 @@ function FoodSection({ title, foods, onPick }: { title: string; foods: PickedFoo
       <View style={styles.list}>
         {foods.map((f, i) => {
           const kcal = `${formatInt(f.kcal_100g)} kcal / 100 g`;
+          const from = f.brand ?? (f.source === 'custom' ? null : f.source === 'usda' ? 'USDA' : 'Open Food Facts');
+          const detail = [from, `${formatInt(f.protein_100g)} g protein`].filter(Boolean).join(' · ');
           return (
             <Pressable
               key={foodKey(f, i)}
               accessibilityHint="Choose an amount and add it"
-              accessibilityLabel={`${f.name}${f.brand ? `, ${f.brand}` : ''}, ${kcal}`}
+              accessibilityLabel={`${f.name}, ${detail}, ${kcal}`}
               accessibilityRole="button"
               onPress={() => onPick(f)}
               style={(state) => {
@@ -299,11 +277,9 @@ function FoodSection({ title, foods, onPick }: { title: string; foods: PickedFoo
                 <Text numberOfLines={2} style={[type.body, styles.ink]}>
                   {f.name}
                 </Text>
-                {f.brand ? (
-                  <Text numberOfLines={1} style={[type.caption, styles.muted]}>
-                    {f.brand}
-                  </Text>
-                ) : null}
+                <Text numberOfLines={1} style={[type.caption, styles.muted]}>
+                  {detail}
+                </Text>
               </View>
               <Text style={[type.caption, tabular, styles.soft]}>{kcal}</Text>
             </Pressable>
@@ -325,8 +301,6 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, marginBottom: space.sm },
-  searchRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
-  searchButton: { minHeight: 48 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   start: { alignSelf: 'flex-start' },
   section: { gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.sm },

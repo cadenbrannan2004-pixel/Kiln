@@ -40,11 +40,12 @@ export function makeHandler({ fetch, verifyUser, usdaKey, timeoutMs = 8000 }: De
 
   const usda = (q: string) =>
     get(
-      `https://api.nal.usda.gov/fdc/v1/foods/search?${new URLSearchParams({ query: q, dataType: 'Foundation,SR Legacy', pageSize: '25' })}`,
+      `https://api.nal.usda.gov/fdc/v1/foods/search?${new URLSearchParams({ query: q, dataType: 'Foundation,SR Legacy', pageSize: '50' })}`,
       { 'X-Api-Key': usdaKey },
     );
+  // Most-scanned products first (`-` = descending); the app ranks the page by relevance afterwards.
   const offSearch = (q: string) =>
-    get(`https://search.openfoodfacts.org/search?${new URLSearchParams({ q, page_size: '25', fields: OFF_FIELDS })}`, {
+    get(`https://search.openfoodfacts.org/search?${new URLSearchParams({ q, page_size: '25', sort_by: '-popularity_key', fields: OFF_FIELDS })}`, {
       'User-Agent': USER_AGENT,
     });
   // OFF answers an unknown barcode with 404 + `{ status: 0 }`: that's an answer, not a failure.

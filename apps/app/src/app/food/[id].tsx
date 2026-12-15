@@ -12,7 +12,7 @@ import { dbReady } from '../../db/client';
 
 const SOURCE = { custom: 'Your own food', usda: 'From USDA', off: 'From Open Food Facts' } as const;
 
-/** `/food/<id>`: edit or delete a saved food. A deleted or unknown id is "not found" (`getFood` keeps deleted rows for old logs). */
+/** `/food/<id>`: edit or delete a saved food. A deleted, unknown or shared everyday food (no `user_id`) is "not found" (`getFood` keeps deleted rows for old logs). */
 export default function EditFoodScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,7 +25,7 @@ export default function EditFoodScreen() {
     void (async () => {
       try {
         const f = await getFood(await dbReady, id);
-        if (live) setFound({ id, food: f && !f.deleted_at ? f : null });
+        if (live) setFound({ id, food: f && !f.deleted_at && f.user_id !== null ? f : null });
       } catch {
         if (live) setFound({ id, food: null, failed: true });
       }
