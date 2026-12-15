@@ -22,7 +22,10 @@ import { colors, radius, space, type } from './theme';
 // react-native-web also reports `focused` and `hovered`; native only `pressed`.
 export type PressState = PressableStateCallbackType & { focused?: boolean; hovered?: boolean };
 
+// Dark | cream | dark: the outline paints over a 6px board shadow, so the ring separates
+// from any fill (cream or dark) on any surface (board, tile or the cream card).
 export const focusRing: ViewStyle = {
+  boxShadow: `0 0 0 6px ${colors.board}`,
   outlineColor: colors.accent,
   outlineStyle: 'solid',
   outlineWidth: 2,

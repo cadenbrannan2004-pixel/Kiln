@@ -1,6 +1,6 @@
 ---
 name: Kiln
-description: Dark tiles on a near-black board, one cream card that leads each screen, sand for quiet emphasis and a single blue accent.
+description: Dark tiles on a near-black board, one cream card that leads each screen, sand for quiet emphasis; the accent reuses cream, no other hue.
 colors:
   board: "#0A0A0B"
   tile: "#19191B"
@@ -18,9 +18,9 @@ colors:
   cream-edge: "rgba(26, 25, 23, 0.25)"
   sand: "#C9B596"
   sand-deep: "#3A342B"
-  accent: "#5B9BFF"
-  on-accent: "#0A0A0B"
-  accent-on-cream: "#2A62C9"
+  accent: "#ECE8DF"
+  on-accent: "#1A1917"
+  accent-on-cream: "#625E57"
   scrim: "rgba(0, 0, 0, 0.6)"
 typography:
   large-title:
@@ -175,12 +175,12 @@ components:
 
 **North star: the instrument panel.** Kiln is a stack of soft dark tiles on a near-black board, like a well-made gym app or a coffee machine's dial screen. Each screen has **one cream card**, the thing to look at or do first. On Today that's the calorie card. Everything else is a dark tile, ranked by type size and weight.
 
-The palette is black and cream. Sand (a light brown) gives quiet emphasis without shouting: macro rings, meal times, the "Add food" pill. Signal blue is the single accent, kept for the one primary action (the round "+"), going over a target, errors and keyboard focus.
+The palette is black and cream. Sand (a light brown) gives quiet emphasis without shouting: macro rings, meal times, the "Add food" pill. There is no other hue. The accent is cream itself (espresso on the cream card), kept for the one primary action (the round "+"), going over a target, errors and keyboard focus.
 
 **Key characteristics**
 - A near-black board; every surface on it is a rounded tile (26px radius) with a hairline edge.
 - One cream card per screen. Cream also marks "you are here": the selected day, the active tab, the chosen option.
-- Sand for secondary emphasis; blue only in the roles listed below.
+- Sand for secondary emphasis; the accent only in the roles listed below.
 - One family, the platform sans, with tabular numbers on every figure.
 - Progress is a solid ring: big inside the cream card, small on each macro tile.
 - Pills and round buttons, never square ones; every touch target is at least 44px.
@@ -204,9 +204,9 @@ The palette is black and cream. Sand (a light brown) gives quiet emphasis withou
 - **Sand-deep** `#3A342B`: the fill of the sand pill and the macro ring track.
 
 ### Accent
-- **Signal blue** `#5B9BFF` (7.1:1 on board), chosen by the owner. **Accent-on-cream** `#2A62C9` is the same voice where it sits on cream (4.7:1).
+- **Accent** = cream `#ECE8DF` (16.2:1 on board, 14.4:1 on tile) with **on-accent** `#1A1917` on its fill. **Accent-on-cream** = on-cream-muted `#625E57` where it sits on the cream card (5.3:1). No new hue: the owner dropped the earlier blue to keep Kiln warm and neutral (card 041).
 
-**The One Voice Rule.** Blue appears in exactly four roles: the primary action, an over-target state, an error and the keyboard focus ring. Anything else is cream, sand or grey.
+**The One Voice Rule.** The accent appears in exactly four roles: the primary action, an over-target state, an error and the keyboard focus ring. Anything else is cream, sand or grey.
 
 **The Theme Rule.** Raw colours live only in `apps/app/src/components/theme.ts`. Screens and components use the tokens.
 
@@ -248,29 +248,29 @@ Tiles 26px; inputs 16px; small pressed areas 10px; buttons, chips and the tab ba
 All shared pieces live in `apps/app/src/components/ui.tsx`. New screens reuse them instead of styling from scratch.
 
 - **Tile / Tile cream**: the surface for everything. One cream tile per screen.
-- **Button**: `cream` (leads on dark, e.g. Save in a sheet), `dark` (leads on cream, e.g. Start meal), `sand` (the action inside a dark tile, e.g. Add food), `raised`, `quiet` (bare text, e.g. Cancel), `quietOnCream`, `outlineOnCream` (e.g. the time chip), and `primary` (blue, rare).
+- **Button**: `cream` (leads on dark, e.g. Save in a sheet), `dark` (leads on cream, e.g. Start meal), `sand` (the action inside a dark tile, e.g. Add food), `raised`, `quiet` (bare text, e.g. Cancel), `quietOnCream`, `outlineOnCream` (e.g. the time chip), and `primary` (accent, rare).
 - **IconButton**: 44px round; `raised` by default, `primary` for the screen's one add action.
 - **Ring**: a solid progress ring with optional centred content.
 - **Icon**: stroke icons on a 24 grid (plus, calendar, food, lift, progress, me, clock, left, right).
-- **Field**: caption label over an input; the focused or invalid border turns blue. Optional hint line.
+- **Field**: caption label over an input; the focused or invalid border turns to the accent (cream). Optional hint line.
 - **Sheet**: bottom sheet on phones, a centred panel at 600px and up.
 - **TabBar** (`TabBar.tsx`): the floating pill bar. The active tab is a cream pill with its label; tabs for screens that don't exist yet show dimmed and disabled.
 - **TodayHeader**, **DaySummaryHeader** (cream calorie card + macro tiles), **MealSection** (timed meal tile + the cream Next meal card), **MealTimeModal**, **DatePickerModal**, **EntryEditModal**, **SaveMealModal**.
 
-**The Focus Rule.** Keyboard focus draws a 2px blue ring offset by 2px (`ring()` in `ui.tsx`), shown only when focus came from the keyboard. Every pressable takes it.
+**The Focus Rule.** Keyboard focus draws a 2px cream ring offset by 2px over a 6px board-dark halo, so it reads dark | cream | dark and separates from any fill on any surface, the cream card included (`ring()` in `ui.tsx`), shown only when focus came from the keyboard. Every pressable takes it.
 
 ## Do's and Don'ts
 
 ### Do:
 - Lead each screen with one cream tile, and put the next obvious action on it.
-- Use sand for "secondary but important"; save blue for its four roles.
+- Use sand for "secondary but important"; save the accent for its four roles.
 - Show progress as a ring, and state the number beside it in words ("1,058 kcal left").
 - Keep times in 12-hour form for display ("6:42 PM"), and accept 12- or 24-hour input.
 - Give every icon-only control an accessible label.
 
 ### Don't:
 - Don't add a second cream card on the same screen.
-- Don't use blue for decoration, links or selected states (selected is cream).
+- Don't use the accent for decoration or links, and don't add a new hue.
 - Don't add shadows to tiles or square corners to buttons.
 - Don't introduce a new font, or raw colours outside `theme.ts`.
 - Don't show a tab, button or link that does nothing without marking it disabled.
