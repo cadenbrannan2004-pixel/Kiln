@@ -128,9 +128,14 @@ function YearGrid({ grid }: { grid: ConsistencyGrid }) {
           showsHorizontalScrollIndicator={false}
         >
           <View style={styles.year}>
-            <View style={[styles.monthLabels, { width: pitch * grid.weeks.length }]}>
+            <View style={[styles.monthLabels, { width: pitch * grid.weeks.length - GAP }]}>
               {grid.months.map((m) => (
-                <Text key={m.week} style={[type.caption, styles.muted, styles.monthLabel, { left: m.week * pitch }]}>
+                <Text
+                  key={m.week}
+                  numberOfLines={1}
+                  // A label in the last two columns would run past the grid's right edge: pin it there instead.
+                  style={[type.caption, styles.muted, styles.monthLabel, m.week >= grid.weeks.length - 2 ? { right: 0 } : { left: m.week * pitch }]}
+                >
                   {m.label}
                 </Text>
               ))}
