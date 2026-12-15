@@ -15,7 +15,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 040 Goal, weight check-in, weekly trend adjustment | Claude | task/040-goals-weight-checkin | PR #52 open, awaiting Neon review |
+| 040 Goal, weight check-in, weekly trend adjustment | Claude | task/040-goals-weight-checkin | PR #52 open, review fixes pushed, awaiting Neon re-check |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then

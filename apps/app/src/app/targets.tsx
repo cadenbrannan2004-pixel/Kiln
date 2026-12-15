@@ -190,8 +190,8 @@ export default function TargetsScreen() {
   const trend: WeightTrend | undefined = weightTrend(rows, goalFields, today);
   const suggestion = saved && trend ? suggestTargets({ ...saved, ...goalFields }, trend.avgKg, today) : undefined;
   const inUse = !!suggestion && !!current && (Object.keys(suggestion) as MacroKey[]).every((k) => suggestion[k] === current[k]);
-  // Weekly: quiet for 7 days after targets change, so an applied nudge isn't offered again before the trend can move.
-  const checkIn = trend?.adjustment?.deltaKcal && (!current || current.effective_from <= localDate(7)) ? trend.adjustment : undefined;
+  // Weekly, on saved targets only: quiet for 7 days after they change, so an applied nudge isn't offered again before the trend can move.
+  const checkIn = trend?.adjustment?.deltaKcal && current && current.effective_from <= localDate(7) ? trend.adjustment : undefined;
 
   const reloadWeights = async () => setRows(await listBodyweight(await dbReady));
 
@@ -413,8 +413,7 @@ export default function TargetsScreen() {
               disabled={pending}
               label={`Apply ${signedKcal(checkIn.deltaKcal)} kcal`}
               onPress={() => {
-                const base = current ?? suggestion;
-                if (base && trend) void applyTargets(macrosForKcal(base.kcal + checkIn.deltaKcal, trend.avgKg));
+                if (current && trend) void applyTargets(macrosForKcal(current.kcal + checkIn.deltaKcal, trend.avgKg));
               }}
               style={styles.start}
               variant="sand"

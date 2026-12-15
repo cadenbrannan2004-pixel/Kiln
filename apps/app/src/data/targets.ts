@@ -16,10 +16,10 @@ import {
   type TrendAdjustment,
   weeklyTrendAdjustment,
 } from '@kiln/core';
-import { and, desc, eq, gte, isNull } from 'drizzle-orm';
+import { desc, eq, isNull } from 'drizzle-orm';
 
 import { bodyweight, profile, targets } from '../db/schema';
-import { type Db, localDate, newSyncFields, now } from './rows';
+import { type Db, newSyncFields, now } from './rows';
 
 // Rows were zod-parsed on the way in (here or by sync); reads only narrow the enum types.
 export type ProfileFields = Partial<Pick<Profile, 'sex' | 'birth_year' | 'height_cm' | 'activity_factor' | 'unit_pref' | 'goal' | 'goal_rate_pct'>>;
@@ -56,13 +56,12 @@ export async function latestBodyweight(db: Db): Promise<Bodyweight | undefined> 
   return r;
 }
 
-/** Non-deleted weigh-ins, oldest first; with `days`, only those dated in the last `days` days (today included). */
-export async function listBodyweight(db: Db, days?: number): Promise<Bodyweight[]> {
-  const live = isNull(bodyweight.deleted_at);
+/** Non-deleted weigh-ins, oldest first. */
+export async function listBodyweight(db: Db): Promise<Bodyweight[]> {
   return db
     .select()
     .from(bodyweight)
-    .where(days === undefined ? live : and(live, gte(bodyweight.date, localDate(days - 1))))
+    .where(isNull(bodyweight.deleted_at))
     .orderBy(bodyweight.date, bodyweight.updated_at);
 }
 

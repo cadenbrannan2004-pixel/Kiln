@@ -114,15 +114,14 @@ it('saveProfile stores the goal and pace; a pace on maintain is refused', async 
   expect(await saveProfile(db, user, { goal: 'maintain', goal_rate_pct: null })).toMatchObject({ goal: 'maintain', goal_rate_pct: null });
 });
 
-it('listBodyweight is oldest first, skips deleted rows, and limits to the last N days', async () => {
+it('listBodyweight is oldest first, skips deleted rows', async () => {
   await logBodyweight(db, user, localDate(20), 82);
-  const b = await logBodyweight(db, user, localDate(13), 81);
+  await logBodyweight(db, user, localDate(13), 81);
   await logBodyweight(db, user, localDate(14), 81.5);
-  const c = await logBodyweight(db, user, localDate(0), 80);
+  await logBodyweight(db, user, localDate(0), 80);
   const d = await logBodyweight(db, user, localDate(3), 80.5);
   await db.update(bodyweight).set({ deleted_at: d.updated_at }).where(eq(bodyweight.id, d.id));
   expect((await listBodyweight(db)).map((r) => r.kg)).toEqual([82, 81.5, 81, 80]);
-  expect(await listBodyweight(db, 14)).toEqual([b, c]);
 });
 
 it('weightTrend: latest, 7-day average, and the check-in once both weeks have 3 weigh-in days', () => {

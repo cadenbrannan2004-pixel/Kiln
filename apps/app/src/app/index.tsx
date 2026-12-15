@@ -58,7 +58,7 @@ export default function TodayScreen() {
     try {
       const db = await dbReady;
       const week = weekOf(targetDate);
-      const [days, p, weights] = await Promise.all([Promise.all(week.map((d) => loadDay(db, d))), loadProfile(db), listBodyweight(db, 14)]);
+      const [days, p, weights] = await Promise.all([Promise.all(week.map((d) => loadDay(db, d))), loadProfile(db), listBodyweight(db)]);
       if (reqId.current !== id) return;
       setUnit(p?.unit_pref ?? 'kg');
       setTrend(weightTrend(weights, p ?? { goal: 'maintain', goal_rate_pct: null }, localDate(0)));
