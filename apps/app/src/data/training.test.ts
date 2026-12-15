@@ -26,6 +26,7 @@ import {
   sessionPrs,
   startSession,
   updateSet,
+  workoutActivityByDay,
 } from './training';
 
 vi.mock('expo-crypto', () => ({ randomUUID: () => crypto.randomUUID() }));
@@ -248,4 +249,30 @@ it('discardSession soft-deletes the session and its sets; listRecentSessions sho
   await expect(getSessionDetail(db, s.id)).rejects.toThrow();
 
   expect(await listRecentSessions(db)).toEqual([expect.objectContaining({ sets: 2, exercises: 1 })]);
+});
+
+it('workoutActivityByDay counts working sets of finished, live sessions by local start date', async () => {
+  expect(await workoutActivityByDay(db, '2026-12-01', '2026-12-31')).toEqual({}); // nothing logged
+  // Local noon, so the local date is the same in every time zone the tests run in.
+  const session = async (day: number, sets: { warmup?: boolean }[], finish = true) => {
+    vi.setSystemTime(new Date(2026, 11, day, 12, clock++ % 60));
+    const s = await startSession(db, user);
+    const logged = [];
+    for (const x of sets) logged.push(await logSet(db, user, { session_id: s.id, exercise_id: bench, kg: 60, reps: 8, is_warmup: x.warmup }));
+    if (finish) await finishSession(db, user, s.id);
+    return { s, logged };
+  };
+  await session(9, [{}]); // before the range
+  await session(10, [{ warmup: true }, {}, {}, {}]); // 3 working sets
+  await session(12, [{}, {}]);
+  const second = await session(12, [{}, {}, {}, {}, {}]);
+  await deleteSet(db, user, second.logged[0]!.id); // 2 + 4 = 6
+  await session(11, [{ warmup: true }]); // warm-ups only: no working sets, no activity
+  const discarded = await session(11, [{}]);
+  await discardSession(db, user, discarded.s.id);
+  await session(13, [{}]); // after the range
+  await session(12, [{}], false); // still active
+
+  expect(await workoutActivityByDay(db, '2026-12-10', '2026-12-12')).toEqual({ '2026-12-10': 3, '2026-12-12': 6 });
+  expect(await workoutActivityByDay(db, '2026-12-09', '2026-12-13')).toMatchObject({ '2026-12-09': 1, '2026-12-13': 1 });
 });

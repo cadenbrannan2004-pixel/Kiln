@@ -7,3 +7,4 @@ export * from './trend';
 export * from './merge';
 export * from './foods';
 export * from './units';
+export * from './streaks';

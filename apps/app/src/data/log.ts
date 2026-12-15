@@ -11,7 +11,7 @@ import {
   type Targets,
   targetsForDate,
 } from '@kiln/core';
-import { and, eq, isNull, notExists } from 'drizzle-orm';
+import { and, between, eq, isNull, notExists, sql } from 'drizzle-orm';
 
 import { food, food_log, meal, targets as targetsTable } from '../db/schema';
 import { type Db, newSyncFields, now } from './rows';
@@ -119,4 +119,15 @@ export async function loadDay(db: Db, date: string): Promise<Day> {
   const targetRows = (await db.select().from(targetsTable).where(isNull(targetsTable.deleted_at))) as Targets[];
   const targets = targetsForDate(targetRows, date);
   return { meals: summaries, total, targets, remaining: targets && remaining(total, targets) };
+}
+
+/** Meals with at least one live entry, per date in [from, to] (inclusive); dates without one are absent. */
+export async function mealActivityByDay(db: Db, from: string, to: string): Promise<Record<string, number>> {
+  const rows = await db
+    .select({ date: meal.date, meals: sql<number>`count(distinct ${meal.id})` })
+    .from(meal)
+    .innerJoin(food_log, and(eq(food_log.meal_id, meal.id), isNull(food_log.deleted_at)))
+    .where(and(isNull(meal.deleted_at), between(meal.date, from, to)))
+    .groupBy(meal.date);
+  return Object.fromEntries(rows.map((r) => [r.date, Number(r.meals)]));
 }

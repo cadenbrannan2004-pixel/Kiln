@@ -81,6 +81,7 @@ typography:
     lineHeight: "14px"
     letterSpacing: "0.9px"
 rounded:
+  xs: "3px"
   sm: "10px"
   md: "16px"
   tile: "26px"
@@ -241,7 +242,7 @@ Depth comes from tone, not shadows: board → tile → raised. The floating tab 
 
 ## Shapes
 
-Tiles 26px; inputs 16px; small pressed areas 10px; buttons, chips and the tab bar are full pills. Rings use round caps.
+Tiles 26px; inputs 16px; small pressed areas and month notches 10px; year notches and legend swatches 3px; buttons, chips and the tab bar are full pills. Rings use round caps.
 
 ## Components
 
@@ -255,6 +256,7 @@ All shared pieces live in `apps/app/src/components/ui.tsx`. New screens reuse th
 - **Field**: caption label over an input; the focused or invalid border turns to the accent (cream). Optional hint line.
 - **Sheet**: bottom sheet on phones, a centred panel at 600px and up.
 - **TabBar** (`TabBar.tsx`): the floating pill bar. The active tab is a cream pill with its label; tabs for screens that don't exist yet show dimmed and disabled.
+- **ConsistencyTracker**: a dark tile with the streak headline, a Month | Year radio pill and a notch grid (level 0 track, 1 sand-deep, 2 sand, 3 cream; days out of range a hairline outline). Month is a 7-column calendar with today outlined; Year is 52 week columns that open on the latest weeks. On Today (meals) and Workouts (working sets).
 - **TodayHeader**, **DaySummaryHeader** (cream calorie card + macro tiles), **MealSection** (timed meal tile + the cream Next meal card), **MealTimeModal**, **DatePickerModal**, **EntryEditModal**, **SaveMealModal**.
 
 **The Focus Rule.** Keyboard focus draws a 2px cream ring offset by 2px over a 6px board-dark halo, so it reads dark | cream | dark and separates from any fill on any surface, the cream card included (`ring()` in `ui.tsx`), shown only when focus came from the keyboard. Every pressable takes it.

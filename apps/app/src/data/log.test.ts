@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { food_log, meal, targets } from '../db/schema';
 import { deleteFood, saveFood } from './foods';
-import { deleteLog, deleteMeal, loadDay, logFood, retimeMeal, updateLog } from './log';
+import { deleteLog, deleteMeal, loadDay, logFood, mealActivityByDay, retimeMeal, updateLog } from './log';
 import { type Db, newSyncFields } from './rows';
 import { testDb } from './test-db';
 
@@ -168,4 +168,22 @@ it('deleteMeal deletes the meal and all its entries, and leaves other meals alon
   const d = await loadDay(db, day);
   expect(d.meals.map((m) => [m.number, m.meal.id])).toEqual([[1, b.meal.id]]);
   expect(d.total.kcal).toBe(60);
+});
+
+it('mealActivityByDay counts live meals with a live entry per date, inclusive of both ends', async () => {
+  expect(await mealActivityByDay(db, '2026-12-01', '2026-12-31')).toEqual({}); // empty db
+  const log = (date: string, minute: number, grams = 50) => logFood(db, user, at(minute, date), { food_id: foodId, grams });
+  const breakfast = await log('2026-12-10', 480);
+  await logFood(db, user, { meal_id: breakfast.meal.id }, { food_id: foodId, grams: 20 }); // 2 entries, still 1 meal
+  await log('2026-12-10', 750);
+  await log('2026-12-10', 1110);
+  await log('2026-12-12', 480);
+  const emptied = await log('2026-12-12', 750);
+  await deleteLog(db, emptied.log.id); // its meal goes with it
+  const dropped = await log('2026-12-13', 480);
+  await deleteMeal(db, dropped.meal.id);
+  await log('2026-12-09', 480); // before the range
+  await log('2026-12-14', 480); // after it
+  expect(await mealActivityByDay(db, '2026-12-10', '2026-12-13')).toEqual({ '2026-12-10': 3, '2026-12-12': 1 });
+  expect(await mealActivityByDay(db, '2026-12-09', '2026-12-14')).toMatchObject({ '2026-12-09': 1, '2026-12-14': 1 });
 });

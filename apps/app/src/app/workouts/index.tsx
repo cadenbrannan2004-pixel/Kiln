@@ -1,16 +1,34 @@
-import type { WorkoutSession } from '@kiln/core';
+import { gridRange, type WorkoutSession } from '@kiln/core';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ConsistencyTracker } from '../../components/ConsistencyTracker';
 import { TabBar } from '../../components/TabBar';
 import { colors, layout, radius, space, tabular, type } from '../../components/theme';
 import { Button, ErrorText, ring, Tile, type PressState } from '../../components/ui';
-import { getActiveSession, listRecentSessions, listWorkoutTemplates, type SessionSummary, type WorkoutTemplateView } from '../../data/training';
+import { localDate } from '../../data/rows';
+import {
+  getActiveSession,
+  listRecentSessions,
+  listWorkoutTemplates,
+  type SessionSummary,
+  type WorkoutTemplateView,
+  workoutActivityByDay,
+} from '../../data/training';
 import { dbReady } from '../../db/client';
 
-type Data = { active: WorkoutSession | undefined; templates: WorkoutTemplateView[]; recent: SessionSummary[] };
+type Data = {
+  active: WorkoutSession | undefined;
+  templates: WorkoutTemplateView[];
+  recent: SessionSummary[];
+  activity: Record<string, number>;
+  today: string;
+};
+
+/** Working sets a day: a few, a solid session, a big one. */
+const SET_LEVELS = [1, 6, 12] as const;
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const formatWhen = (iso: string) =>
@@ -27,8 +45,14 @@ export default function WorkoutsScreen() {
       void (async () => {
         try {
           const db = await dbReady;
-          const [active, templates, recent] = await Promise.all([getActiveSession(db), listWorkoutTemplates(db), listRecentSessions(db)]);
-          setData({ active, templates, recent });
+          const today = localDate(0);
+          const [active, templates, recent, activity] = await Promise.all([
+            getActiveSession(db),
+            listWorkoutTemplates(db),
+            listRecentSessions(db),
+            workoutActivityByDay(db, gridRange(today, 'year').from, today),
+          ]);
+          setData({ active, templates, recent, activity, today });
           setError(null);
         } catch {
           setError('Could not load your workouts.');
@@ -112,6 +136,8 @@ export default function WorkoutsScreen() {
             ))}
           </Tile>
         ) : null}
+
+        {data ? <ConsistencyTracker counts={data.activity} label="Workout streak" thresholds={SET_LEVELS} today={data.today} /> : null}
 
         {data && data.recent.length > 0 ? (
           <>
