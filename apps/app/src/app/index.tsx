@@ -1,10 +1,11 @@
-import { formatClock, type MealSummary, minuteOfDay, type UnitPref } from '@kiln/core';
+import { formatClock, gridRange, type MealSummary, minuteOfDay, type UnitPref } from '@kiln/core';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { signOutLocal, useUserId } from '../auth';
+import { ConsistencyTracker } from '../components/ConsistencyTracker';
 import { DatePickerModal } from '../components/DatePickerModal';
 import { DaySummaryHeader } from '../components/DaySummaryHeader';
 import { EntryEditModal } from '../components/EntryEditModal';
@@ -17,7 +18,7 @@ import { WeightCheckIn } from '../components/WeightCheckIn';
 import { formatInt, weekOf } from '../components/dates';
 import { colors, layout, radius, space, type } from '../components/theme';
 import { Button, ErrorText, Sheet } from '../components/ui';
-import { deleteLog, deleteMeal, loadDay, retimeMeal, updateLog, type Day, type DayEntry } from '../data/log';
+import { deleteLog, deleteMeal, loadDay, mealActivityByDay, retimeMeal, updateLog, type Day, type DayEntry } from '../data/log';
 import { templateFromMeal } from '../data/meals';
 import { localDate } from '../data/rows';
 import { listBodyweight, loadProfile, logBodyweight, type WeightTrend, weightTrend } from '../data/targets';
@@ -41,6 +42,7 @@ export default function TodayScreen() {
   const [weekKcal, setWeekKcal] = useState<Record<string, number>>({});
   const [unit, setUnit] = useState<UnitPref>('kg');
   const [trend, setTrend] = useState<WeightTrend | undefined>();
+  const [mealDays, setMealDays] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<DayEntry | null>(null);
@@ -58,10 +60,17 @@ export default function TodayScreen() {
     try {
       const db = await dbReady;
       const week = weekOf(targetDate);
-      const [days, p, weights] = await Promise.all([Promise.all(week.map((d) => loadDay(db, d))), loadProfile(db), listBodyweight(db)]);
+      const now = localDate(0);
+      const [days, p, weights, activity] = await Promise.all([
+        Promise.all(week.map((d) => loadDay(db, d))),
+        loadProfile(db),
+        listBodyweight(db),
+        mealActivityByDay(db, gridRange(now, 'year').from, now),
+      ]);
       if (reqId.current !== id) return;
+      setMealDays(activity);
       setUnit(p?.unit_pref ?? 'kg');
-      setTrend(weightTrend(weights, p ?? { goal: 'maintain', goal_rate_pct: null }, localDate(0)));
+      setTrend(weightTrend(weights, p ?? { goal: 'maintain', goal_rate_pct: null }, now));
       setDay(days[week.indexOf(targetDate)]!);
       setWeekKcal(Object.fromEntries(week.map((d, i) => [d, days[i]!.total.kcal])));
       setError(null);
@@ -206,6 +215,8 @@ export default function TodayScreen() {
         </View>
 
         {date === today ? <WeightCheckIn compact onLog={handleLogWeight} today={today} trend={trend} unit={unit} /> : null}
+
+        <ConsistencyTracker counts={mealDays} label="Meal streak" today={today} />
       </ScrollView>
 
       <TabBar

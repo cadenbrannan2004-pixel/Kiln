@@ -1,4 +1,5 @@
 import {
+  addDays,
   detectPRs,
   type Exercise,
   exerciseSchema,
@@ -12,11 +13,11 @@ import {
   workoutTemplateItemSchema,
   workoutTemplateSchema,
 } from '@kiln/core';
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, sql } from 'drizzle-orm';
 
 import { exercise, workout_session, workout_set, workout_template, workout_template_item } from '../db/schema';
 import { EXERCISE_SEED } from './exerciseSeed';
-import { type Db, newSyncFields, now } from './rows';
+import { type Db, newSyncFields, now, toLocalDate } from './rows';
 
 // Same rules as meals.ts: every row is zod-parsed before the first write; no db.transaction() (the expo
 // driver's is sync-only).
@@ -247,6 +248,36 @@ export async function listRecentSessions(db: Db, limit = 20): Promise<SessionSum
     .orderBy(desc(workout_session.started_at))
     .limit(limit);
   return rows.map((r) => ({ session: r.session, sets: Number(r.sets), exercises: Number(r.exercises) }));
+}
+
+/**
+ * Working (non-warm-up) sets in finished sessions, per local date the session started, for dates in
+ * [from, to] (inclusive); dates without one are absent.
+ */
+export async function workoutActivityByDay(db: Db, from: string, to: string): Promise<Record<string, number>> {
+  // started_at is a UTC instant: widen the range a day each side to cover any offset, then bucket by local date.
+  const rows = await db
+    .select({ started_at: workout_session.started_at, sets: sql<number>`count(${workout_set.id})` })
+    .from(workout_session)
+    .innerJoin(
+      workout_set,
+      and(eq(workout_set.session_id, workout_session.id), isNull(workout_set.deleted_at), eq(workout_set.is_warmup, false)),
+    )
+    .where(
+      and(
+        liveSession,
+        isNotNull(workout_session.ended_at),
+        gte(workout_session.started_at, addDays(from, -1)),
+        lt(workout_session.started_at, addDays(to, 2)),
+      ),
+    )
+    .groupBy(workout_session.id);
+  const out: Record<string, number> = {};
+  for (const r of rows) {
+    const date = toLocalDate(new Date(r.started_at));
+    if (date >= from && date <= to) out[date] = (out[date] ?? 0) + Number(r.sets);
+  }
+  return out;
 }
 
 export async function finishSession(db: Db, userId: string, sessionId: string, notes?: string): Promise<WorkoutSession> {

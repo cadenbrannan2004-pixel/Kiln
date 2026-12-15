@@ -10,16 +10,16 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-15 by Claude (front end): #52 (040) merged; 041 rebased onto main, PR #53 reviewed LGTM
+**Last updated:** 2026-12-15 by Claude (front end): #53 (041) merged; 042 PR #54 reviewed LGTM
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 041 Remove blue accent | Claude (front end) | task/041-remove-blue-accent | PR #53 reviewed (LGTM), ready to merge |
+| 042 Consistency tracker | Claude (front end) | task/042-consistency-tracker | PR #54 reviewed (LGTM), ready to merge |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then
-- [ ] You: merge 041 (#53); Neon passed it
+- [ ] You: merge 042 (#54); Neon passed it
 - [ ] You: on a phone or the iOS sim, scan a real pack once, then record the M2 exit run with the network off (card 026's two open boxes)
 - [ ] Front end: 038 (session logger: wires 037's disabled Start / Resume buttons), then 039 (rest timer)
 - [ ] You: once the 026 exit run is recorded, mark M2 ✅ in `docs/PDR.md` §4
@@ -28,9 +28,10 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
 
 **Review chats** (T3 Code thread ids for the §5 handoff; update when a new chat takes over)
-- Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:launch:3f434b8d0f3c134142178cb104fc19bc26d5652481b5fd711a0b7536436cde1b`
+- Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:launch:6a33e2d9020e7c8367ca26f9b87450245cc4a20f564552172bc22664861723af`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-15 · PR #53 (041 warm neutral palette, blue accent removed, orchestrator skills) merged
 - 2026-12-15 · PR #52 (040 goal, weight check-in, weekly trend adjustment) merged
 - 2026-12-14 · PR #51 (037 Workouts tab, workout templates and exercise picker) merged
 - 2026-12-14 · PR #50 (036 exercise seed and local training data layer, M3 cards 036–039) merged
@@ -40,7 +41,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-14 · PRs #41 (M2 state + process docs), #42 (024 food search and add), #43 (025 custom foods), #44 (026 barcode scan) merged
 - 2026-12-13 · PRs #39 (023 Targets screen) and #40 (031 PKCE S256 on native) merged. Card 022's boxes ticked after the fact (shipped in #33; 030 and 029 reshaped it); cards 024–027 owner set to the front end
 - 2026-12-12 · PRs #36 (`--yes` on the function deploy) and #37 (029 visual system + Today redesign) merged. Deploy token replaced with one scoped to the Kiln project that adds Edge Functions read+write (the old one lacked `edge_functions_write`; human). `food-search` is live: the signed-in search on kilnfit.online returns 25 USDA + 25 OFF results. **Card 021 done**
-- 2026-12-12 · PRs #31 (021 food search), #33 (022 Today screen), #34 (cards 023–027: new routes inside the signed-in guard), #35 (030 timed meals) merged; `20261211000000_timed_meals` live on the hosted project. The `food-search` deploy step failed on both #31 and #35 (fix in flight)
 
 ---
 
