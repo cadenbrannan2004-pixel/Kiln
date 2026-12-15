@@ -10,16 +10,16 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-15 by Claude (front end): #53 (041) merged; 042 consistency tracker in review
+**Last updated:** 2026-12-15 by Claude (front end): #53 (041) merged; 042 PR #54 reviewed LGTM
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 042 Consistency tracker | Claude (front end) | task/042-consistency-tracker | PR open, with Neon for review |
+| 042 Consistency tracker | Claude (front end) | task/042-consistency-tracker | PR #54 reviewed (LGTM), ready to merge |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then
-- [ ] You: merge 042 once Neon passes it
+- [ ] You: merge 042 (#54); Neon passed it
 - [ ] You: on a phone or the iOS sim, scan a real pack once, then record the M2 exit run with the network off (card 026's two open boxes)
 - [ ] Front end: 038 (session logger: wires 037's disabled Start / Resume buttons), then 039 (rest timer)
 - [ ] You: once the 026 exit run is recorded, mark M2 ✅ in `docs/PDR.md` §4

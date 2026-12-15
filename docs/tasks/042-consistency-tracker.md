@@ -11,4 +11,4 @@ Acceptance:
 - [x] Today shows the meal tile under Meals / Weight and refreshes with the day; Workouts shows the workout tile between Templates and Recent
 - [x] `pnpm check` green
 - [x] (UI) screenshots at 360px and 1280px of Today and Workouts in Month and Year, plus keyboard focus on the toggle (demo data, nothing personal)
-- [ ] (Reviewer) both screens checked at 360px and 1280px
+- [x] (Reviewer) both screens checked at 360px and 1280px
