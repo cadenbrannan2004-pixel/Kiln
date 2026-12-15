@@ -1,7 +1,7 @@
 import { kgToLb, lbToKg, type UnitPref } from '@kiln/core';
 
-/** A stored kg value in the user's unit, to one decimal ("225", "102.5"). */
-export const showWeight = (kg: number, unit: UnitPref) => String(Math.round((unit === 'lb' ? kgToLb(kg) : kg) * 10) / 10);
+/** A stored kg value in the user's unit, to two decimals so 1.25 kg steps survive ("225", "102.5", "11.25"). */
+export const showWeight = (kg: number, unit: UnitPref) => String(Math.round((unit === 'lb' ? kgToLb(kg) : kg) * 100) / 100);
 
 /** Text typed in the user's unit → kg. '' is null; undefined when it isn't a number in 0–2000 kg. */
 export function parseWeight(text: string, unit: UnitPref): number | null | undefined {
