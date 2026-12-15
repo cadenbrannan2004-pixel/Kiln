@@ -15,7 +15,7 @@ insert into food_log (user_id, date, meal_id, food_id, grams) values (:u, curren
 insert into bodyweight (user_id, date, kg) values (:u, current_date, 700);
 insert into exercise (id, user_id, name, primary_muscle, equipment) values ('a0000000-0000-0000-0000-0000000000e1', :u, repeat('x',200), repeat('x',50), repeat('x',50));
 insert into workout_template (id, user_id, name) values ('a0000000-0000-0000-0000-0000000000a2', :u, repeat('x',200));
-insert into workout_template_item (user_id, template_id, exercise_id, position, target_sets, target_reps) values (:u, 'a0000000-0000-0000-0000-0000000000a2', 'a0000000-0000-0000-0000-0000000000e1', 0, 100, 1000);
+insert into workout_template_item (user_id, template_id, exercise_id, position, target_sets, target_reps, target_kg) values (:u, 'a0000000-0000-0000-0000-0000000000a2', 'a0000000-0000-0000-0000-0000000000e1', 0, 100, 1000, 2000);
 insert into workout_session (id, user_id, started_at, notes) values ('a0000000-0000-0000-0000-0000000000a3', :u, now(), repeat('x',5000));
 insert into workout_set (user_id, session_id, exercise_id, position, reps, kg) values (:u, 'a0000000-0000-0000-0000-0000000000a3', 'a0000000-0000-0000-0000-0000000000e1', 0, 1000, 2000);
 select 'PASS-CHECK every limit value accepted: ' || 1;
@@ -49,6 +49,7 @@ select tbl || '.' || col || ' = ' || left(val, 12) || ': ' || pg_temp.try(tbl, c
   ('exercise','name',repeat('x',201)), ('exercise','primary_muscle',repeat('x',51)), ('exercise','equipment',repeat('x',51)),
   ('workout_template','name',repeat('x',201)),
   ('workout_template_item','target_sets','101'), ('workout_template_item','target_reps','1001'),
+  ('workout_template_item','target_kg','NaN'), ('workout_template_item','target_kg','Infinity'), ('workout_template_item','target_kg','2000.01'), ('workout_template_item','target_kg','-0.01'),
   ('workout_session','notes',repeat('x',5001)),
   ('workout_set','kg','NaN'), ('workout_set','kg','Infinity'), ('workout_set','kg','2000.01'),
   ('workout_set','reps','1001')

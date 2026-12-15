@@ -10,17 +10,18 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-15 by Claude (architect): #54 (042) merged; 043 in review
+**Last updated:** 2026-12-15 by Claude (front end): #56 (043) merged; 038 PR #55 reviewed LGTM
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 043 Instant food search, everyday foods seed, ranking | Claude (architect) | task/043-instant-food-search | PR #56: review fixes pushed, re-review (Neon) |
+| 038 Session logger + template start weight + week-to-week reps + monthly overload | Claude (front end) | task/038-session-logger | PR #55 reviewed (LGTM), ready to merge |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then
 - [ ] You: on a phone or the iOS sim, scan a real pack once, then record the M2 exit run with the network off (card 026's two open boxes)
-- [ ] Front end: 038 (session logger: wires 037's disabled Start / Resume buttons), then 039 (rest timer)
+- [ ] You: merge 038 (#55); Neon passed it (adds migration `20261215000000_template_target_kg`; check the `deploy-db` run after merge)
+- [ ] Front end: 039 (rest timer)
 - [ ] You: once the 026 exit run is recorded, mark M2 ✅ in `docs/PDR.md` §4
 - [ ] You: rename the local folder to `kiln` between sessions (remove the Claude worktrees first: `git worktree list`, then `git worktree remove <path>` for each)
 
@@ -30,6 +31,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:launch:3f3810cee76853440dd41113b9db54cd997fc6476e1239b62da2579cfb8a8230`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-15 · PR #56 (043 instant food search, everyday foods seed and relevance ranking) merged
 - 2026-12-15 · PR #54 (042 monthly / yearly consistency notches and streaks) merged
 - 2026-12-15 · PR #53 (041 warm neutral palette, blue accent removed, orchestrator skills) merged
 - 2026-12-15 · PR #52 (040 goal, weight check-in, weekly trend adjustment) merged
@@ -39,7 +41,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-14 · PRs #46 (033 Targets units and age) and #48 (035 activity level tags) merged
 - 2026-12-14 · PRs #45 (032 welcome, log-in and sign-up flow) and #47 (034 Kiln app and browser icons) merged
 - 2026-12-14 · PRs #41 (M2 state + process docs), #42 (024 food search and add), #43 (025 custom foods), #44 (026 barcode scan) merged
-- 2026-12-13 · PRs #39 (023 Targets screen) and #40 (031 PKCE S256 on native) merged. Card 022's boxes ticked after the fact (shipped in #33; 030 and 029 reshaped it); cards 024–027 owner set to the front end
 
 ---
 
