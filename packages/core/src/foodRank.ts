@@ -16,15 +16,15 @@ function stem(w: string): string {
   return w;
 }
 
-/** Lower case, accents and punctuation dropped (`%` kept for "2%"), stop words dropped, stemmed. */
-const words = (s: string): string[] =>
+/** Lower case, accents and punctuation dropped (`%` kept for "2%"), stop words dropped unless `keepStop`, stemmed. */
+const words = (s: string, keepStop = false): string[] =>
   s
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9%]+/g, ' ')
     .split(' ')
-    .filter((w) => w !== '' && !STOP.has(w))
+    .filter((w) => w !== '' && (keepStop || !STOP.has(w)))
     .map(stem);
 
 /** Everyday preparations and cuts: a small nudge up. */
@@ -37,13 +37,13 @@ const NOISE = [
   'babyfood', 'baby food', 'infant', 'formula', 'giblets', 'gizzard', 'liver', 'heart', 'kidney', 'feet', 'neck', 'back',
   'skin only', 'separable fat', 'dehydrated', 'freeze dried', 'pickled', 'candied', 'imitation', 'restaurant', 'fast foods',
   'school lunch', 'usda commodity', 'alaska native', 'american indian', 'navajo', 'apache', 'hopi', 'shoshone', 'mre', 'dried powder',
-].map(words);
+].map((w) => words(w));
 
 const hasRun = (ws: string[], run: string[]) => ws.some((_, i) => run.every((r, j) => ws[i + j] === r));
 const prefixed = (ws: string[], t: string) => ws.some((w) => w.startsWith(t));
 
 function score(item: RankableFood, q: string[], typed: string): number {
-  const segs = item.name.split(',').map(words);
+  const segs = item.name.split(',').map((seg) => words(seg));
   const name = segs.flat();
   const primary = words(item.name.replace(/,.*/s, ''));
 
@@ -68,7 +68,9 @@ function score(item: RankableFood, q: string[], typed: string): number {
  * baby food, offal and the like sink unless typed. Ties keep input order (upstream popularity). Same name + brand: first kept.
  */
 export function rankFoodResults<T extends RankableFood>(items: readonly T[], query: string, options: { limit?: number } = {}): T[] {
-  const q = [...new Set(words(query))];
+  // A query of only stop words is someone still typing ("or" → orange, "a" → apple): match it as typed.
+  const meaningful = words(query);
+  const q = [...new Set(meaningful.length ? meaningful : words(query, true))];
   const matches = (item: T) => q.filter((t) => prefixed(words(`${item.name} ${item.brand ?? ''}`), t)).length;
 
   let ranked: T[];

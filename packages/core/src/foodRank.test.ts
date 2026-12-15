@@ -122,6 +122,13 @@ it('prefixes match as you type, stop words are ignored', () => {
   expect(names([f('Mac and cheese'), f('Cheese, cheddar')], 'mac and cheese')).toEqual(['Mac and cheese']);
 });
 
+it('a query of only stop words is still being typed: "or" finds oranges, "a" apples', () => {
+  const items = [f('Pear'), f('Oranges, raw'), f('Orange juice'), f('Apple'), f('Almonds')];
+  expect(names(items, 'or')).toEqual(['Oranges, raw', 'Orange juice']);
+  expect(names(items, 'A')).toEqual(['Apple', 'Almonds']);
+  expect(names(items, 'and the')).toEqual([]);
+});
+
 it('a custom food beats an equal USDA one', () => {
   expect(rankFoodResults([f('Oats, dry', null, 'usda'), f('Oats, home', null, 'custom')], 'oats').map((x) => x.source)).toEqual(['custom', 'usda']);
 });

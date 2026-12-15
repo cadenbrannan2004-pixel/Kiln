@@ -36,10 +36,23 @@ export default function SearchScreen() {
   const [error, setError] = useState<string | null>(null);
   const localReq = useRef(0);
   const remoteReq = useRef(0);
+  const debounce = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const term = query.trim();
   const canSearchOnline = term.length >= 2 && term.length <= 100;
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  // A new term drops a search still running for the old one (its results stay up until the new ones land);
+  // an emptied field drops both lists, so the next search never opens on an unrelated one.
+  const changeQuery = (q: string) => {
+    setQuery(q);
+    if (q.trim() === term) return;
+    remoteReq.current++;
+    if (q.trim() === '') {
+      setLocal([]);
+      setRemote(null);
+    }
+  };
 
   // Both lists reload on focus too, so a food created, edited or deleted on its own screen shows at once.
   useFocusEffect(
@@ -80,7 +93,9 @@ export default function SearchScreen() {
 
   // Only the newest request lands. Repeats come from searchFoods' cache, so Enter then the debounce costs one request.
   const searchOnline = useCallback(async (q: string) => {
+    clearTimeout(debounce.current); // Enter replaces the pending debounced search
     const id = ++remoteReq.current;
+    setError(null);
     try {
       const r = await searchFoods(await dbReady, q);
       if (remoteReq.current === id) setRemote({ q, foods: r.remote, offline: r.offline });
@@ -93,8 +108,8 @@ export default function SearchScreen() {
 
   useEffect(() => {
     if (!canSearchOnline) return;
-    const t = setTimeout(() => void searchOnline(term), 400);
-    return () => clearTimeout(t);
+    debounce.current = setTimeout(() => void searchOnline(term), 400);
+    return () => clearTimeout(debounce.current);
   }, [term, canSearchOnline, searchOnline]);
 
   const handleAdd = async (grams: number) => {
@@ -155,7 +170,7 @@ export default function SearchScreen() {
               autoFocus
               label="Search foods"
               maxLength={100}
-              onChangeText={setQuery}
+              onChangeText={changeQuery}
               onSubmitEditing={() => canSearchOnline && void searchOnline(term)}
               placeholder="Chicken breast, oats, a brand…"
               returnKeyType="search"

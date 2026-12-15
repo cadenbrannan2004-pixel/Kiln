@@ -15,7 +15,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 043 Instant food search, everyday foods seed, ranking | Claude (architect) | task/043-instant-food-search | PR open, in review (Neon) |
+| 043 Instant food search, everyday foods seed, ranking | Claude (architect) | task/043-instant-food-search | PR #56: review fixes pushed, re-review (Neon) |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then
