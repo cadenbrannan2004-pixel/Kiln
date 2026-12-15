@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useUserId } from '../../auth';
 import { ConsistencyTracker } from '../../components/ConsistencyTracker';
 import { TabBar } from '../../components/TabBar';
 import { colors, layout, radius, space, tabular, type } from '../../components/theme';
@@ -14,6 +15,7 @@ import {
   listRecentSessions,
   listWorkoutTemplates,
   type SessionSummary,
+  startSession,
   type WorkoutTemplateView,
   workoutActivityByDay,
 } from '../../data/training';
@@ -39,6 +41,8 @@ export default function WorkoutsScreen() {
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const userId = useUserId();
 
   useFocusEffect(
     useCallback(() => {
@@ -62,6 +66,20 @@ export default function WorkoutsScreen() {
   );
 
   const names = new Map(data?.templates.map((v) => [v.template.id, v.template.name]));
+  /** Starts a workout (empty, or from a template) and opens it. */
+  const start = async (templateId?: string) => {
+    if (starting) return;
+    setStarting(true);
+    setError(null);
+    try {
+      await startSession(await dbReady, userId, templateId);
+      router.push('/workouts/session');
+    } catch {
+      setError('Could not start a workout.');
+    } finally {
+      setStarting(false);
+    }
+  };
   const goFood = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
@@ -76,7 +94,6 @@ export default function WorkoutsScreen() {
 
         {error ? <ErrorText>{error}</ErrorText> : null}
 
-        {/* Start and resume are wired by the session logger (card 038). */}
         <Tile cream style={styles.lead}>
           {data?.active ? (
             <>
@@ -88,7 +105,7 @@ export default function WorkoutsScreen() {
                 Started {formatWhen(data.active.started_at)}
                 {data.active.template_id && names.get(data.active.template_id) ? ` · ${names.get(data.active.template_id)}` : ''}
               </Text>
-              <Button disabled label="Resume" style={styles.leadButton} variant="dark" />
+              <Button label="Resume" onPress={() => router.push('/workouts/session')} style={styles.leadButton} variant="dark" />
             </>
           ) : (
             <>
@@ -96,7 +113,7 @@ export default function WorkoutsScreen() {
                 Start empty workout
               </Text>
               <Text style={[type.small, styles.onCreamMuted]}>Add exercises as you go, or start from a template below.</Text>
-              <Button disabled label="Start" style={styles.leadButton} variant="dark" />
+              <Button disabled={!data || starting} label="Start" onPress={() => void start()} style={styles.leadButton} variant="dark" />
             </>
           )}
         </Tile>
@@ -131,7 +148,14 @@ export default function WorkoutsScreen() {
                   </Text>
                   <Text style={[type.caption, tabular, styles.muted]}>{plural(v.items.length, 'exercise')}</Text>
                 </Pressable>
-                <Button accessibilityLabel={`Start ${v.template.name}`} disabled label="Start" variant="sand" />
+                <Button
+                  accessibilityHint={data.active ? 'Finish or discard the workout in progress first' : undefined}
+                  accessibilityLabel={`Start ${v.template.name}`}
+                  disabled={!!data.active || starting}
+                  label="Start"
+                  onPress={() => void start(v.template.id)}
+                  variant="sand"
+                />
               </View>
             ))}
           </Tile>

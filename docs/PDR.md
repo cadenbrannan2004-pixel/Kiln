@@ -101,7 +101,7 @@ meal(id, user_id, date, minute_of_day[0-1439, local])
 food_log(id, user_id, date, meal_id, food_id, grams)
 bodyweight(id, user_id, date, kg)
 exercise(id, user_id?, name, primary_muscle, equipment)
-workout_template(id, user_id, name) + workout_template_item(template_id, exercise_id, order, target_sets, target_reps)
+workout_template(id, user_id, name) + workout_template_item(template_id, exercise_id, order, target_sets, target_reps, target_kg?[0-2000])
 session(id, user_id, started_at, ended_at, template_id?, notes)
 set(id, session_id, exercise_id, order, reps, kg, rpe?, is_warmup)
 ```

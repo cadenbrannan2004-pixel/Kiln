@@ -97,6 +97,8 @@ export const workoutTemplateItemSchema = z.object({
   position: int,
   target_sets: int.min(1).max(100).nullable(),
   target_reps: int.min(1).max(1000).nullable(),
+  /** The starting weight for this exercise (20261215 migration). */
+  target_kg: upTo(2000).nullable(),
 });
 
 export const workoutSessionSchema = z

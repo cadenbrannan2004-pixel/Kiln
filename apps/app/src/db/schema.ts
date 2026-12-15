@@ -91,6 +91,7 @@ export const workout_template_item = sqliteTable('workout_template_item', {
   position: integer('position').notNull(),
   target_sets: integer('target_sets'),
   target_reps: integer('target_reps'),
+  target_kg: real('target_kg'),
 });
 
 export const workout_session = sqliteTable('workout_session', {

@@ -1,4 +1,4 @@
-import type { Exercise } from '@kiln/core';
+import type { Exercise, UnitPref } from '@kiln/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -8,10 +8,12 @@ import { useUserId } from '../../auth';
 import { ExercisePicker, titleCase } from '../../components/ExercisePicker';
 import { colors, layout, space, type } from '../../components/theme';
 import { Button, ErrorText, Field, IconButton, Sheet, Tile } from '../../components/ui';
+import { parseWeight, showWeight, weightLimit } from '../../components/weight';
+import { loadProfile } from '../../data/targets';
 import { deleteWorkoutTemplate, getWorkoutTemplate, saveWorkoutTemplate, type TemplateItemInput } from '../../data/training';
 import { dbReady } from '../../db/client';
 
-type Item = { key: string; exercise: Exercise; sets: string; reps: string };
+type Item = { key: string; exercise: Exercise; sets: string; reps: string; kg: string };
 
 let nextKey = 0;
 const toText = (n: number | null) => (n === null ? '' : String(n));
@@ -36,15 +38,27 @@ export default function TemplateScreen() {
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unit, setUnit] = useState<UnitPref>('kg');
 
   useEffect(() => {
-    if (!id) return;
     void (async () => {
       try {
-        const v = await getWorkoutTemplate(await dbReady, id);
+        const db = await dbReady;
+        const [profile, v] = await Promise.all([loadProfile(db), id ? getWorkoutTemplate(db, id) : undefined]);
+        const u = profile?.unit_pref ?? 'kg';
+        setUnit(u);
+        if (!id) return;
         if (!v) return setError('This template no longer exists.');
         setName(v.template.name);
-        setItems(v.items.map(({ item, exercise }) => ({ key: String(nextKey++), exercise, sets: toText(item.target_sets), reps: toText(item.target_reps) })));
+        setItems(
+          v.items.map(({ item, exercise }) => ({
+            key: String(nextKey++),
+            exercise,
+            sets: toText(item.target_sets),
+            reps: toText(item.target_reps),
+            kg: item.target_kg === null ? '' : showWeight(item.target_kg, u),
+          })),
+        );
         setLoaded(true);
       } catch {
         setError('Could not load this template.');
@@ -76,10 +90,16 @@ export default function TemplateScreen() {
 
   const handleSave = () => {
     if (!name.trim()) return setError('Enter a name for this template.');
-    const parsed = items.map((x) => ({ exercise_id: x.exercise.id, target_sets: parseTarget(x.sets, 100), target_reps: parseTarget(x.reps, 1000) }));
+    const parsed = items.map((x) => ({
+      exercise_id: x.exercise.id,
+      target_sets: parseTarget(x.sets, 100),
+      target_reps: parseTarget(x.reps, 1000),
+      target_kg: parseWeight(x.kg, unit),
+    }));
     if (parsed.some((p) => p.target_sets === undefined || p.target_reps === undefined)) {
       return setError('Sets and reps are whole numbers (sets up to 100, reps up to 1000), or blank.');
     }
+    if (parsed.some((p) => p.target_kg === undefined)) return setError(`Start weight is a number from 0 to ${weightLimit(unit)}, or blank.`);
     void run(
       async () => saveWorkoutTemplate(await dbReady, userId, { id, name, items: parsed as TemplateItemInput[] }),
       'Could not save this template.',
@@ -141,6 +161,18 @@ export default function TemplateScreen() {
                     <View style={styles.flex}>
                       <Field inputMode="numeric" label="Reps" maxLength={4} onChangeText={(reps) => update(x.key, { reps })} placeholder="8" value={x.reps} />
                     </View>
+                    <Text style={[type.body, styles.muted, styles.times]}>@</Text>
+                    <View style={styles.flex}>
+                      <Field
+                        accessibilityHint="Optional. Prefills the first set of a workout."
+                        inputMode="decimal"
+                        label={`Start ${unit}`}
+                        maxLength={7}
+                        onChangeText={(kg) => update(x.key, { kg })}
+                        placeholder="—"
+                        value={x.kg}
+                      />
+                    </View>
                   </View>
                 </Tile>
               ))
@@ -168,7 +200,7 @@ export default function TemplateScreen() {
         <ExercisePicker
           onClose={() => setPicking(false)}
           onPick={(exercise) => {
-            setItems((xs) => [...xs, { key: String(nextKey++), exercise, sets: '', reps: '' }]);
+            setItems((xs) => [...xs, { key: String(nextKey++), exercise, sets: '', reps: '', kg: '' }]);
             setPicking(false);
           }}
           userId={userId}

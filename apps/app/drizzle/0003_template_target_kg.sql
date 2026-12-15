@@ -1,0 +1,1 @@
+ALTER TABLE `workout_template_item` ADD `target_kg` real;

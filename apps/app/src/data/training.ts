@@ -2,6 +2,7 @@ import {
   addDays,
   detectPRs,
   type Exercise,
+  type ExerciseSessionHistory,
   exerciseSchema,
   type PR,
   type WorkoutSession,
@@ -17,7 +18,7 @@ import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, sql } from
 
 import { exercise, workout_session, workout_set, workout_template, workout_template_item } from '../db/schema';
 import { EXERCISE_SEED } from './exerciseSeed';
-import { type Db, newSyncFields, now, toLocalDate } from './rows';
+import { type Db, localDate, newSyncFields, now, toLocalDate } from './rows';
 
 // Same rules as meals.ts: every row is zod-parsed before the first write; no db.transaction() (the expo
 // driver's is sync-only).
@@ -73,7 +74,8 @@ export async function deleteExercise(db: Db, userId: string, id: string): Promis
 // ─── Templates ────────────────────────────────────────────────────────────────
 
 export type WorkoutTemplateView = { template: WorkoutTemplate; items: { item: WorkoutTemplateItem; exercise: Exercise }[] };
-export type TemplateItemInput = { exercise_id: string; target_sets: number | null; target_reps: number | null };
+/** `target_kg`: the starting weight, in kg; omitted = none. */
+export type TemplateItemInput = { exercise_id: string; target_sets: number | null; target_reps: number | null; target_kg?: number | null };
 
 async function templateViews(db: Db, templates: WorkoutTemplate[]): Promise<WorkoutTemplateView[]> {
   if (templates.length === 0) return [];
@@ -141,7 +143,7 @@ export async function saveWorkoutTemplate(
     existing ? { ...existing.template, name, updated_at: now() } : { ...newSyncFields(userId), name },
   );
   const items = input.items.map((i, position) =>
-    workoutTemplateItemSchema.parse({ ...newSyncFields(userId), template_id: template.id, position, ...i }),
+    workoutTemplateItemSchema.parse({ ...newSyncFields(userId), template_id: template.id, position, ...i, target_kg: i.target_kg ?? null }),
   );
   if (existing) {
     await db.update(workout_template).set(template).where(eq(workout_template.id, template.id));
@@ -201,7 +203,13 @@ async function getSession(db: Db, id: string): Promise<WorkoutSession> {
 const liveSets = (sessionId: string) =>
   and(eq(workout_set.session_id, sessionId), isNull(workout_set.deleted_at));
 
-export type SessionBlock = { exercise: Exercise; target_sets: number | null; target_reps: number | null; sets: WorkoutSet[] };
+export type SessionBlock = {
+  exercise: Exercise;
+  target_sets: number | null;
+  target_reps: number | null;
+  target_kg: number | null;
+  sets: WorkoutSet[];
+};
 export type SessionDetail = { session: WorkoutSession; template: WorkoutTemplateView | undefined; blocks: SessionBlock[] };
 
 /**
@@ -220,11 +228,13 @@ export async function getSessionDetail(db: Db, sessionId: string): Promise<Sessi
 
   const blocks = new Map<string, SessionBlock>();
   for (const { item, exercise: e } of template?.items ?? []) {
-    if (!blocks.has(e.id)) blocks.set(e.id, { exercise: e, target_sets: item.target_sets, target_reps: item.target_reps, sets: [] });
+    if (!blocks.has(e.id)) {
+      blocks.set(e.id, { exercise: e, target_sets: item.target_sets, target_reps: item.target_reps, target_kg: item.target_kg, sets: [] });
+    }
   }
   for (const { set, exercise: e } of rows) {
     if (!e) throw new Error(`workout_set ${set.id} references missing exercise ${set.exercise_id}`);
-    const b = blocks.get(e.id) ?? { exercise: e, target_sets: null, target_reps: null, sets: [] };
+    const b = blocks.get(e.id) ?? { exercise: e, target_sets: null, target_reps: null, target_kg: null, sets: [] };
     b.sets.push(set);
     blocks.set(e.id, b);
   }
@@ -374,6 +384,38 @@ export async function previousPerformanceForExercise(
     .where(and(liveSets(last.session.id), eq(workout_set.exercise_id, exerciseId)))
     .orderBy(asc(workout_set.position));
   return { session: last.session, sets };
+}
+
+/**
+ * One exercise's finished, non-deleted sessions that started on a local date in the last `days` days (today
+ * included), oldest first, each with its non-deleted sets (warm-ups included) in order. Feeds core
+ * `weeklyRepChange` and `monthlyOverloadSuggestion`.
+ */
+export async function exerciseProgressHistory(db: Db, exerciseId: string, days = 35): Promise<ExerciseSessionHistory[]> {
+  const from = localDate(days);
+  const rows = await db
+    .select({ set: workout_set, started_at: workout_session.started_at })
+    .from(workout_set)
+    .innerJoin(workout_session, eq(workout_session.id, workout_set.session_id))
+    .where(
+      and(
+        liveSession,
+        isNotNull(workout_session.ended_at),
+        gte(workout_session.started_at, addDays(from, -1)), // a UTC instant: widen a day, then bucket locally
+        eq(workout_set.exercise_id, exerciseId),
+        isNull(workout_set.deleted_at),
+      ),
+    )
+    .orderBy(asc(workout_session.started_at), asc(workout_set.position));
+  const out: { session: string; date: string; sets: WorkoutSet[] }[] = [];
+  for (const { set, started_at } of rows) {
+    const date = toLocalDate(new Date(started_at));
+    if (date < from) continue;
+    const last = out.at(-1);
+    if (last?.session === set.session_id) last.sets.push(set);
+    else out.push({ session: set.session_id, date, sets: [set] });
+  }
+  return out.map(({ date, sets }) => ({ date, sets }));
 }
 
 /** PRs this session set against every earlier non-deleted session (core `detectPRs`; no history = baseline). */

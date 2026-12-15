@@ -12,6 +12,7 @@ import {
   deleteSet,
   deleteWorkoutTemplate,
   discardSession,
+  exerciseProgressHistory,
   finishSession,
   getActiveSession,
   getSessionDetail,
@@ -140,7 +141,7 @@ it('session from a template: template blocks first with targets, then extras; on
   const tid = await saveWorkoutTemplate(db, user, {
     name: 'Legs',
     items: [
-      { exercise_id: squat, target_sets: 3, target_reps: 5 },
+      { exercise_id: squat, target_sets: 3, target_reps: 5, target_kg: 102.0582 },
       { exercise_id: bench, target_sets: 2, target_reps: 8 },
     ],
   });
@@ -155,11 +156,13 @@ it('session from a template: template blocks first with targets, then extras; on
 
   const d = await getSessionDetail(db, s.id);
   expect(d.template?.template.id).toBe(tid);
-  expect(d.blocks.map((b) => [b.exercise.id, b.target_sets, b.sets.length])).toEqual([
-    [squat, 3, 2],
-    [bench, 2, 0],
-    [curl, null, 1],
+  expect(d.blocks.map((b) => [b.exercise.id, b.target_sets, b.target_kg, b.sets.length])).toEqual([
+    [squat, 3, 102.0582, 2],
+    [bench, 2, null, 0],
+    [curl, null, null, 1],
   ]);
+  expect(d.template?.items.map((i) => i.item.target_kg)).toEqual([102.0582, null]);
+  await expect(saveWorkoutTemplate(db, user, { name: 'x', items: [{ exercise_id: squat, target_sets: null, target_reps: null, target_kg: 2000.01 }] })).rejects.toThrow();
   expect(d.blocks[0]!.sets[0]).toMatchObject({ kg: 100, rpe: 8, is_warmup: false });
   expect(d.blocks[0]!.sets[1]!.is_warmup).toBe(true);
 
@@ -275,4 +278,32 @@ it('workoutActivityByDay counts working sets of finished, live sessions by local
 
   expect(await workoutActivityByDay(db, '2026-12-10', '2026-12-12')).toEqual({ '2026-12-10': 3, '2026-12-12': 6 });
   expect(await workoutActivityByDay(db, '2026-12-09', '2026-12-13')).toMatchObject({ '2026-12-09': 1, '2026-12-13': 1 });
+});
+
+it('exerciseProgressHistory: finished, live sessions of one exercise in the window, oldest first, by local date', async () => {
+  expect(await exerciseProgressHistory(db, bench)).toEqual([]);
+  const session = async (day: number, sets: [string, number, number, boolean?][], finish = true) => {
+    vi.setSystemTime(new Date(2026, 11, day, 12, clock++ % 60)); // local noon: the same date in any time zone
+    const s = await startSession(db, user);
+    const logged = [];
+    for (const [ex, kg, reps, is_warmup] of sets) logged.push(await logSet(db, user, { session_id: s.id, exercise_id: ex, kg, reps, is_warmup }));
+    if (finish) await finishSession(db, user, s.id);
+    return { s, logged };
+  };
+  await session(17, [[bench, 102.5, 5]]); // logged first, sorts after the 14th
+  await session(10, [[bench, 90, 5]]); // before the window
+  const mixed = await session(14, [[bench, 60, 10, true], [squat, 140, 5], [bench, 100, 5], [bench, 100, 4]]);
+  await deleteSet(db, user, mixed.logged[3]!.id);
+  await session(15, [[squat, 140, 5]]); // no bench
+  const discarded = await session(16, [[bench, 200, 1]]);
+  await discardSession(db, user, discarded.s.id);
+  await session(18, [[bench, 105, 5]], false); // still active
+
+  vi.setSystemTime(new Date(2026, 11, 20, 12));
+  const h = await exerciseProgressHistory(db, bench, 7); // 12-13 … 12-20
+  expect(h.map((x) => [x.date, x.sets.map((st) => [st.kg, st.reps, st.is_warmup])])).toEqual([
+    ['2026-12-14', [[60, 10, true], [100, 5, false]]],
+    ['2026-12-17', [[102.5, 5, false]]],
+  ]);
+  expect((await exerciseProgressHistory(db, bench, 10)).map((x) => x.date)).toEqual(['2026-12-10', '2026-12-14', '2026-12-17']);
 });
