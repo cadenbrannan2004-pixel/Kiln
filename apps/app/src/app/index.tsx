@@ -1,4 +1,4 @@
-import { formatClock, type MealSummary, minuteOfDay } from '@kiln/core';
+import { formatClock, type MealSummary, minuteOfDay, type UnitPref } from '@kiln/core';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -13,12 +13,14 @@ import { MealTimeModal } from '../components/MealTimeModal';
 import { SaveMealModal } from '../components/SaveMealModal';
 import { TabBar } from '../components/TabBar';
 import { TodayHeader } from '../components/TodayHeader';
+import { WeightCheckIn } from '../components/WeightCheckIn';
 import { formatInt, weekOf } from '../components/dates';
 import { colors, layout, radius, space, type } from '../components/theme';
 import { Button, ErrorText, Sheet } from '../components/ui';
 import { deleteLog, deleteMeal, loadDay, retimeMeal, updateLog, type Day, type DayEntry } from '../data/log';
 import { templateFromMeal } from '../data/meals';
 import { localDate } from '../data/rows';
+import { listBodyweight, loadProfile, logBodyweight, type WeightTrend, weightTrend } from '../data/targets';
 import { dbReady } from '../db/client';
 
 const EMPTY_DAY: Day = {
@@ -37,6 +39,8 @@ export default function TodayScreen() {
   const [date, setDate] = useState(() => localDate(0));
   const [day, setDay] = useState<Day>(EMPTY_DAY);
   const [weekKcal, setWeekKcal] = useState<Record<string, number>>({});
+  const [unit, setUnit] = useState<UnitPref>('kg');
+  const [trend, setTrend] = useState<WeightTrend | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<DayEntry | null>(null);
@@ -54,8 +58,10 @@ export default function TodayScreen() {
     try {
       const db = await dbReady;
       const week = weekOf(targetDate);
-      const days = await Promise.all(week.map((d) => loadDay(db, d)));
+      const [days, p, weights] = await Promise.all([Promise.all(week.map((d) => loadDay(db, d))), loadProfile(db), listBodyweight(db)]);
       if (reqId.current !== id) return;
+      setUnit(p?.unit_pref ?? 'kg');
+      setTrend(weightTrend(weights, p ?? { goal: 'maintain', goal_rate_pct: null }, localDate(0)));
       setDay(days[week.indexOf(targetDate)]!);
       setWeekKcal(Object.fromEntries(week.map((d, i) => [d, days[i]!.total.kcal])));
       setError(null);
@@ -111,6 +117,12 @@ export default function TodayScreen() {
   const handleRetime = async (mealId: string, minute: number) => {
     const db = await dbReady;
     await retimeMeal(db, mealId, minute);
+    await refresh(date);
+  };
+
+  const handleLogWeight = async (kg: number) => {
+    const db = await dbReady;
+    await logBodyweight(db, userId, today, kg);
     await refresh(date);
   };
 
@@ -192,6 +204,8 @@ export default function TodayScreen() {
             onStart={handleStartMeal}
           />
         </View>
+
+        {date === today ? <WeightCheckIn compact onLog={handleLogWeight} today={today} trend={trend} unit={unit} /> : null}
       </ScrollView>
 
       <TabBar

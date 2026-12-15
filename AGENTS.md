@@ -10,16 +10,16 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-14 by Claude (front end): #50 (036) merged; 037 built (Workouts tab, templates, exercise picker)
+**Last updated:** 2026-12-15 by Claude: #51 (037) merged; 040 rebased onto main, PR #52 awaiting Neon review
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 037 Workouts tab and templates | Claude (front end) | task/037-workouts-tab-and-templates | PR open, reviewed (LGTM) |
+| 040 Goal, weight check-in, weekly trend adjustment | Claude | task/040-goals-weight-checkin | PR #52 open, review fixes pushed, awaiting Neon re-check |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then
-- [ ] You: merge 037 once Neon passes it
+- [ ] You: merge 040 (#52) once Neon passes it
 - [ ] You: on a phone or the iOS sim, scan a real pack once, then record the M2 exit run with the network off (card 026's two open boxes)
 - [ ] Front end: 038 (session logger: wires 037's disabled Start / Resume buttons), then 039 (rest timer)
 - [ ] You: once the 026 exit run is recorded, mark M2 ✅ in `docs/PDR.md` §4
@@ -28,9 +28,10 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
 
 **Review chats** (T3 Code thread ids for the §5 handoff; update when a new chat takes over)
-- Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:f16be8db-2683-4137-8233-ea0dd3fc9817`
+- Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:launch:3f434b8d0f3c134142178cb104fc19bc26d5652481b5fd711a0b7536436cde1b`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-14 · PR #51 (037 Workouts tab, workout templates and exercise picker) merged
 - 2026-12-14 · PR #50 (036 exercise seed and local training data layer, M3 cards 036–039) merged
 - 2026-12-14 · PR #49 (027 saved meals screen and logging a saved meal from Add food) merged; the last M2 card
 - 2026-12-14 · PRs #46 (033 Targets units and age) and #48 (035 activity level tags) merged
@@ -40,7 +41,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-12 · PRs #36 (`--yes` on the function deploy) and #37 (029 visual system + Today redesign) merged. Deploy token replaced with one scoped to the Kiln project that adds Edge Functions read+write (the old one lacked `edge_functions_write`; human). `food-search` is live: the signed-in search on kilnfit.online returns 25 USDA + 25 OFF results. **Card 021 done**
 - 2026-12-12 · PRs #31 (021 food search), #33 (022 Today screen), #34 (cards 023–027: new routes inside the signed-in guard), #35 (030 timed meals) merged; `20261211000000_timed_meals` live on the hosted project. The `food-search` deploy step failed on both #31 and #35 (fix in flight)
 - 2026-12-11 · PRs #29 (019 profile, targets, meal templates data) and #30 (028 sign-in auto-verify) merged. `kilnfit.online` connected to Vercel production (human); card 015's post-merge checks pass there (headers, `crossOriginIsolated`)
-- 2026-12-11 · PRs #26 (workflow: verify before every push, one checkout per agent), #27 (018 foods + food log data, adds `expo-crypto`), #28 (020 sign-in with an emailed code) merged. Supabase email OTP length set to 6 (human)
 
 ---
 

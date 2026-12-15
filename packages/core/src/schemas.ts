@@ -21,6 +21,7 @@ const sharedSync = { ...sync, user_id: uuid.nullable() };
 
 export const sexSchema = z.enum(['male', 'female']);
 export const unitPrefSchema = z.enum(['kg', 'lb']);
+export const goalSchema = z.enum(['cut', 'maintain', 'bulk']);
 export const foodSourceSchema = z.enum(['off', 'usda', 'custom']);
 
 export const profileSchema = z.object({
@@ -30,7 +31,10 @@ export const profileSchema = z.object({
   height_cm: above0UpTo(300).nullable(),
   activity_factor: z.number().min(1).max(2.5).nullable(),
   unit_pref: unitPrefSchema,
-});
+  goal: goalSchema,
+  /** Weekly bodyweight change as % of bodyweight; null when maintaining. */
+  goal_rate_pct: above0UpTo(1.5).nullable(),
+}).refine((p) => p.goal !== 'maintain' || p.goal_rate_pct === null, { message: 'maintain has no rate', path: ['goal_rate_pct'] });
 
 export const targetsSchema = z.object({
   ...sync,
@@ -121,6 +125,7 @@ export const workoutSetSchema = z.object({
 
 export type Sex = z.infer<typeof sexSchema>;
 export type UnitPref = z.infer<typeof unitPrefSchema>;
+export type Goal = z.infer<typeof goalSchema>;
 export type FoodSource = z.infer<typeof foodSourceSchema>;
 export type Profile = z.infer<typeof profileSchema>;
 export type Targets = z.infer<typeof targetsSchema>;

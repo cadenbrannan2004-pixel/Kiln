@@ -93,7 +93,7 @@ kiln/
 
 ### 3.3 Data model (v1)
 ```
-profile(user_id, sex, birth_year, height_cm, activity_factor, unit_pref)
+profile(user_id, sex, birth_year, height_cm, activity_factor, unit_pref, goal[cut|maintain|bulk], goal_rate_pct)
 targets(user_id, effective_from, kcal, protein_g, carbs_g, fat_g)
 food(id, user_id?, source[off|usda|custom], source_id, name, brand, serving_g, kcal, p, c, f per 100g)
 meal_template(id, user_id, name) + meal_template_item(template_id, food_id, grams)

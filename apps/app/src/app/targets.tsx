@@ -1,14 +1,22 @@
 import {
   ageFromBirthYear,
   birthYearFromAge,
+  type Bodyweight,
   bodyweightSchema,
   cmToFtIn,
+  DEFAULT_RATE_PCT,
+  expectedWeeklyKg,
   ftInToCm,
+  type Goal,
+  goalCalorieOffset,
   kgToLb,
   lbToKg,
   type Macros,
+  macrosForKcal,
+  type Profile,
   profileSchema,
   type Sex,
+  type Targets,
   targetsSchema,
   type UnitPref,
 } from '@kiln/core';
@@ -21,7 +29,18 @@ import { useUserId } from '../auth';
 import { formatInt } from '../components/dates';
 import { colors, layout, space, tabular, type } from '../components/theme';
 import { Button, Choices, ErrorText, Field, IconButton, Tile } from '../components/ui';
-import { latestBodyweight, loadProfile, loadTargets, logBodyweight, saveProfile, setTargets, suggestTargets } from '../data/targets';
+import { formatWeight, WeightCheckIn } from '../components/WeightCheckIn';
+import {
+  listBodyweight,
+  loadProfile,
+  loadTargets,
+  logBodyweight,
+  saveProfile,
+  setTargets,
+  suggestTargets,
+  type WeightTrend,
+  weightTrend,
+} from '../data/targets';
 import { localDate } from '../data/rows';
 import { dbReady } from '../db/client';
 
@@ -42,6 +61,21 @@ const UNITS = [
   { value: 'kg', label: 'Metric · kg, cm' },
   { value: 'lb', label: 'Imperial · lb, ft/in' },
 ] as const;
+
+const GOALS = [
+  { value: 'cut', label: 'Cut' },
+  { value: 'maintain', label: 'Maintain' },
+  { value: 'bulk', label: 'Bulk' },
+] as const;
+
+const PACES = [
+  { value: 0.25, label: 'Steady 0.25%/wk' },
+  { value: 0.5, label: 'Standard 0.5%/wk' },
+  { value: 0.75, label: 'Aggressive 0.75%/wk' },
+] as const;
+
+/** "+220" / "−440" kcal. */
+const signedKcal = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${formatInt(Math.abs(n))}`;
 
 const MIN_AGE = 13;
 const MAX_AGE = 110;
@@ -94,10 +128,14 @@ export default function TargetsScreen() {
   const [baseCm, setBaseCm] = useState<number | null>(null);
   const [baseKg, setBaseKg] = useState<number | null>(null);
   const [activity, setActivity] = useState<number | null>(null);
-  const [latestKg, setLatestKg] = useState<number | null>(null);
   const [profileErrors, setProfileErrors] = useState<ProfileErrors>({});
 
-  const [suggestion, setSuggestion] = useState<Macros | undefined>();
+  // The saved profile and weigh-ins the suggestion is computed from; goal and pace save the moment they're tapped.
+  const [saved, setSaved] = useState<Profile | undefined>();
+  const [goal, setGoal] = useState<Goal>('maintain');
+  const [rate, setRate] = useState<number>(DEFAULT_RATE_PCT);
+  const [rows, setRows] = useState<Bodyweight[]>([]);
+  const [current, setCurrent] = useState<Targets | undefined>();
   const [target, setTarget] = useState<TargetText>(EMPTY);
   const [targetErrors, setTargetErrors] = useState<Partial<Record<MacroKey, string>>>({});
 
@@ -110,8 +148,9 @@ export default function TargetsScreen() {
     void (async () => {
       try {
         const db = await dbReady;
-        const [p, bw, t] = await Promise.all([loadProfile(db), latestBodyweight(db), loadTargets(db, today)]);
+        const [p, all, t] = await Promise.all([loadProfile(db), listBodyweight(db), loadTargets(db, today)]);
         if (!live) return;
+        const bw = all.at(-1);
         const u = p?.unit_pref ?? 'kg';
         setUnit(u);
         if (p) {
@@ -125,15 +164,18 @@ export default function TargetsScreen() {
             setBaseCm(p.height_cm);
           }
           setActivity(p.activity_factor);
+          setGoal(p.goal);
+          if (p.goal_rate_pct !== null) setRate(p.goal_rate_pct);
         }
+        setSaved(p);
+        setRows(all);
+        setCurrent(t);
         if (bw) {
           setWeight(showWeight(bw.kg, u));
           setBaseKg(bw.kg);
-          setLatestKg(bw.kg);
         }
-        const s = p && bw ? suggestTargets(p, bw.kg, today) : undefined;
-        setSuggestion(s);
-        const base = t ?? s;
+        const tr = weightTrend(all, p ?? { goal: 'maintain', goal_rate_pct: null }, today);
+        const base = t ?? (p && tr ? suggestTargets(p, tr.avgKg, today) : undefined);
         if (base) setTarget(toText(base));
       } catch {
         if (live) setError('Could not load your targets.');
@@ -143,6 +185,53 @@ export default function TargetsScreen() {
       live = false;
     };
   }, [today]);
+
+  const goalFields = { goal, goal_rate_pct: goal === 'maintain' ? null : rate };
+  const trend: WeightTrend | undefined = weightTrend(rows, goalFields, today);
+  const suggestion = saved && trend ? suggestTargets({ ...saved, ...goalFields }, trend.avgKg, today) : undefined;
+  const inUse = !!suggestion && !!current && (Object.keys(suggestion) as MacroKey[]).every((k) => suggestion[k] === current[k]);
+  // Weekly, on saved targets only: quiet for 7 days after they change, so an applied nudge isn't offered again before the trend can move.
+  const checkIn = trend?.adjustment?.deltaKcal && current && current.effective_from <= localDate(7) ? trend.adjustment : undefined;
+
+  const reloadWeights = async () => setRows(await listBodyweight(await dbReady));
+
+  const handleGoal = async (nextGoal: Goal, nextRate: number) => {
+    setGoal(nextGoal);
+    setRate(nextRate);
+    setError(null);
+    try {
+      const db = await dbReady;
+      setSaved(await saveProfile(db, userId, { goal: nextGoal, goal_rate_pct: nextGoal === 'maintain' ? null : nextRate }));
+    } catch {
+      setError('Could not save your goal.');
+    }
+  };
+
+  const handleLogWeight = async (kg: number) => {
+    const db = await dbReady;
+    await logBodyweight(db, userId, today, kg);
+    setWeight(showWeight(kg, unit));
+    setBaseKg(kg);
+    await reloadWeights();
+  };
+
+  /** Saves `next` as today's targets in one tap (Use suggestion, check-in Apply). */
+  const applyTargets = async (next: Macros) => {
+    if (pending) return;
+    setPending(true);
+    setError(null);
+    try {
+      const db = await dbReady;
+      setCurrent(await setTargets(db, userId, { ...next, effective_from: today }));
+      setTarget(toText(next));
+      setTargetErrors({});
+      setNotice(`Targets are now ${formatInt(next.kcal)} kcal a day, from today.`);
+    } catch {
+      setError('Could not save your targets.');
+    } finally {
+      setPending(false);
+    }
+  };
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -210,12 +299,15 @@ export default function TargetsScreen() {
       const p = await saveProfile(db, userId, { sex, birth_year: birthYear, height_cm: cm, activity_factor: activity, unit_pref: unit });
       setBaseCm(cm);
       setBaseKg(kg);
-      if (kg !== latestKg) {
+      let all = rows;
+      if (kg !== rows.at(-1)?.kg) {
         await logBodyweight(db, userId, today, kg);
-        setLatestKg(kg);
+        all = await listBodyweight(db);
+        setRows(all);
       }
-      const s = suggestTargets(p, kg, today);
-      setSuggestion(s);
+      setSaved(p);
+      const tr = weightTrend(all, p, today);
+      const s = tr ? suggestTargets(p, tr.avgKg, today) : undefined;
       if (s && Object.values(target).every((v) => v.trim() === '')) setTarget(toText(s));
       setNotice('Profile saved. The suggestion above is updated.');
     } catch {
@@ -268,6 +360,20 @@ export default function TargetsScreen() {
           </View>
         </View>
 
+        <Tile style={styles.section}>
+          <Choices disabled={pending} label="Goal" onChange={(g) => void handleGoal(g, rate)} options={GOALS} value={goal} />
+          {goal !== 'maintain' ? (
+            <>
+              <Choices disabled={pending} label="Pace" onChange={(r) => void handleGoal(goal, r)} options={PACES} value={rate} />
+              <Text accessibilityLiveRegion="polite" aria-live="polite" style={[type.small, styles.muted, tabular]}>
+                {trend
+                  ? `${signedKcal(goalCalorieOffset(goal, trend.avgKg, rate))} kcal a day · about ${formatWeight(expectedWeeklyKg(goal, trend.avgKg, rate), unit, true)} a week`
+                  : 'Log your weight to see how many kcal a day this changes.'}
+              </Text>
+            </>
+          ) : null}
+        </Tile>
+
         <Tile cream style={styles.suggest}>
           <Text style={[type.overline, styles.onCreamMuted]}>Suggested</Text>
           {suggestion ? (
@@ -280,12 +386,9 @@ export default function TargetsScreen() {
                 {formatInt(suggestion.protein_g)} g protein · {formatInt(suggestion.carbs_g)} g carbs · {formatInt(suggestion.fat_g)} g fat
               </Text>
               <Button
-                disabled={pending}
-                label="Use suggestion"
-                onPress={() => {
-                  setTarget(toText(suggestion));
-                  setTargetErrors({});
-                }}
+                disabled={pending || inUse}
+                label={inUse ? 'In use' : 'Use suggestion'}
+                onPress={() => void applyTargets(suggestion)}
                 style={styles.start}
                 variant="dark"
               />
@@ -294,6 +397,31 @@ export default function TargetsScreen() {
             <Text style={[type.body, styles.onCream]}>Fill in About you below and save it to get a suggestion from your size and activity.</Text>
           )}
         </Tile>
+
+        {checkIn ? (
+          <Tile style={styles.section}>
+            <View style={styles.headGroup}>
+              <Text aria-level={2} role="heading" style={[type.heading, styles.ink]}>
+                Weekly check-in
+              </Text>
+              <Text style={[type.small, styles.soft, tabular]}>
+                7-day avg moved {formatWeight(checkIn.actualWeeklyKg, unit, true)}/wk vs {formatWeight(checkIn.expectedWeeklyKg, unit, true)} target →
+                suggest {signedKcal(checkIn.deltaKcal)} kcal/day.
+              </Text>
+            </View>
+            <Button
+              disabled={pending}
+              label={`Apply ${signedKcal(checkIn.deltaKcal)} kcal`}
+              onPress={() => {
+                if (current && trend) void applyTargets(macrosForKcal(current.kcal + checkIn.deltaKcal, trend.avgKg));
+              }}
+              style={styles.start}
+              variant="sand"
+            />
+          </Tile>
+        ) : null}
+
+        <WeightCheckIn onLog={handleLogWeight} today={today} trend={trend} unit={unit} />
 
         <Tile style={styles.section}>
           <Text aria-level={2} role="heading" style={[type.heading, styles.ink]}>

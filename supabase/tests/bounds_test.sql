@@ -4,7 +4,7 @@
 \set ON_ERROR_STOP 1
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a','a@test');
 \set u '''00000000-0000-0000-0000-00000000000a'''
-insert into profile (user_id, height_cm) values (:u, 300);
+insert into profile (user_id, height_cm, goal, goal_rate_pct) values (:u, 300, 'cut', 1.5);
 insert into targets (user_id, effective_from, kcal, protein_g, carbs_g, fat_g) values (:u, current_date, 20000, 2000, 2000, 2000);
 insert into food (id, user_id, source, source_id, name, brand, serving_g, kcal_100g, protein_100g, carbs_100g, fat_100g)
   values ('a0000000-0000-0000-0000-00000000f00d', :u, 'custom', repeat('x',100), repeat('x',200), repeat('x',200), 5000, 1000, 100, 100, 100);
@@ -29,6 +29,8 @@ end $$;
 
 select tbl || '.' || col || ' = ' || left(val, 12) || ': ' || pg_temp.try(tbl, col, val) from (values
   ('profile','height_cm','NaN'), ('profile','height_cm','Infinity'), ('profile','height_cm','300.01'),
+  ('profile','goal','recomp'), ('profile','goal','maintain'),
+  ('profile','goal_rate_pct','0'), ('profile','goal_rate_pct','NaN'), ('profile','goal_rate_pct','Infinity'), ('profile','goal_rate_pct','1.51'),
   ('targets','kcal','NaN'), ('targets','kcal','Infinity'), ('targets','kcal','20000.01'), ('targets','kcal','-Infinity'),
   ('targets','protein_g','NaN'), ('targets','protein_g','Infinity'), ('targets','protein_g','2000.01'),
   ('targets','carbs_g','NaN'), ('targets','carbs_g','Infinity'), ('targets','carbs_g','2000.01'),
