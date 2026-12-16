@@ -1,0 +1,10 @@
+PASS-CHECK log of a seeded food (1): 1
+PASS-CHECK public tables without synced_at trigger (none): none
+PASS-CHECK seed row unchanged on re-run (Deadlift): Deadlift
+PASS-CHECK seeded shared exercises (102): 102
+PASS-CHECK seeded shared foods (117): 117
+PASS-CHECK set on a seeded exercise (1): 1
+PASS-CHECK synced_at stamped by the server (t): true
+PASS-CHECK update moves synced_at forward (t): true
+PASS-CHECK updated_at kept as sent (2026-01-01 00:00:00+00): 2026-01-01 00:00:00+00
+f

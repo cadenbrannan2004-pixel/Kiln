@@ -1,7 +1,7 @@
-import 'expo-sqlite/localStorage/install';
 import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
+import { sessionStore } from './sessionStore';
 import { installWebCrypto } from './webcrypto';
 
 // Hermes has no WebCrypto; without it supabase-js makes the PKCE verifier with Math.random and sends a
@@ -12,10 +12,10 @@ const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 if (!url || !key) throw new Error('Missing EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (see apps/app/.env.example)');
 
-// Session persists via expo-sqlite's localStorage polyfill (already a dep; no AsyncStorage needed).
+// Session persists in the Keychain / Keystore on native and localStorage on web (sessionStore.ts).
 export const supabase = createClient(url, key, {
   auth: {
-    storage: localStorage,
+    storage: sessionStore,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: Platform.OS === 'web',

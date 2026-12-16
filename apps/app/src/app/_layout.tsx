@@ -1,10 +1,12 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { signOutLocal, useSession } from '../auth';
 import { colors, type } from '../components/theme';
 import { Button } from '../components/ui';
+import { startAutoSync, stopAutoSync } from '../data/autoSync';
 
 function SignOutButton() {
   return <Button label="Sign out" onPress={signOutLocal} />;
@@ -12,6 +14,11 @@ function SignOutButton() {
 
 export default function RootLayout() {
   const { session, loading, newAccount } = useSession();
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (userId) startAutoSync(userId);
+    else stopAutoSync();
+  }, [userId]);
 
   if (loading) {
     return (

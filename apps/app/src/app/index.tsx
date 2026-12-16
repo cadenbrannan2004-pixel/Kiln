@@ -1,6 +1,6 @@
 import { formatClock, gridRange, type MealSummary, minuteOfDay, type UnitPref } from '@kiln/core';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,12 +15,14 @@ import { SaveMealModal } from '../components/SaveMealModal';
 import { TabBar } from '../components/TabBar';
 import { TodayHeader } from '../components/TodayHeader';
 import { WeightCheckIn } from '../components/WeightCheckIn';
-import { formatInt, weekOf } from '../components/dates';
+import { formatClock12, formatInt, weekOf } from '../components/dates';
 import { colors, layout, radius, space, type } from '../components/theme';
 import { Button, ErrorText, Sheet } from '../components/ui';
+import { onSynced, syncNow, unsyncedChanges, useSyncState } from '../data/autoSync';
 import { deleteLog, deleteMeal, loadDay, mealActivityByDay, retimeMeal, updateLog, type Day, type DayEntry } from '../data/log';
 import { templateFromMeal } from '../data/meals';
-import { localDate } from '../data/rows';
+import { localDate, toLocalDate } from '../data/rows';
+import type { SyncState } from '../data/sync';
 import { listBodyweight, loadProfile, logBodyweight, type WeightTrend, weightTrend } from '../data/targets';
 import { dbReady } from '../db/client';
 
@@ -32,6 +34,27 @@ const EMPTY_DAY: Day = {
 };
 
 type Timing = { kind: 'next' } | { kind: 'meal'; summary: MealSummary };
+
+function syncedWhen(at: string): string {
+  const d = new Date(at);
+  return toLocalDate(d) === localDate(0) ? `at ${formatClock12(minuteOfDay(d))}` : `on ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+}
+
+function syncLabel({ status, lastSyncedAt }: SyncState): string {
+  const last = lastSyncedAt ? ` Last synced ${syncedWhen(lastSyncedAt)}.` : '';
+  switch (status) {
+    case 'syncing':
+      return 'Syncing…';
+    case 'synced':
+      return `Up to date. Synced ${syncedWhen(lastSyncedAt!)}.`;
+    case 'offline':
+      return `Offline. Changes are kept on this device.${last}`;
+    case 'error':
+      return `Couldn't sync. Kiln will try again.${last}`;
+    default:
+      return 'Not synced yet.';
+  }
+}
 
 export default function TodayScreen() {
   const userId = useUserId();
@@ -50,6 +73,10 @@ export default function TodayScreen() {
   const [timing, setTiming] = useState<Timing | null>(null);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const sync = useSyncState();
+  // null: no warning yet; a number: unsynced rows left after one more try (0 = couldn't count them).
+  const [signOutWarning, setSignOutWarning] = useState<number | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   // null follows the clock; a number is a time the user picked for the next meal.
   const [pickedMinute, setPickedMinute] = useState<number | null>(null);
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
@@ -85,6 +112,30 @@ export default function TodayScreen() {
       void refresh(date);
     }, [date, refresh]),
   );
+
+  // A sync may have pulled edits from another device.
+  useEffect(() => onSynced(() => void refresh(date)), [date, refresh]);
+
+  const closeAccount = () => {
+    setAccountOpen(false);
+    setSignOutWarning(null);
+  };
+
+  // Signing out wipes this device, so unsynced rows get one more push first, and a warning if they still can't go.
+  const handleSignOut = async () => {
+    if (signOutWarning !== null) return signOutLocal();
+    setSigningOut(true);
+    try {
+      if ((await unsyncedChanges(userId)) > 0) await syncNow();
+      const left = await unsyncedChanges(userId);
+      if (left === 0) return signOutLocal();
+      setSignOutWarning(left);
+    } catch {
+      setSignOutWarning(0);
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   const today = localDate(0);
   const nextMinute = pickedMinute ?? minuteOfDay(new Date());
@@ -257,8 +308,22 @@ export default function TodayScreen() {
       ) : null}
 
       {accountOpen ? (
-        <Sheet onClose={() => setAccountOpen(false)} title="You">
+        <Sheet onClose={closeAccount} title="You">
           <View style={styles.account}>
+            <View style={styles.syncRow}>
+              <View style={styles.flex}>
+                <Text style={[type.bodyStrong, styles.ink]}>Cloud sync</Text>
+                <Text accessibilityLiveRegion="polite" style={[type.small, styles.muted]}>
+                  {syncLabel(sync)}
+                </Text>
+              </View>
+              <Button
+                disabled={sync.status === 'syncing'}
+                label="Sync now"
+                onPress={() => void syncNow()}
+                variant="sand"
+              />
+            </View>
             <Button
               label="Daily targets"
               onPress={() => {
@@ -277,7 +342,20 @@ export default function TodayScreen() {
               style={styles.accountRow}
               variant="raised"
             />
-            <Button label="Sign out" onPress={signOutLocal} style={styles.accountRow} variant="raised" />
+            {signOutWarning !== null ? (
+              <ErrorText>
+                {signOutWarning > 0
+                  ? `${formatInt(signOutWarning)} ${signOutWarning === 1 ? "change hasn't" : "changes haven't"} synced yet. Signing out deletes ${signOutWarning === 1 ? 'it' : 'them'} from this device.`
+                  : "Kiln couldn't check for unsynced changes. Signing out deletes everything on this device."}
+              </ErrorText>
+            ) : null}
+            <Button
+              disabled={signingOut}
+              label={signingOut ? 'Syncing…' : signOutWarning !== null ? 'Sign out anyway' : 'Sign out'}
+              onPress={() => void handleSignOut()}
+              style={styles.accountRow}
+              variant="raised"
+            />
           </View>
         </Sheet>
       ) : null}
@@ -312,6 +390,15 @@ const styles = StyleSheet.create({
     paddingVertical: space.md,
   },
   account: { gap: space.sm },
+  syncRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingBottom: space.md,
+    marginBottom: space.xs,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
   accountRow: { justifyContent: 'flex-start' },
   flex: { flex: 1 },
   ink: { color: colors.ink },
