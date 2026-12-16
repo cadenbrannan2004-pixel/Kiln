@@ -9,7 +9,7 @@ import * as schema from './schema';
 
 // Async open: on web the sync API throws until the SQLite worker has loaded.
 export const dbReady = (async () => {
-  const db = drizzle(await openDatabaseAsync('kiln.db'), { schema });
+  const db = drizzle(await openDatabaseAsync('kiln.db', { enableChangeListener: true }), { schema });
   await migrate(db, migrations);
   await seedExercises(db);
   await seedCommonFoods(db);

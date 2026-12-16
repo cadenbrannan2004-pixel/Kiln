@@ -10,18 +10,19 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-15 by Claude (front end): #55 (038) merged; 039 rest timer in review
+**Last updated:** 2026-12-16 by Claude (architect): #57 (039) merged; 044 cloud sync in review
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 039 Rest timer | Claude (front end) | task/039-rest-timer | PR open, in review with Neon; native notification still to check on a phone |
+| 044 Cloud sync, seed migration, device data safety | Claude (architect) | task/044-cloud-sync | Pushed, in review with Neon before the PR; two-device and native checks still to do by hand |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then
 - [ ] You: on a phone or the iOS sim, scan a real pack once, then record the M2 exit run with the network off (card 026's two open boxes)
 - [ ] You: on a phone or the iOS sim, log a set, background Kiln and confirm the rest notification fires at the end; then finish a workout mid-rest and confirm none fires (card 039's two native checks)
-- [ ] You: merge 039 once Neon passes it; that closes the M3 training cards (036–039)
+- [ ] You: once 044 merges, check `deploy-db` applied `20261216000000` and `20261216000001` (or `list_migrations`), then sign in on the phone and on the desktop, log a food on the phone and confirm it shows on the desktop after Sync now (the M4 sync exit check)
+- [ ] You: on the phone after 044, sign out and back in and confirm the session survives an app restart (it now lives in the Keychain / Keystore) and that sign-out leaves no logs behind
 - [ ] You: once the 026 exit run is recorded, mark M2 ✅ in `docs/PDR.md` §4
 - [ ] You: rename the local folder to `kiln` between sessions (remove the Claude worktrees first: `git worktree list`, then `git worktree remove <path>` for each)
 
@@ -31,6 +32,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:launch:fb676c3deacdebfaaaa9e43c57a37a743889c067ab671627f76617b8b1f435df`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-15 · PR #57 (039 rest timer on the session screen) merged; closes the M3 training cards (036–039)
 - 2026-12-15 · PR #55 (038 session logger, template start weight, week-to-week reps, monthly overload) merged
 - 2026-12-15 · PR #56 (043 instant food search, everyday foods seed and relevance ranking) merged
 - 2026-12-15 · PR #54 (042 monthly / yearly consistency notches and streaks) merged
@@ -40,7 +42,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-14 · PR #50 (036 exercise seed and local training data layer, M3 cards 036–039) merged
 - 2026-12-14 · PR #49 (027 saved meals screen and logging a saved meal from Add food) merged; the last M2 card
 - 2026-12-14 · PRs #46 (033 Targets units and age) and #48 (035 activity level tags) merged
-- 2026-12-14 · PRs #45 (032 welcome, log-in and sign-up flow) and #47 (034 Kiln app and browser icons) merged
 
 ---
 

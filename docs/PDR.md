@@ -106,9 +106,10 @@ session(id, user_id, started_at, ended_at, template_id?, notes)
 set(id, session_id, exercise_id, order, reps, kg, rpe?, is_warmup)
 ```
 Every row: `id uuid`, `updated_at`, `deleted_at` (soft delete) → sync is last-write-wins per row. Fine for one user on two devices. Store weight in kg; convert at display.
+Server only: every table also has `synced_at timestamptz` (set by a trigger on each insert and update; the pull cursor, card 044). `food` and `exercise` hold the shared seed rows (`user_id` null), shipped as a migration.
 
 ### 3.4 Sync
-Local SQLite is the source of truth for the UI. Background job pushes rows with `updated_at > last_push`, pulls rows with `updated_at > last_pull`. LWW per row. `ponytail:` LWW loses a concurrent edit to the same row on two devices; acceptable for one user, move to per-field merge or PowerSync/ElectricSQL if it ever bites.
+Local SQLite is the source of truth for the UI. Background job (on sign-in, foreground, 2 s after a write) pulls rows with `synced_at > last_pull` (server clock, so a late-pushed offline edit isn't skipped), then pushes rows with `updated_at >= last_push`. LWW per row on `updated_at` (core `mergeRows`). `ponytail:` LWW loses a concurrent edit to the same row on two devices; acceptable for one user, move to per-field merge or PowerSync/ElectricSQL if it ever bites.
 
 ---
 

@@ -1,6 +1,8 @@
 import { isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 
+import { wipeDevice } from './data/autoSync';
+import { sessionStore } from './db/sessionStore';
 import { supabase } from './db/supabase';
 
 // Matches supabase-js's storageKey derivation (supabase.ts already validates the env var).
@@ -15,7 +17,7 @@ export type SessionState = {
 
 function readStoredSession(): Session | null {
   try {
-    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
+    const raw = sessionStore.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (
@@ -40,7 +42,7 @@ async function loadInitialSession(): Promise<Session | null> {
   return null;
 }
 
-// Seed from localStorage synchronously so an offline launch with an expired access token
+// Seed from the stored session synchronously so an offline launch with an expired access token
 // opens immediately instead of stalling during supabase-js's ~25s refresh retry backoff.
 const initialStored = readStoredSession();
 let state: SessionState = initialStored
@@ -121,15 +123,15 @@ export function setNewAccount(newAccount: boolean): void {
 }
 
 export function signOutLocal(): void {
-  // Invalidate any in-flight initial refresh, clear local storage + UI state immediately,
+  // Invalidate any in-flight initial refresh, clear the stored session + UI state immediately,
   // and ask supabase-js to clean up locally (GoTrueClient._signOut returns early without
   // emitting SIGNED_OUT when offline with an expired access token).
   loadId += 1;
   setState({ session: null, loading: false, newAccount: false });
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.removeItem(STORAGE_KEY);
-  } catch {
+  void sessionStore.removeItem(STORAGE_KEY).catch(() => {
     // ignore storage errors; signOut below still runs
-  }
+  });
   void supabase.auth.signOut({ scope: 'local' });
+  // Nothing of this account stays on the device (PDR §7): its rows, sync cursor and search cache.
+  void wipeDevice();
 }
