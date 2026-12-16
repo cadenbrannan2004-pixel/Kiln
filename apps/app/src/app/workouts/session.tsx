@@ -16,6 +16,7 @@ import { useUserId } from '../../auth';
 import { ExercisePicker, titleCase } from '../../components/ExercisePicker';
 import { colors, layout, radius, space, tabular, type } from '../../components/theme';
 import { Button, Choices, ErrorText, Field, IconButton, ring, Sheet, Tile, type PressState } from '../../components/ui';
+import { RestTimer, useRestTimer } from '../../components/RestTimer';
 import { parseWeight, showWeight, weightLimit } from '../../components/weight';
 import { type Db, localDate } from '../../data/rows';
 import { loadProfile } from '../../data/targets';
@@ -104,6 +105,7 @@ export default function SessionScreen() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const rest = useRestTimer();
 
   const addHistory = useCallback(async (db: Db, sessionId: string, ids: string[]) => {
     const fresh = ids.filter((id) => !loaded.current.has(id));
@@ -187,6 +189,7 @@ export default function SessionScreen() {
     void act(async (db) => {
       await logSet(db, userId, { session_id: detail!.session.id, exercise_id: id, ...parsed });
       setDrafts((d) => without(d, id)); // the next set prefills again
+      rest.start(); // a new set restarts the rest with the last preset
       await refresh();
     }, 'Could not log this set.');
   };
@@ -216,6 +219,7 @@ export default function SessionScreen() {
     void act(async (db) => {
       const prs = await sessionPrs(db, detail.session.id);
       const done = await finishSession(db, userId, detail.session.id, notes);
+      rest.stop();
       const names = new Map(blocks.map((b) => [b.exercise.id, b.exercise.name]));
       setSummary({
         minutes: Math.max(1, Math.round((Date.parse(done.ended_at ?? done.started_at) - Date.parse(done.started_at)) / 60_000)),
@@ -234,6 +238,7 @@ export default function SessionScreen() {
     if (!detail) return;
     void act(async (db) => {
       await discardSession(db, userId, detail.session.id);
+      rest.stop();
       router.replace('/workouts');
     }, 'Could not discard this workout.');
   };
@@ -296,6 +301,8 @@ export default function SessionScreen() {
           </>
         ) : null}
       </ScrollView>
+
+      <RestTimer timer={rest} />
 
       {sheet === 'pick' ? (
         <ExercisePicker

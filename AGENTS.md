@@ -10,27 +10,28 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 ## 1. Current State  (agents: keep this updated)
 
 **Milestone:** M2 · Nutrition (M1 ✅ 2026-12-09, M0 ✅ 2026-12-07)
-**Last updated:** 2026-12-15 by Claude (front end): #56 (043) merged; 038 PR #55 reviewed LGTM
+**Last updated:** 2026-12-15 by Claude (front end): #55 (038) merged; 039 rest timer in review
 
 **In progress** (one row per active task; edit only your own row)
 | Task | Owner | Branch | Status |
 |---|---|---|---|
-| 038 Session logger + template start weight + week-to-week reps + monthly overload | Claude (front end) | task/038-session-logger | PR #55 reviewed (LGTM), ready to merge |
+| 039 Rest timer | Claude (front end) | task/039-rest-timer | PR open, in review with Neon; native notification still to check on a phone |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then
 - [ ] You: on a phone or the iOS sim, scan a real pack once, then record the M2 exit run with the network off (card 026's two open boxes)
-- [ ] You: merge 038 (#55); Neon passed it (adds migration `20261215000000_template_target_kg`; check the `deploy-db` run after merge)
-- [ ] Front end: 039 (rest timer)
+- [ ] You: on a phone or the iOS sim, log a set, background Kiln and confirm the rest notification fires at the end; then finish a workout mid-rest and confirm none fires (card 039's two native checks)
+- [ ] You: merge 039 once Neon passes it; that closes the M3 training cards (036–039)
 - [ ] You: once the 026 exit run is recorded, mark M2 ✅ in `docs/PDR.md` §4
 - [ ] You: rename the local folder to `kiln` between sessions (remove the Claude worktrees first: `git worktree list`, then `git worktree remove <path>` for each)
 
 **Known issues / blockers:** none. iOS sim: Xcode 27.2 + iOS 27.2 runtime installed; the simulator UI is `DeviceHub.app` (Simulator.app is gone in Xcode 27). If `expo start --ios` times out fetching Expo Go, install it by hand with `xcrun simctl install` and open `exp://127.0.0.1:<port>`
 
 **Review chats** (T3 Code thread ids for the §5 handoff; update when a new chat takes over)
-- Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:launch:3f3810cee76853440dd41113b9db54cd997fc6476e1239b62da2579cfb8a8230`
+- Claude (architect): `3aa50251-d903-4615-a6a9-b6499aec05f6` · Front end (Claude, Opus): `mcp:2677d501-b8f2-455d-9906-13da6b42bb65` · Antigravity (Neon, reviewer): `mcp:launch:fb676c3deacdebfaaaa9e43c57a37a743889c067ab671627f76617b8b1f435df`
 
 **Recently done** (newest first, keep the last 10, drop older)
+- 2026-12-15 · PR #55 (038 session logger, template start weight, week-to-week reps, monthly overload) merged
 - 2026-12-15 · PR #56 (043 instant food search, everyday foods seed and relevance ranking) merged
 - 2026-12-15 · PR #54 (042 monthly / yearly consistency notches and streaks) merged
 - 2026-12-15 · PR #53 (041 warm neutral palette, blue accent removed, orchestrator skills) merged
@@ -40,7 +41,6 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 - 2026-12-14 · PR #49 (027 saved meals screen and logging a saved meal from Add food) merged; the last M2 card
 - 2026-12-14 · PRs #46 (033 Targets units and age) and #48 (035 activity level tags) merged
 - 2026-12-14 · PRs #45 (032 welcome, log-in and sign-up flow) and #47 (034 Kiln app and browser icons) merged
-- 2026-12-14 · PRs #41 (M2 state + process docs), #42 (024 food search and add), #43 (025 custom foods), #44 (026 barcode scan) merged
 
 ---
 
