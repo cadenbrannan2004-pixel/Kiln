@@ -229,5 +229,10 @@ it('correctQuery: swaps unmatched words for the closest word in the vocabulary, 
   expect(correctQuery('chiken zzzz', vocab)).toBe('chicken zzzz');
   expect(correctQuery('chiken and rice', vocab)).toBe('chicken and rice'); // stop words and unknown words stay
   expect(correctQuery('chickem', ['Chickpeas', 'Chicken'])).toBe('chicken'); // the closest word, not the first in reach
+  // Stop words in the vocabulary are never a replacement, and never hide a real typo
+  expect(correctQuery('tuna ind', ['Tuna, canned in water'])).toBeNull();
+  expect(correctQuery('chiken org', ['Chicken or turkey, the best'])).toBe('chicken org');
+  expect(correctQuery('chiken tha', ['Chicken or turkey, the best'])).toBe('chicken tha');
+  expect(correctQuery('rice wit', ['Rice, white, with salt'])).toBe('rice white');
   expect(correctQuery('', vocab)).toBeNull();
 });

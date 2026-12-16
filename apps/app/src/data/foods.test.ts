@@ -167,6 +167,9 @@ it('searchLocalFoods over the seed: a misspelled staple still finds it at once, 
   expect(await top('greeek yogurt')).toMatch(/^Greek yogurt/);
   expect(await top('oatmael')).toBe('Oatmeal, cooked');
   expect(await top('brocoli')).toMatch(/^Broccoli/);
+  expect(await top('chese')).toMatch(/cheese/i);
+  expect(await top('protien')).toBe('Protein bar');
+  expect(await top('chiken brest')).toBe('Chicken breast, cooked');
 
   const t = performance.now();
   for (let i = 0; i < 20; i++) await searchLocalFoods(db, 'chiken brest');

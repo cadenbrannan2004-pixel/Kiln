@@ -102,10 +102,10 @@ export function rankByName<T>(items: readonly T[], query: string, text: (item: T
 
 /**
  * The query with each word that meets nothing in `vocabulary` as typed swapped for the closest vocabulary word (within the
- * typo budget), lower case; null when nothing changes. For asking upstream again when a misspelled query finds nothing.
+ * typo budget, never a stop word), lower case; null when nothing changes. For asking upstream again when a misspelled query finds nothing.
  */
 export function correctQuery(query: string, vocabulary: readonly string[]): string | null {
-  const vocab = [...new Set(vocabulary.flatMap(tokens))];
+  const vocab = [...new Set(vocabulary.flatMap(tokens).filter((w) => !STOP.has(w)))];
   const stems = vocab.map(stem);
   let changed = false;
   const out = tokens(query).map((t) => {
