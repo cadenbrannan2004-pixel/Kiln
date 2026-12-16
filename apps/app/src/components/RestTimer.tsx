@@ -114,7 +114,8 @@ export function RestTimer({ timer }: { timer: RestTimerState }) {
               {formatRest(left)}
             </Text>
           </View>
-          <Button accessibilityLabel="15 seconds less" disabled={done} label="−15" onPress={() => timer.adjust(-15)} style={styles.step} variant="raised" />
+          {/* Nothing to take off at 00:00; dropping it leaves room for Dismiss at 360px. */}
+          {done ? null : <Button accessibilityLabel="15 seconds less" label="−15" onPress={() => timer.adjust(-15)} style={styles.step} variant="raised" />}
           <Button accessibilityLabel="15 seconds more" label="+15" onPress={() => timer.adjust(15)} style={styles.step} variant="raised" />
           <Button accessibilityLabel={done ? 'Dismiss rest timer' : 'Skip rest'} label={done ? 'Dismiss' : 'Skip'} onPress={timer.stop} style={styles.skip} />
         </View>
