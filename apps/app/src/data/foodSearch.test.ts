@@ -104,6 +104,38 @@ it('searchFoods: an offline answer is not cached; the cache keeps the 50 newest 
   expect(invoke).toHaveBeenCalledTimes(53);
 });
 
+it('searchFoods: a typo upstream finds nothing for is asked again with the closest local words', async () => {
+  await saveFood(db, user, { source: 'custom', source_id: null, name: 'Chicken breast, roasted', brand: null, serving_g: null, kcal_100g: 165, protein_100g: 31, carbs_100g: 0, fat_100g: 3.6 });
+  invoke.mockImplementation((path: string) =>
+    ok(path === 'food-search?q=chicken+breast' ? { usda: { foods: [usdaFood(171078, 'Chicken breast, raw')] }, off: { hits: [] } } : { usda: { foods: [] }, off: { hits: [] } }),
+  );
+  const r = await searchFoods(db, 'Chiken breast');
+  expect(r.local.map((f) => f.name)).toEqual(['Chicken breast, roasted']); // local typo match, no wait
+  expect(r.remote.map((f) => f.name)).toEqual(['Chicken breast, raw']);
+  expect(r.offline).toBe(false);
+  expect(invoke.mock.calls.map((c) => c[0])).toEqual(['food-search?q=Chiken+breast', 'food-search?q=chicken+breast']);
+
+  await searchFoods(db, 'chiken breast'); // both answers cached
+  expect(invoke).toHaveBeenCalledTimes(2);
+});
+
+it('searchFoods: no retry when upstream answered, nothing local is close, or the retry is offline', async () => {
+  invoke.mockReturnValue(ok({ usda: { foods: [] }, off: { hits: [] } }));
+  expect(await searchFoods(db, 'chiken')).toEqual({ local: [], remote: [], offline: false }); // no local words to correct with
+  expect(invoke).toHaveBeenCalledTimes(1);
+
+  await saveFood(db, user, { source: 'custom', source_id: null, name: 'Chicken', brand: null, serving_g: null, kcal_100g: 165, protein_100g: 31, carbs_100g: 0, fat_100g: 3.6 });
+  invoke.mockReset();
+  invoke.mockReturnValueOnce(ok({ usda: { foods: [] }, off: { hits: [] } })).mockRejectedValueOnce(new TypeError('Network request failed'));
+  expect(await searchFoods(db, 'chickn')).toMatchObject({ remote: [], offline: false });
+  expect(invoke).toHaveBeenCalledTimes(2);
+
+  invoke.mockReset();
+  invoke.mockReturnValue(ok({ usda: { foods: [usdaFood(5, 'Chicken nuggets')] }, off: { hits: [] } }));
+  expect((await searchFoods(db, 'chikcen')).remote.map((f) => f.name)).toEqual(['Chicken nuggets']); // upstream fixed it itself
+  expect(invoke).toHaveBeenCalledTimes(1);
+});
+
 it('lookupBarcode: found → saved, then the second lookup is local with no request', async () => {
   invoke.mockReturnValue(ok({ off: { status: 1, product: { ...offHit('3017624010701', 'Nutella'), brands: 'Ferrero' } } }));
   const first = await lookupBarcode(db, user, '3017624010701');

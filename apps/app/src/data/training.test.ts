@@ -90,6 +90,15 @@ it('listExercises filters by muscle and name, skips deleted, orders by name', as
   expect(await listExercises(db, { query: 'landmine' })).toEqual([]);
 });
 
+it('listExercises finds through typos, typed matches first, and keeps the muscle filter', async () => {
+  const names = async (query: string, muscle?: string) => (await listExercises(db, { query, muscle })).map((e) => e.name);
+  expect(await names('bnech press')).toEqual(expect.arrayContaining(['Barbell Bench Press', 'Dumbbell Bench Press']));
+  expect(await names('sqaut')).toEqual(expect.arrayContaining(['Back Squat', 'Front Squat', 'Goblet Squat']));
+  expect((await names('deadlft'))[0]).toBe('Deadlift');
+  expect((await names('squat')).every((n) => /squat/i.test(n))).toBe(true); // typed matches only, no fuzzy extras
+  expect(await names('bnech', 'triceps')).toEqual(['Close-Grip Bench Press']);
+});
+
 it('deleteExercise refuses seed rows and other users', async () => {
   await expect(deleteExercise(db, user, bench)).rejects.toThrow();
   const theirs = await createCustomExercise(db, crypto.randomUUID(), { name: 'Theirs', primary_muscle: 'core', equipment: null });

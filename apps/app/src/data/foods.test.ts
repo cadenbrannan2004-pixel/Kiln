@@ -155,3 +155,20 @@ it('searchLocalFoods over the seed: everyday staples first, in well under 10 ms 
   for (let i = 0; i < 20; i++) await searchLocalFoods(db, 'chicken breast');
   expect((performance.now() - t) / 20).toBeLessThan(10);
 });
+
+it('searchLocalFoods over the seed: a misspelled staple still finds it at once, in well under 10 ms a query', async () => {
+  await seedCommonFoods(db);
+  const top = async (q: string) => (await searchLocalFoods(db, q, 1)).map((f) => f.name)[0];
+  expect(await top('chiken')).toBe('Chicken breast, cooked');
+  expect(await top('chiken breast')).toBe('Chicken breast, cooked');
+  expect(await top('bannana')).toBe('Banana');
+  expect(await top('avacado')).toMatch(/^Avocado/);
+  expect(await top('yougurt')).toMatch(/yogurt/i);
+  expect(await top('greeek yogurt')).toMatch(/^Greek yogurt/);
+  expect(await top('oatmael')).toBe('Oatmeal, cooked');
+  expect(await top('brocoli')).toMatch(/^Broccoli/);
+
+  const t = performance.now();
+  for (let i = 0; i < 20; i++) await searchLocalFoods(db, 'chiken brest');
+  expect((performance.now() - t) / 20).toBeLessThan(10);
+});
