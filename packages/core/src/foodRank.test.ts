@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { type RankableFood, rankFoodResults } from './foodRank';
+import { correctQuery, editDistance, prefixDistance, rankByName, type RankableFood, rankFoodResults } from './foodRank';
 
 const f = (name: string, brand: string | null = null, source: RankableFood['source'] = 'usda'): RankableFood => ({
   name,
@@ -149,4 +149,90 @@ it('a blank query keeps the order (deduped); limit caps the result', () => {
 it('generic over the item type: extra fields survive', () => {
   const r = rankFoodResults([{ ...f('Banana'), id: 'x' }], 'banana');
   expect(r[0]?.id).toBe('x');
+});
+
+it('editDistance counts an adjacent swap as one edit (Damerau, optimal string alignment)', () => {
+  expect(editDistance('protien', 'protein')).toBe(1);
+  expect(editDistance('bnech', 'bench')).toBe(1);
+  expect(editDistance('chiken', 'chicken')).toBe(1);
+  expect(editDistance('kitten', 'sitting')).toBe(3);
+  expect(editDistance('', 'abc')).toBe(3);
+  expect(editDistance('same', 'same')).toBe(0);
+});
+
+it('prefixDistance: edits from a typed word to the closest start of a longer word', () => {
+  expect(prefixDistance('chike', 'chicken')).toBe(1);
+  expect(prefixDistance('avac', 'avocado')).toBe(1);
+  expect(prefixDistance('chick', 'chicken')).toBe(0);
+  expect(prefixDistance('rice', 'ricotta')).toBe(1);
+  expect(prefixDistance('xyz', 'banana')).toBe(3);
+});
+
+it('typos find the closest food: chiken, bannana, avacado, yougurt, protien, chese, oatmael, brocoli', () => {
+  const items = [
+    f('Chicken breast, cooked'), f('Bananas, raw'), f('Avocados, raw'), f('Yogurt, Greek, plain, nonfat'),
+    f('Protein bar'), f('Cheese, cheddar'), f('Oatmeal, cooked'), f('Broccoli, raw'), f('Rice, white, cooked'),
+  ];
+  const cases: [string, string][] = [
+    ['chiken', 'Chicken breast, cooked'], ['bannana', 'Bananas, raw'], ['avacado', 'Avocados, raw'], ['yougurt', 'Yogurt, Greek, plain, nonfat'],
+    ['protien', 'Protein bar'], ['chese', 'Cheese, cheddar'], ['oatmael', 'Oatmeal, cooked'], ['brocoli', 'Broccoli, raw'],
+    ['chike', 'Chicken breast, cooked'], ['avac', 'Avocados, raw'], ['greeek yogurt', 'Yogurt, Greek, plain, nonfat'],
+  ];
+  for (const [q, want] of cases) expect(names(items, q), q).toEqual([want]);
+});
+
+it('edit budget grows with word length: none up to 2 letters, 1 up to 5, 2 from 6', () => {
+  expect(names([f('Oats'), f('Ox tail')], 'ix')).toEqual([]);
+  expect(names([f('Eggs, whole')], 'ehg')).toEqual(['Eggs, whole']);
+  expect(names([f('Bacon')], 'bxcxn')).toEqual([]);
+  expect(names([f('Chicken')], 'chxckxn')).toEqual(['Chicken']);
+  expect(names([f('Chicken')], 'chxxxen')).toEqual([]);
+});
+
+it('prefix matches always beat typos: rice hides ricotta; a typo shows only when nothing matches as typed', () => {
+  const items = [f('Ricotta cheese'), f('Rice, white, cooked')];
+  expect(names(items, 'rice')).toEqual(['Rice, white, cooked']);
+  expect(names(items, 'ricx')).toEqual(['Rice, white, cooked', 'Ricotta cheese']);
+});
+
+it('typos: fewer edits first, then the usual ranking (everyday first, noise last)', () => {
+  expect(names([f('Chickpeas'), f('Chicken, roasted')], 'chickem')).toEqual(['Chicken, roasted', 'Chickpeas']); // 1 edit, then 2
+  const chicken = [f('Babyfood, chicken'), f('Chicken, liver, raw'), f('Chicken, breast, roasted')];
+  expect(names(chicken, 'chiken')).toEqual(['Chicken, breast, roasted', 'Chicken, liver, raw', 'Babyfood, chicken']);
+  expect(names([f('Beef, liver, raw'), f('Beef, ground'), f('Beef, liver, fried')], 'beef livr')).toEqual(['Beef, liver, raw', 'Beef, liver, fried']);
+});
+
+it('more query words matched beats fewer, even through a typo', () => {
+  const items = [f('Turkey breast, roasted'), f('Chicken breast, roasted'), f('Chicken thigh')];
+  expect(names(items, 'chiken breast')).toEqual(['Chicken breast, roasted']);
+  expect(names(items, 'chiken breast pilaf')).toEqual(['Chicken breast, roasted', 'Turkey breast, roasted', 'Chicken thigh']);
+});
+
+it('rankByName: exercises find through typos, prefix first, ties keep input order', () => {
+  const ex = ['Barbell Bench Press', 'Back Squat', 'Deadlift', 'Dumbbell Bench Press', 'Front Squat', 'Romanian Deadlift'].map((name) => ({ name }));
+  const r = (q: string) => rankByName(ex, q, (e) => e.name).map((e) => e.name);
+  expect(r('bnech press')).toEqual(['Barbell Bench Press', 'Dumbbell Bench Press']);
+  expect(r('sqaut')).toEqual(['Back Squat', 'Front Squat']);
+  expect(r('deadlft')).toEqual(['Deadlift', 'Romanian Deadlift']);
+  expect(r('squat')).toEqual(['Back Squat', 'Front Squat']);
+  expect(r('')).toEqual(ex.map((e) => e.name));
+  expect(r('zzzz')).toEqual([]);
+});
+
+it('correctQuery: swaps unmatched words for the closest word in the vocabulary, or null when nothing changes', () => {
+  const vocab = ['Chicken breast, roasted', 'Yogurt, Greek, plain', 'Bananas, raw'];
+  expect(correctQuery('chiken breast', vocab)).toBe('chicken breast');
+  expect(correctQuery('greeek yogurt', vocab)).toBe('greek yogurt');
+  expect(correctQuery('Bannana', vocab)).toBe('bananas');
+  expect(correctQuery('chicken breast', vocab)).toBeNull(); // nothing to fix
+  expect(correctQuery('zzzz', vocab)).toBeNull(); // nothing close
+  expect(correctQuery('chiken zzzz', vocab)).toBe('chicken zzzz');
+  expect(correctQuery('chiken and rice', vocab)).toBe('chicken and rice'); // stop words and unknown words stay
+  expect(correctQuery('chickem', ['Chickpeas', 'Chicken'])).toBe('chicken'); // the closest word, not the first in reach
+  // Stop words in the vocabulary are never a replacement, and never hide a real typo
+  expect(correctQuery('tuna ind', ['Tuna, canned in water'])).toBeNull();
+  expect(correctQuery('chiken org', ['Chicken or turkey, the best'])).toBe('chicken org');
+  expect(correctQuery('chiken tha', ['Chicken or turkey, the best'])).toBe('chicken tha');
+  expect(correctQuery('rice wit', ['Rice, white, with salt'])).toBe('rice white');
+  expect(correctQuery('', vocab)).toBeNull();
 });

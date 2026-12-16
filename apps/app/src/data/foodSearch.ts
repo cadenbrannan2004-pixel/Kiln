@@ -1,4 +1,4 @@
-import { type Food, type NewFood, parseOffBarcode, parseOffSearch, parseUsdaSearch, rankFoodResults } from '@kiln/core';
+import { correctQuery, type Food, type NewFood, parseOffBarcode, parseOffSearch, parseUsdaSearch, rankFoodResults } from '@kiln/core';
 
 import { supabase } from '../db/supabase';
 import { findFoodBySource, saveFood, searchLocalFoods } from './foods';
@@ -38,14 +38,20 @@ function fetchRemote(term: string): Promise<NewFood[] | null> {
 
 const sameFood = (f: NewFood) => `${f.name.trim().toLowerCase()}|${(f.brand ?? '').trim().toLowerCase()}`;
 
-/** Local matches, then ranked remote ones not already saved (same source id, or same name and brand). Remote needs 2–100 characters. */
+/**
+ * Local matches (typos tolerated), then ranked remote ones not already saved (same source id, or same name and brand).
+ * Remote needs 2–100 characters. When upstream has nothing for a typo ("chiken breast"), it is asked once more with the
+ * query spelled like the closest local foods; that second answer is cached under its own spelling.
+ */
 export async function searchFoods(db: Db, q: string): Promise<{ local: Food[]; remote: NewFood[]; offline: boolean }> {
   const local = await searchLocalFoods(db, q);
   const term = q.trim();
   if (term.length < 2 || term.length > 100) return { local, remote: [], offline: false };
 
-  const found = await fetchRemote(term);
+  let found = await fetchRemote(term);
   if (!found) return { local, remote: [], offline: true };
+  const fixed = found.length ? null : correctQuery(term, local.map((f) => f.name));
+  if (fixed) found = (await fetchRemote(fixed)) ?? [];
   const shown = new Set(local.map(sameFood));
   const remote: NewFood[] = [];
   for (const f of found) {

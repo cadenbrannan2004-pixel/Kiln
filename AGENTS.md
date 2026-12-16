@@ -16,6 +16,7 @@ Personal macro + workout tracker. iOS, Android, desktop (web/PWA). Full spec: `d
 | Task | Owner | Branch | Status |
 |---|---|---|---|
 | 039 Rest timer | Claude (front end) | task/039-rest-timer | PR open, in review with Neon; native notification still to check on a phone |
+| 045 Typo-tolerant search | Claude (architect) | task/045-fuzzy-food-search | Pushed, awaiting Neon review before the PR |
 
 **Next up**
 - [ ] You: for 032, turn on sign-ups for the hosted project (Supabase dashboard → Authentication → Sign In / Providers) and add `{{ .Token }}` to the Confirm signup email template (Authentication → Email Templates); 032 is merged, Sign up stays off until then

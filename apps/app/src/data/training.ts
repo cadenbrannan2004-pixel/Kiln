@@ -5,6 +5,7 @@ import {
   type ExerciseSessionHistory,
   exerciseSchema,
   type PR,
+  rankByName,
   type WorkoutSession,
   workoutSessionSchema,
   type WorkoutSet,
@@ -34,21 +35,14 @@ export async function seedExercises(db: Db): Promise<void> {
   await db.insert(exercise).values(rows).onConflictDoNothing();
 }
 
-/** Non-deleted exercises by name; `query` matches the name (ASCII case-insensitive). */
+/** Non-deleted exercises by name; `query` ranks and filters them with core `rankByName` (word prefixes, typos tolerated). */
 export async function listExercises(db: Db, filter: { muscle?: string; query?: string } = {}): Promise<Exercise[]> {
-  const q = filter.query?.trim();
-  const pattern = q ? `%${q.replace(/[\\%_]/g, '\\$&')}%` : null;
-  return db
+  const rows = await db
     .select()
     .from(exercise)
-    .where(
-      and(
-        isNull(exercise.deleted_at),
-        filter.muscle ? eq(exercise.primary_muscle, filter.muscle) : undefined,
-        pattern ? sql`${exercise.name} like ${pattern} escape '\\'` : undefined,
-      ),
-    )
+    .where(and(isNull(exercise.deleted_at), filter.muscle ? eq(exercise.primary_muscle, filter.muscle) : undefined))
     .orderBy(asc(exercise.name));
+  return rankByName(rows, filter.query ?? '', (e) => e.name);
 }
 
 export async function createCustomExercise(
