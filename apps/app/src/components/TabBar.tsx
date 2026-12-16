@@ -14,7 +14,7 @@ export type Tab = {
 };
 
 /** Screens reachable from any tab bar, so a screen's tab list needn't wire each one. */
-const TAB_ROUTES: Partial<Record<string, Href>> = { train: '/workouts' };
+const TAB_ROUTES: Partial<Record<string, Href>> = { train: '/workouts', progress: '/progress' };
 
 /** The floating pill bar. The active tab is a cream pill with its label; others are icons. */
 export function TabBar({ tabs, active }: { tabs: Tab[]; active: string }) {

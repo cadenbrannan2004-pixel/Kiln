@@ -9,11 +9,11 @@ export function e1rm(kg: number, reps: number): number {
 
 const counts = (s: WorkoutSet) => !s.is_warmup && s.deleted_at === null && s.reps > 0;
 
-type Best = { weight: WorkoutSet; e1rm: WorkoutSet };
+export type LiftBest = { weight: WorkoutSet; e1rm: WorkoutSet };
 
-/** Best weight set and best e1RM set per exercise; the first set wins a tie. */
-function bestSets(sets: WorkoutSet[]): Map<string, Best> {
-  const best = new Map<string, Best>();
+/** Best weight set and best e1RM set per exercise (working sets with reps > 0); the first set wins a tie. */
+export function bestSets(sets: WorkoutSet[]): Map<string, LiftBest> {
+  const best = new Map<string, LiftBest>();
   for (const s of sets.filter(counts)) {
     const b = best.get(s.exercise_id);
     if (!b) best.set(s.exercise_id, { weight: s, e1rm: s });
