@@ -48,6 +48,7 @@ export default function RootLayout() {
           <Stack.Screen name="workouts/index" options={{ title: 'Workouts', headerShown: false }} />
           <Stack.Screen name="workouts/template" options={{ title: 'Workout template', headerShown: false }} />
           <Stack.Screen name="workouts/session" options={{ title: 'Workout', headerShown: false }} />
+          <Stack.Screen name="progress" options={{ title: 'Progress', headerShown: false }} />
         </Stack.Protected>
 
         {/* A brand-new account sees only its confirmation screen until it's dismissed. */}
