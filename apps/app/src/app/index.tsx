@@ -114,7 +114,15 @@ export default function TodayScreen() {
   );
 
   // A sync may have pulled edits from another device.
-  useEffect(() => onSynced(() => void refresh(date)), [date, refresh]);
+  // A finished sync also clears a stale sign-out warning: the changes it counted may have gone out.
+  useEffect(
+    () =>
+      onSynced(() => {
+        setSignOutWarning(null);
+        void refresh(date);
+      }),
+    [date, refresh],
+  );
 
   const closeAccount = () => {
     setAccountOpen(false);

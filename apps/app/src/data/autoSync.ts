@@ -39,14 +39,27 @@ const remote: Remote = {
 let userId: string | null = null;
 let wiping: Promise<void> = Promise.resolve();
 let subs: { remove(): void }[] = [];
+// Sync's own writes (pulled rows, a re-seed) fire the change listener too; ignore those instead of scheduling a
+// redundant run. ponytail: change events reach JS asynchronously (web worker), so the quiet window runs 500 ms past
+// the run; a user write in that window is caught by the pending check below, not by the listener. That check also
+// counts a pulled row stamped ahead of this device's clock, so clock skew can cost a few extra runs until this clock passes that row, never an endless loop.
+let quietUntil = 0;
+const QUIET_MS = 500;
 
 const controller = createSyncController(async () => {
   const id = userId;
   if (!id) return;
   await wiping;
   const db = await dbReady;
-  if (await hasForeignRows(db, id)) await wipeLocalData(db, localStorage);
-  if (userId === id) await syncOnce({ db, userId: id, remote, store: localStorage });
+  quietUntil = Infinity;
+  try {
+    if (await hasForeignRows(db, id)) await wipeLocalData(db, localStorage);
+    if (userId === id) await syncOnce({ db, userId: id, remote, store: localStorage });
+  } finally {
+    quietUntil = Date.now() + QUIET_MS;
+  }
+  // A write made while this run was going out has updated_at after its push cursor: send it on the next one.
+  if (userId === id && (await pendingChanges(db, id, localStorage)) > 0) controller.schedule();
 });
 
 export function startAutoSync(id: string): void {
@@ -58,7 +71,7 @@ export function startAutoSync(id: string): void {
       if (s === 'active') void controller.syncNow();
     }),
     addDatabaseChangeListener(() => {
-      if (userId) controller.schedule();
+      if (userId && Date.now() > quietUntil) controller.schedule();
     }),
   ];
   void controller.syncNow();

@@ -34,7 +34,8 @@ export function chunkedStore(b: Backend, legacy?: Pick<Storage, 'getItem' | 'rem
       const before = Number(b.get(`${k}.n`)) || 0;
       parts.forEach((p, i) => b.set(`${k}.${i}`, p));
       b.set(`${k}.n`, String(parts.length));
-      for (let i = parts.length; i < before; i++) void b.remove(`${k}.${i}`);
+      // Leftover chunks past the new count are never read, so a failed delete is harmless.
+      for (let i = parts.length; i < before; i++) b.remove(`${k}.${i}`).catch(() => {});
     },
     async removeItem(k) {
       const n = Number(b.get(`${k}.n`)) || 0;
