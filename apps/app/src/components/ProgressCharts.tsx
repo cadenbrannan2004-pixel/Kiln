@@ -212,7 +212,7 @@ export function VolumeBars({ rows }: { rows: { muscle: string; sets: number; ave
       {rows.map((r) => (
         <View
           key={r.muscle}
-          accessibilityLabel={`${titleCase(r.muscle)}: ${r.sets} sets this week, ${fmt1(r.average)} a week on average`}
+          accessibilityLabel={`${titleCase(r.muscle)}: ${r.sets} ${r.sets === 1 ? 'set' : 'sets'} this week, ${fmt1(r.average)} a week on average`}
           accessible
           style={styles.volumeRow}
         >
@@ -278,8 +278,18 @@ export function Segmented<T extends string>({
   );
 }
 
-/** Legend swatch: a dot or a short line, so the two weight series differ by shape, not only by tone. */
-export function LegendMark({ kind, color }: { kind: 'dot' | 'line'; color: string }) {
+/**
+ * Legend swatch: a dot, a short line, or the larger ringed PR dot, so each series differs by shape
+ * (as drawn in the chart), not only by tone.
+ */
+export function LegendMark({ kind, color }: { kind: 'dot' | 'line' | 'pr'; color: string }) {
+  if (kind === 'pr') {
+    return (
+      <Svg height={14} width={18}>
+        <Circle cx={9} cy={7} fill={color} r={6} stroke={colors.tile} strokeWidth={2} />
+      </Svg>
+    );
+  }
   return (
     <Svg height={10} width={18}>
       {kind === 'dot' ? <Circle cx={9} cy={5} fill={color} r={4} /> : <Rect fill={color} height={2.5} rx={1.25} width={18} x={0} y={3.75} />}

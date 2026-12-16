@@ -30,6 +30,8 @@ const inUnit = (kg: number, unit: UnitPref) => (unit === 'lb' ? kgToLb(kg) : kg)
 const axis = (v: number) => String(Math.round(v * 10) / 10);
 /** kg → the profile's unit, one decimal, for display only. */
 const weight = (kg: number, unit: UnitPref) => `${inUnit(kg, unit).toFixed(1)} ${unit}`;
+/** The focus ring's board halo (`focusRing` in ui.tsx). */
+const FOCUS_HALO = 6;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export default function ProgressScreen() {
@@ -242,7 +244,7 @@ function StrengthTile({ data }: { data: Progress }) {
       {lift ? (
         <>
           {options.length > 1 ? (
-            <ScrollView contentContainerStyle={styles.liftPicker} horizontal showsHorizontalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={styles.liftPicker} horizontal showsHorizontalScrollIndicator={false} style={styles.liftScroll}>
               <Segmented label="Lift" onChange={setPicked} options={options} value={lift.exercise_id} />
             </ScrollView>
           ) : null}
@@ -257,7 +259,7 @@ function StrengthTile({ data }: { data: Progress }) {
           <View style={styles.legendDark}>
             <LegendMark color={colors.sand} kind="dot" />
             <Text style={[type.caption, styles.muted]}>Session best</Text>
-            <LegendMark color={colors.cream} kind="dot" />
+            <LegendMark color={colors.cream} kind="pr" />
             <Text style={[type.caption, styles.muted]}>PR session · {prs}</Text>
           </View>
           <View style={styles.stats}>
@@ -348,7 +350,9 @@ const styles = StyleSheet.create({
   statsHead: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: space.md, marginBottom: -space.sm },
   stats: { flexDirection: 'row', gap: space.md },
   stat: { flex: 1, minWidth: 0, gap: 2 },
-  liftPicker: { paddingRight: space.sm },
+  // The 6px padding leaves room for the focus ring's halo (a scroller clips overflow); the margin cancels it in the layout.
+  liftPicker: { padding: FOCUS_HALO, paddingRight: space.sm + FOCUS_HALO },
+  liftScroll: { margin: -FOCUS_HALO },
   exports: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   ink: { color: colors.ink },
   soft: { color: colors.inkSoft },

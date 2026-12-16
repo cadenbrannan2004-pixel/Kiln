@@ -34,7 +34,7 @@ export async function exportCsvFile(filename: string, csv: string): Promise<void
     await Share.share({ title: filename, message: csv });
     return;
   }
-  const url = URL.createObjectURL(new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' }));
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
